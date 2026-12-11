@@ -4,7 +4,7 @@ Este repositório é o site do Moodpost, em `moodpost.com.br`. O Moodpost é um 
 
 ## O que o site é (decidido em 11/12/2026)
 
-- **Um trailer.** O site serve para mostrar o produto e deixar vontade, e só. Quem vê não se cadastra, não paga e não entra em lista de espera: o Moodpost ainda é de uso pessoal do Jurgen, que segue usando e testando. O cadastro, o preço, a licença e as verificações das redes vêm depois. O trailer termina com "em breve" e um lugar para acompanhar (as redes do Jurgen, com posts que saem pelo próprio Moodpost).
+- **Um trailer.** O site serve para mostrar o produto e deixar vontade, e só. Quem vê não se cadastra, não paga e não entra em lista de espera: o Moodpost ainda é de uso pessoal do Jurgen, que segue usando e testando. O cadastro, o preço, a licença e as verificações das redes vêm depois. O trailer termina com "em breve" e um lugar para acompanhar (as contas do próprio Moodpost no Instagram, no Threads e no LinkedIn, com posts que saem pelo app).
 - **O Moodpost é o protagonista, e o Moody é o guia.** O Moody é o assistente do app (`marca/Moody.md`): ele conduz a viagem, mostra o Moodpost e reage ao que acontece. É o melhor amigo do protagonista, e não a estrela. Nenhum mascote novo.
 - **A direção é a viagem em primeira pessoa** de `docs/ideias.md`: a rolagem puxa uma conexão, a câmera mergulha nos nodes e chega ao post.
 - **As referências:** `vellum.ai` (o mergulho com zoom, a cor que passa para a seção seguinte, a personalidade, o texto curto por baixo) e `n8n.io` (o produto como herói, o canvas de verdade, o tom direto). São direção, e não modelo para copiar. Logos de empresas, depoimentos e números inventados ficam de fora.

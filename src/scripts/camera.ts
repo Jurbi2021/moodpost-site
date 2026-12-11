@@ -65,9 +65,8 @@ export interface Contexto {
   inicioDaSaida: number;
 }
 export interface Brinquedo {
+  /** toca uma vez, quando a pessoa chega; se passar direto, completa na hora; na volta, fica pronto */
   tl: Timeline;
-  /** a primeira vez que a pessoa chega: toca; se passar direto, completa na hora */
-  reversivel: boolean;
 }
 
 const forcada = new URLSearchParams(location.search).get('camera') === '1';
@@ -275,17 +274,33 @@ async function iniciar() {
       };
       const b = e.p.brinquedo(ctx);
       if (b) {
+        // o brinquedo toca uma vez: se a pessoa volta, a seção fica no estado final (só o mergulho desfaz)
+        let tocou = false;
+        const tocar = () => {
+          if (tocou) return;
+          tocou = true;
+          b.tl.play();
+        };
+        const completar = () => {
+          tocou = true;
+          b.tl.progress(1);
+        };
+        const percurso = () => e.sec.offsetHeight - e.palco.clientHeight;
         ScrollTrigger.create({
           trigger: e.sec,
-          start: () => `top+=${e.fAssenta * (e.sec.offsetHeight - e.palco.clientHeight) * 0.5} top`,
-          onEnter: () => b.tl.play(),
-          onLeaveBack: () => b.tl.reverse(),
+          start: () => `top+=${e.fAssenta * percurso() * 0.5} top`,
+          onEnter: tocar,
+          // chegou de baixo (um atalho do mapa, por exemplo) ou a página recarregou no meio: já está pronto
+          onEnterBack: () => !tocou && completar(),
+          onRefresh: (self) => {
+            if (!tocou && self.scroll() > self.start) completar();
+          },
         });
         // antes de a saída começar, o brinquedo já terminou (ou termina na hora)
         ScrollTrigger.create({
           trigger: e.sec,
-          start: () => `top+=${e.fSaida * (e.sec.offsetHeight - e.palco.clientHeight)} top`,
-          onEnter: () => b.tl.progress(1),
+          start: () => `top+=${e.fSaida * percurso()} top`,
+          onEnter: completar,
         });
       }
     }
@@ -334,7 +349,7 @@ async function iniciar() {
 function pronto(tl: Timeline): Brinquedo {
   tl.progress(1);
   tl.progress(0);
-  return { tl, reversivel: true };
+  return { tl };
 }
 
 const ENTRADA = { y: 16, duracao: 0.6, intervalo: 0.075 }; // item 4: 12 a 16 px, 500 a 700 ms, 60 a 90 ms

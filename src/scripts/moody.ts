@@ -30,8 +30,6 @@ export class Moody {
   atual: Vetor;
   forca: number;
   largura: number;
-  /** virado de lado (scaleX(-1)): o olhar do cursor inverte no eixo x */
-  espelhado: boolean;
   visivel = false;
 
   private bracos: SVGPathElement[];
@@ -40,6 +38,8 @@ export class Moody {
   private arco: SVGGElement;
   private sorriso: SVGGElement;
   private boca_o: SVGGElement;
+  private cabecaEsp: SVGElement;
+  private reflexos: SVGElement[];
 
   private troca: { de: Vetor; para: Vetor; t0: number; ms: number; curva: (x: number) => number } | null = null;
   private olhar = new Olhar();
@@ -57,7 +57,6 @@ export class Moody {
     this.atual = vetor(POSES[this.pose]);
     this.forca = Number(svg.dataset.forcaCursor ?? 0.5);
     this.largura = Number(svg.dataset.largura ?? 100);
-    this.espelhado = svg.dataset.espelhado === '1';
     const q = <T extends Element>(s: string) => svg.querySelector<T>(s)!;
     this.bracos = [0, 1, 2, 3].map((i) => q<SVGPathElement>(`[data-braco="${i}"]`));
     this.maos = [0, 1, 2, 3].map((i) => q<SVGCircleElement>(`[data-mao="${i}"]`));
@@ -65,6 +64,8 @@ export class Moody {
     this.arco = q('[data-olhos-arco]');
     this.sorriso = q('[data-boca-sorriso]');
     this.boca_o = q('[data-boca-o]');
+    this.cabecaEsp = q('[data-cabeca-esp]'); // a cabeça de frente fica sempre opaca; a de lado entra por cima
+    this.reflexos = [q('[data-reflexo]'), q('[data-reflexo-esp]')];
   }
 
   get trocando() {
@@ -81,6 +82,14 @@ export class Moody {
     acordar();
   }
 
+  /** Pose guiada por quem controla o tempo (a rolagem da câmera): de `de` para `para`, com t de 0 a 1. */
+  ficarEntre(de: NomePose, para: NomePose, t: number) {
+    this.troca = null;
+    this.atual = misturar(vetor(POSES[de]), vetor(POSES[para]), t);
+    this.pose = t >= 0.5 ? para : de;
+    this.desenharPose();
+  }
+
   /** Leitura do quadro (sem escrever nada): onde o cursor manda o olho estar. */
   ler(cursor: { x: number; y: number } | null) {
     if (!cursor) {
@@ -91,14 +100,14 @@ export class Moody {
     const r = this.svg.getBoundingClientRect();
     const px = r.width / 88; // pixels por unidade do desenho do Moody
     this.pxPorUnidade = px;
-    const cabecaX = this.espelhado ? r.right - (48 - 4) * px : r.left + (48 - 4) * px;
+    const cabecaX = r.left + (48 - 4) * px;
     const cabecaY = r.top + (24 + 2) * px;
     const dx = cursor.x - cabecaX;
     const dy = cursor.y - cabecaY;
     const d = Math.hypot(dx, dy) || 1;
     const u = r.width / this.largura; // 1 pixel do desenho do site, em pixels da tela
     const intensidade = Math.min(1, d / (300 * u)) * OLHAR_MAX * this.forca;
-    this.desejoX = (this.espelhado ? -dx / d : dx / d) * intensidade;
+    this.desejoX = (dx / d) * intensidade;
     this.desejoY = (dy / d) * intensidade;
   }
 
@@ -175,11 +184,19 @@ export class Moody {
     this.definir(this.arco, 'opacity', String(arco));
     this.definir(this.sorriso, 'opacity', String(1 - o));
     this.definir(this.boca_o, 'opacity', String(o));
+    const esp = limitar(v[42]);
+    this.definir(this.cabecaEsp, 'opacity', String(esp));
+    this.definir(this.reflexos[0], 'opacity', String(1 - esp));
+    this.definir(this.reflexos[1], 'opacity', String(esp));
   }
 }
 
 // ---- o laço compartilhado -----------------------------------------------------------------------
 const todos: Moody[] = [];
+const porSvg = new WeakMap<SVGSVGElement, Moody>();
+
+/** O Moody ligado a este SVG (se já foi registrado). */
+export const obterMoody = (svg: SVGSVGElement) => porSvg.get(svg);
 let rodando = false;
 let quadro = 0;
 let ultimo = 0;
@@ -214,6 +231,7 @@ function tick(agora: number) {
 export function registrar(svg: SVGSVGElement): Moody {
   const m = new Moody(svg);
   todos.push(m);
+  porSvg.set(svg, m);
   new IntersectionObserver(
     ([e]) => {
       const antes = m.visivel;

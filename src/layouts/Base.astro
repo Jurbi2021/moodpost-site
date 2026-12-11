@@ -20,13 +20,19 @@ const { title, description } = Astro.props;
     <meta name="theme-color" content="#0C0C0E" />
     <!-- Só no endereço de teste. Tirar no dia de pôr o site no ar (docs/levantamento.md, seção 8). -->
     <meta name="robots" content="noindex" />
-    <!-- A abertura toca uma vez ao carregar. Esconde o HTML só até o script começar; cai sozinha em 3 s. -->
+    <!-- A abertura toca uma vez ao carregar e a câmera usa a pista longa de cada seção. As classes
+         nascem aqui, antes da primeira pintura, para a página não pular quando o script chegar; se o
+         script não chegar, elas caem sozinhas (3 s a abertura, 5 s a câmera). -->
     <script is:inline>
       (function () {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches || innerWidth < 1200) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var h = document.documentElement;
-        h.classList.add('js-abertura');
+        var forcada = /[?&]camera=1(&|$)/.test(location.search);
+        if (innerWidth < 1200 && !forcada) return;
+        h.classList.add('js-abertura', 'camera');
+        if (forcada) h.classList.add('camera-forcada');
         setTimeout(function () { h.classList.remove('js-abertura'); }, 3000);
+        setTimeout(function () { if (!window.__cameraPronta) h.classList.remove('camera', 'camera-forcada'); }, 5000);
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

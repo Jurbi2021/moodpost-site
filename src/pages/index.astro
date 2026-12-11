@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Moody from '../components/Moody.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import MapaDoPasseio from '../components/MapaDoPasseio.astro';
 import Abertura from '../components/cenas/Abertura.astro';
@@ -29,8 +30,14 @@ import Fim from '../components/cenas/Fim.astro';
     <Numeros />
     <Fim />
   </main>
+  <!-- O Moody guia: só existe na câmera, para ele ir de uma seção à outra sem sumir -->
+  <div class="moody-guia" data-guia aria-hidden="true">
+    <Moody idp="guia" pose="trazendo" largura={194} altura={110} />
+  </div>
 </Base>
 
 <script>
   import '../scripts/moodys.ts';
+  import '../scripts/grade.ts';
+  import '../scripts/camera.ts';
 </script>

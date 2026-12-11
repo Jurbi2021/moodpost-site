@@ -19,6 +19,8 @@ export interface Pose {
   olhar: readonly [number, number];
   /** deslocamento da boca */
   boca_d: readonly [number, number];
+  /** 1 quando o desenho está espelhado (o reflexo e a luz da cabeça passam para o outro lado) */
+  espelho: 0 | 1;
 }
 
 const LE_NORMAL: Braco = [33.5, 24, 25, 24, 22, 9, 12, 8];
@@ -30,6 +32,29 @@ const RB_NORMAL: Braco = [62.5, 24, 71, 24, 74, 39, 84, 40];
 const RE_ESTICADO: Braco = [62.5, 24, 72, 24, 82, 22, 96, 20];
 const RE_RECORTE: Braco = [62.5, 24, 72, 24, 80, 30, 94, 34];
 
+const espelharBraco = (b: Braco): Braco => b.map((v, i) => (i % 2 === 0 ? 96 - v : v)) as unknown as Braco;
+
+/**
+ * O mesmo desenho visto de lado, sem girar o SVG: cada ponto vai de x para 96 - x (o rosto do
+ * Moody é centrado em x = 48) e os braços trocam de lado. Os olhos e a boca são desenhados um
+ * pouco à direita do centro, e o espelho devolve a diferença.
+ */
+export function espelhar(p: Pose): Pose {
+  const [le, lb, re, rb] = p.bracos;
+  const [ml, mb, mr, mrb] = p.maos;
+  const deslocaOlhos = p.olhos === 'arco' ? -4.0 : -2.4;
+  const deslocaBoca = p.boca === 'o' ? -1.0 : -1.2;
+  return {
+    bracos: [espelharBraco(re), espelharBraco(rb), espelharBraco(le), espelharBraco(lb)],
+    maos: [mr, mrb, ml, mb],
+    olhos: p.olhos,
+    boca: p.boca,
+    olhar: [deslocaOlhos - p.olhar[0], p.olhar[1]],
+    boca_d: [deslocaBoca - p.boca_d[0], p.boca_d[1]],
+    espelho: p.espelho === 1 ? 0 : 1,
+  };
+}
+
 export const POSES: Record<NomePose, Pose> = {
   // Quadro 1: puxa a conexão com a mão esquerda
   puxando: {
@@ -39,6 +64,7 @@ export const POSES: Record<NomePose, Pose> = {
     boca: 'sorriso',
     olhar: [0, 0],
     boca_d: [0, 0],
+    espelho: 0,
   },
   // Quadro 3: traz o pedido da IA nas mãos
   trazendo: {
@@ -48,25 +74,28 @@ export const POSES: Record<NomePose, Pose> = {
     boca: 'sorriso',
     olhar: [0.4, -1.0],
     boca_d: [0.2, 0],
+    espelho: 0,
   },
-  // Quadro 4: puxa o canto do recorte
-  recorte: {
+  // Quadro 4: puxa o canto do recorte (o desenho vira o Moody de lado: aqui já vem espelhado)
+  recorte: espelhar({
     bracos: [LE_NORMAL, LB_NORMAL, RE_RECORTE, RB_NORMAL],
     maos: [0, 0, 1, 0],
     olhos: 'pontos',
     boca: 'o',
     olhar: [-2.8, 1.0],
     boca_d: [-0.8, 0],
-  },
-  // Quadro 5: aponta o Threads e o X
-  apontando: {
+    espelho: 0,
+  }),
+  // Quadro 5: aponta o Threads e o X (também espelhado)
+  apontando: espelhar({
     bracos: [LE_NORMAL, LB_NORMAL, RE_RECORTE, RB_NORMAL],
     maos: [0, 0, 1, 0],
     olhos: 'pontos',
     boca: 'o',
     olhar: [0.2, 0.8],
     boca_d: [0.7, 0],
-  },
+    espelho: 0,
+  }),
   // Quadro 6: pequeno, contente. Os quatro braços de "Por perto" (marca/Moody.md)
   contente: {
     bracos: [LE_NORMAL, LB_NORMAL, RE_NORMAL, RB_NORMAL],
@@ -75,6 +104,7 @@ export const POSES: Record<NomePose, Pose> = {
     boca: 'sorriso',
     olhar: [0, 0],
     boca_d: [0.4, 0],
+    espelho: 0,
   },
   // Quadro 7: comemora, de braços abertos
   comemorando: {
@@ -84,14 +114,15 @@ export const POSES: Record<NomePose, Pose> = {
     boca: 'sorriso',
     olhar: [-2.0, 0],
     boca_d: [-0.6, 0],
+    espelho: 0,
   },
 };
 
 // ---- o vetor da pose: tudo o que a troca interpola, em números ---------------------------------
 // 0..31 braços; 32..35 mãos; 36 olhos em arco (0 pontos, 1 arco); 37 boca "o" (0 sorriso, 1 o);
-// 38..39 olhar; 40..41 deslocamento da boca.
+// 38..39 olhar; 40..41 deslocamento da boca; 42 espelho (0 de frente, 1 de lado).
 
-export const TAMANHO = 42;
+export const TAMANHO = 43;
 export type Vetor = number[];
 
 export function vetor(p: Pose): Vetor {
@@ -102,6 +133,7 @@ export function vetor(p: Pose): Vetor {
     p.boca === 'o' ? 1 : 0,
     ...p.olhar,
     ...p.boca_d,
+    p.espelho,
   ];
 }
 

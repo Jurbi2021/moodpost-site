@@ -3,7 +3,7 @@
 //   - a entrada ao carregar (node, linha e Moody): exceção do item 7, uma vez, em até 1,5 s;
 //   - a linha nasce por stroke-dashoffset: exceção do desempenho, item 3;
 //   - a deriva dos nodes do fundo: item 7 (o piscar e os olhos são do motor do Moody, moody.ts);
-//   - a grade, o contorno do post e o deslocamento dos nodes do fundo: item 6.
+//   - o contorno do post e o deslocamento dos nodes do fundo: item 6 (a grade que acende é de grade.ts).
 // Um laço de requestAnimationFrame, parado fora da tela e com a aba escondida.
 // Anima só transform e opacity, fora o stroke-dashoffset da linha.
 
@@ -35,8 +35,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
   const no = cena.querySelector<HTMLElement>('[data-no]')!;
   const moody = cena.querySelector<HTMLElement>('[data-moody]')!;
   const linha = cena.querySelector<SVGPathElement>('path.linha')!;
-  const luz = cena.querySelector<HTMLElement>('[data-luz]')!;
-  const luzGrade = cena.querySelector<HTMLElement>('.luz-grade')!;
   const post = cena.querySelector<HTMLElement>('[data-post]')!;
   const camadas = [...cena.querySelectorAll<HTMLElement>('[data-camada]')].map((el) => ({
     el,
@@ -93,25 +91,14 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
       clientX = e.clientX;
       clientY = e.clientY;
       temPonteiro = true;
-      if (!dentro) {
-        dentro = true;
-        luz.classList.add('ligada');
-        snapLuz = true;
-      }
+      dentro = true;
       acordar();
     });
     cena.addEventListener('pointerleave', () => {
       dentro = false;
-      luz.classList.remove('ligada');
       acordar();
     });
   }
-
-  // grade que acende: janela de 170 px de raio que segue o cursor com atraso
-  const LUZ_RAIO = 170;
-  let luzX = 0;
-  let luzY = 0;
-  let snapLuz = false;
 
   // contorno do post: perto liga, longe desliga (com folga para não tremer)
   const POST = { x: 1230, y: 556, w: 280, h: 96 };
@@ -136,8 +123,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     rodando = true;
     ultimo = performance.now();
     for (const c of camadas) c.el.style.willChange = 'transform';
-    luz.style.willChange = 'transform';
-    luzGrade.style.willChange = 'transform';
     quadro = requestAnimationFrame(tick);
   }
   function dormir() {
@@ -145,8 +130,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     rodando = false;
     cancelAnimationFrame(quadro);
     for (const c of camadas) c.el.style.removeProperty('will-change');
-    luz.style.removeProperty('will-change');
-    luzGrade.style.removeProperty('will-change');
   }
 
   function tick(agora: number) {
@@ -162,23 +145,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
       cx = (clientX - r.left) / u;
       cy = (clientY - r.top) / u;
     }
-
-    // a janela da grade
-    if (dentro) {
-      if (snapLuz) {
-        luzX = cx;
-        luzY = cy;
-        snapLuz = false;
-      } else {
-        const kLuz = 1 - Math.exp(-dt / 0.09);
-        luzX += (cx - luzX) * kLuz;
-        luzY += (cy - luzY) * kLuz;
-      }
-    }
-    const lx = (luzX - LUZ_RAIO) * u;
-    const ly = (luzY - LUZ_RAIO) * u;
-    luz.style.transform = `translate(${lx}px, ${ly}px)`;
-    luzGrade.style.transform = `translate(${-lx}px, ${-ly}px)`;
 
     // o contorno do post
     if (dentro) {

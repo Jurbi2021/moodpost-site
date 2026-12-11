@@ -81,7 +81,7 @@
 /* Telas estreitas (provisório, até os quadros do celular existirem): só o texto,
    em coluna. As ilustrações são decorativas e ficam de fora. */
 @container (max-width: 1199px) {
-  .cena {
+  html:not(.camera-forcada) .cena {
     --u: 1px;
     width: 100%;
     height: auto;
@@ -91,10 +91,10 @@
     padding: 120px 24px 96px;
     background-image: none;
   }
-  .cena > :not([data-texto]) {
+  html:not(.camera-forcada) .cena > :not([data-texto]) {
     display: none;
   }
-  .cena > [data-texto] {
+  html:not(.camera-forcada) .cena > [data-texto] {
     position: static !important;
     width: auto !important;
     max-width: 640px;
@@ -106,17 +106,17 @@
     text-align: left !important;
     align-items: flex-start !important;
   }
-  .cena h1 {
+  html:not(.camera-forcada) .cena h1 {
     font-size: clamp(34px, 9vw, 56px) !important;
   }
-  .cena h2 {
+  html:not(.camera-forcada) .cena h2 {
     font-size: clamp(28px, 7vw, 40px) !important;
   }
-  .cena p {
+  html:not(.camera-forcada) .cena p {
     font-size: 17px !important;
     max-width: none !important;
   }
-  .cena > .nome-fim {
+  html:not(.camera-forcada) .cena > .nome-fim {
     display: block;
     width: 100% !important;
     height: auto !important;
@@ -282,7 +282,7 @@ html.js-abertura #abertura path.linha {
   top: 0;
   width: calc(1440 * var(--u));
   height: calc(900 * var(--u));
-  background-image: radial-gradient(#55556a calc(1.8 * var(--u)), transparent calc(1.8 * var(--u)));
+  background-image: radial-gradient(var(--luz-cor, #55556a) calc(1.8 * var(--u)), transparent calc(1.8 * var(--u)));
   background-size: calc(28 * var(--u)) calc(28 * var(--u));
 }
 
@@ -300,4 +300,93 @@ html.js-abertura #abertura path.linha {
 }
 .post-ghost.perto .porta-acesa {
   opacity: 1;
+}
+
+/* ---- A câmera (passo 5). Tudo sob html.camera: sem JavaScript ou com movimento reduzido, não existe. ---- */
+
+/* Cada seção do mergulho é a sua pista; o quadro fica preso (sticky) dentro dela, e o ScrollTrigger
+   só lê o progresso. A rolagem continua a nativa. */
+html.camera #de-fora,
+html.camera #midia {
+  position: relative;
+  height: calc(var(--telas, 2) * 100svh);
+}
+html.camera #de-fora .cena-wrap,
+html.camera #midia .cena-wrap {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+/* o quadro cabe na altura da tela (1440 x 900 de proporção) */
+html.camera #de-fora .cena,
+html.camera #midia .cena {
+  --u: calc(min(100cqw, 1440px, 100svh * 1.6) / 1440);
+}
+/* em "O que vem de fora", o node cresce além do quadro: quem recorta é a tela */
+html.camera #de-fora .cena {
+  overflow: visible;
+}
+
+/* a cor da seção seguinte enchendo o node (item 2) */
+.cor-mergulho {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--t-imageTint);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* o Moody da Mídia só aparece quando o guia chega nele */
+html.camera #midia [data-moody-b] {
+  opacity: 0;
+}
+
+/* o Moody guia: um só, fixo na tela, que leva o personagem de uma seção à outra */
+.moody-guia {
+  display: none;
+}
+html.camera .moody-guia {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* o mapa: na câmera ele é fixo, só aparece da Mídia em diante e mostra onde a pessoa está */
+html.camera .mapa-ancora {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+}
+html.camera .mapa {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 180ms;
+}
+html.camera .mapa[data-visivel] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.mapa a[aria-current='location'] {
+  color: var(--text);
+}
+.mapa a[aria-current='location'][data-tipo='midia'] {
+  border-color: var(--type-image);
+}
+.mapa a[aria-current='location'][data-tipo='texto'] {
+  border-color: var(--type-text);
+}
+.mapa a[aria-current='location'][data-tipo='post'] {
+  border-color: var(--accent);
 }

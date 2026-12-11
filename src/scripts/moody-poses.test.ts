@@ -1,7 +1,7 @@
 // node --test src/scripts/moody-poses.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { POSES, TAMANHO, vetor, misturar, caminho } from './moody-poses.ts';
+import { POSES, TAMANHO, vetor, misturar, caminho, espelhar } from './moody-poses.ts';
 import { geoAllDay, passaEVolta, freioLongo } from './curvas.ts';
 
 const nomes = Object.keys(POSES) as (keyof typeof POSES)[];
@@ -43,4 +43,22 @@ test('só o "Passa e volta" passa do alvo, e por uns 3%', () => {
   for (let i = 0; i <= 1000; i++) pico = Math.max(pico, passaEVolta(i / 1000));
   assert.ok(pico > 1.025 && pico < 1.035, `pico ${pico}`);
   for (const c of [geoAllDay, freioLongo]) for (let i = 0; i <= 1000; i++) assert.ok(c(i / 1000) <= 1.0000001);
+});
+
+test('espelhar duas vezes devolve a pose, e os braços espelhados nascem nos ombros certos', () => {
+  for (const n of nomes) {
+    const p = POSES[n];
+    const duas = espelhar(espelhar(p));
+    assert.deepEqual(vetor(duas).map((x) => +x.toFixed(9)), vetor(p).map((x) => +x.toFixed(9)), n);
+  }
+  const [le, , re] = espelhar(POSES.contente).bracos;
+  assert.deepEqual([le[0], le[1], re[0], re[1]], [33.5, 24, 62.5, 24]);
+});
+
+test('o recorte e o apontando já vêm espelhados (a mão alcança o lado esquerdo)', () => {
+  for (const n of ['recorte', 'apontando'] as const) {
+    assert.equal(POSES[n].espelho, 1, n);
+    assert.equal(POSES[n].maos[0], 1, n); // a mão passa para o braço de cima da esquerda
+    assert.equal(POSES[n].bracos[0][6], 2, n); // a ponta do braço está em x = 96 - 94
+  }
 });

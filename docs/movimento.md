@@ -55,7 +55,7 @@ Esta é a lista inteira. Um movimento novo entra aqui antes de entrar no código
 
 - Cards, listas e títulos entram com Freio longo, de 500 a 700 ms, subindo de 12 a 16 px e saindo da transparência, em sequência de 60 a 90 ms entre um e outro.
 - Os títulos entram linha a linha, nunca letra a letra. Nada de texto que quica, gira, pisca ou cresce do nada.
-- Os brinquedos (o texto sendo escrito, os contadores, o recorte) andam no ritmo de quem lê: o texto digita a cerca de 30 caracteres por segundo, e o contador acompanha o texto.
+- Os brinquedos (o texto sendo escrito, os contadores, o recorte) andam no ritmo de quem lê: o texto digita a cerca de 30 caracteres por segundo, e o contador acompanha o texto. Um texto longo pode começar com a primeira parte já escrita, para a digitação não passar de uns 10 segundos (no Texto, as duas primeiras frases já aparecem escritas; passo 6, 11/12/2026).
 
 ### 5. O Moody
 

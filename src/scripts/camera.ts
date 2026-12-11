@@ -251,7 +251,9 @@ async function iniciar() {
       trigger: e.sec,
       start: 'top bottom',
       end: 'bottom top',
-      onToggle: (self) => promover([e.node, e.cor, e.cena, i === 0 ? guia : null], self.isActive),
+      // o node que cresce, e o quadro que o contém, ficam de fora: com will-change o Chrome mantém a
+      // rasterização do tamanho pequeno e a arte borra no zoom
+      onToggle: (self) => promover([e.cor, e.node ? null : e.cena, i === 0 ? guia : null], self.isActive),
     });
 
     // o brinquedo da parada

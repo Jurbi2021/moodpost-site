@@ -114,7 +114,7 @@ O que facilita: a página **sempre existe sem JavaScript** e no estado final dos
 - **Movimento reduzido:** `gsap.matchMedia()` com `(prefers-reduced-motion: no-preference)` cria a câmera e os brinquedos; fora dele, nada é criado e o HTML aparece aberto, uma seção embaixo da outra, com o fade de até 150 ms do CSS. Com CSS nativo ou com Motion o resultado seria igual; com Canvas ou WebGL seria preciso desenhar o quadro final à parte.
 - **Mouse e toque:** o que é do mouse (grade que acende, deslocamento dos nodes do fundo, contorno do post) fica em `(hover: hover) and (pointer: fine)`; no celular, as regras de `movimento.md` (olhos pela rolagem, contorno pela linha que chega perto, sem grade, menos nodes).
 - **O que complica no celular:** a barra de endereço do Safari do iPhone (já citada no item 2) e o desfoque (item 3). Os quadros do celular ainda não foram desenhados e dependem disso: o passo do celular só começa depois deles.
-- **Teclado:** setas e espaço avançam de seção (`scrollIntoView` com a rolagem nativa, sem mexer na velocidade), Tab percorre o mapa. O foco visível e o uso pelo teclado valem nas duas camadas.
+- **Teclado:** o espaço e as setas rolam a página como sempre, e a câmera acompanha; nada de pular de seção pelo teclado (ajuste do Jurgen em 11/12/2026). O Tab percorre o mapa do passeio. O foco visível e o uso pelo teclado valem nas duas camadas.
 
 ## 7. As fontes
 
@@ -198,3 +198,25 @@ Cada passo: `git pull`, plano, o "ok" do Jurgen, implementar, testar e um commit
    - Recomendo **nenhuma** até o trailer ter público; se ele quiser números, a Web Analytics com a exclusão da Europa avaliada com calma.
 8. **O dia de apontar o domínio** e o código da regra de redirecionamento de hoje (301 ou 302), para saber o tamanho do cuidado com o cache.
 9. **O que fica fora do primeiro ciclo:** o catálogo de nodes, o blog e o mapa aberto depois da viagem (continuam em `docs/ideias.md`).
+
+## As escolhas do Jurgen (11/12/2026)
+
+O que foi decidido depois de ler este levantamento. Vale no lugar das recomendações acima onde houver diferença.
+
+| Tema | Escolha |
+| --- | --- |
+| Base | Astro, estático, sem framework de interface |
+| Hospedagem | Cloudflare Workers com arquivos estáticos (não o Pages) |
+| Câmera | GSAP e ScrollTrigger, **com a versão fixada** (sem `^` nem `~` no `package.json`) |
+| Nome do fim | Canvas 2D; a exceção à regra de `transform` e `opacity` está em `docs/movimento.md` |
+| Piscar com movimento reduzido | O Moody não pisca, como no app |
+| Tema | Só o escuro, com `color-scheme: dark`; o claro fica para depois, se fizer falta |
+| Medição de visitas | Nenhuma por enquanto |
+| O dia do domínio | Fica para o fim |
+| Fora do primeiro ciclo | O catálogo, o blog e o mapa aberto |
+
+Ajustes:
+
+1. **Teclado.** O espaço e as setas continuam rolando a página como sempre, e a câmera acompanha. Nada de pular de seção pelo teclado. O Tab percorre o mapa do passeio.
+2. **O Moody C2.** Pode-se ler `src/moody/MoodyC2.tsx`, do `moodpost-promo`, para portar só o desenho (a geometria, os degradês e as poses), sem trazer o resto do código. A origem é anotada em `marca/README.md` quando o desenho for portado.
+3. **A publicação do endereço de teste** sem nenhuma chave no repositório: o plano do passo 1 compara a conexão do repositório com a Cloudflare e o comando rodado no Mac do Jurgen. Nenhum serviço novo é criado sem ele fazer junto.

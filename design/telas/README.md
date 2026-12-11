@@ -1,0 +1,9 @@
+# As telas de referência do site
+
+Cópias dos quadros do canvas de telas do planejamento, para ler a marcação. Não são código do site: são o desenho aprovado, com as medidas, as cores, as poses do Moody e os textos provisórios.
+
+| Arquivo | Origem no canvas | Copiado em |
+| --- | --- | --- |
+| `trailer.dc.html` | "Site: o trailer, rodada 2 (o roteiro completo)" | 11/12/2026 |
+
+O `trailer.dc.html` tem os dez quadros do passeio em 1440 × 900, cada um com uma linha explicando o momento. O Moody nele é a versão com volume (C2): a cabeça com degradê, reflexo e sombra, e os braços planos, como conexões. As cores dos dois temas estão no `renderVals()` do fim do arquivo.

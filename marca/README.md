@@ -14,3 +14,7 @@ O que vale no site e o que não vale:
 - **Vale:** a marca (não recolorir, não girar, não pôr sobre fotos), as cores dos dois temas, a fonte Archivo, o desenho do Moody e a voz dele, e o tom de voz dos textos.
 - **Não vale:** as regras de movimento do app (as oito animações da D75) e o "nada decorado" pensado para quem trabalha dentro do canvas. O site tem regras de movimento próprias, decididas em `docs/movimento.md` quando chegar a hora.
 - O `design-system-do-app.md` é referência, e não regra do site: ele explica como o app é, para o trailer mostrar o app fiel.
+
+## O Moody com volume (C2)
+
+No site, o Moody aparece na versão com volume, a C2, que o Jurgen escolheu em 02/12/2026 como refinamento futuro do app (`docs/ideias.md` do app). Só a cabeça ganha volume: um degradê radial lavanda (`#F6F7FF`, `#C3C9FF` a 60% e `#8F99F2`), um reflexo de luz e uma sombra leve embaixo; os braços, as mãos e as portas ficam planos, em `#7C87EC`, finos como as conexões do canvas; os olhos e a boca em `#2A2A33`. A geometria (o `viewBox`, a cabeça, as portas e as poses dos braços) é a do `Moody.md`. O desenho de referência está em `design/telas/trailer.dc.html`, e o `moodpost-promo` do Jurgen tem uma versão em código (`src/moody/MoodyC2.tsx`), feita para os vídeos.

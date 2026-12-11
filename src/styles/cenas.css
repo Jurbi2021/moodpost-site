@@ -1,0 +1,242 @@
+/* O passeio sem movimento: cada quadro do desenho aprovado (design/telas/trailer.dc.html)
+   vira uma seção, no estado final. As cores abaixo são as do `renderVals()` do desenho, tema escuro. */
+:root {
+  --t-bg: var(--bg);
+  --t-chrome: var(--chrome);
+  --t-surface: var(--surface);
+  --t-surface2: var(--surface-2);
+  --t-dot: var(--canvas-dot);
+  --t-border: var(--border);
+  --t-borderSoft: rgba(236, 236, 241, 0.1);
+  --t-borderStrong: var(--border-strong);
+  --t-text: var(--text);
+  --t-muted: var(--text-muted);
+  --t-accent: var(--accent);
+  --t-primary: var(--primary);
+  --t-onPrimary: var(--on-primary);
+  --t-videoBg: #202026;
+  --t-textTint: #0f1424;
+  --t-imageTint: #16122a;
+  --t-ghost: rgba(24, 24, 28, 0.6);
+  --t-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+  --t-shadowLg: 0 2px 8px rgba(0, 0, 0, 0.45), 0 30px 80px rgba(0, 0, 0, 0.5);
+
+  --c-text: var(--type-text);
+  --c-textSoft: var(--type-text-soft);
+  --c-image: var(--type-image);
+  --c-imageSoft: var(--type-image-soft);
+  --c-video: var(--type-video);
+  --c-videoSoft: var(--type-video-soft);
+  --c-audio: var(--type-audio);
+  --c-audioSoft: var(--type-audio-soft);
+  --c-carousel: var(--type-carousel);
+  --c-carouselSoft: var(--type-carousel-soft);
+  --c-link: var(--type-link);
+  --c-published: var(--status-published);
+  --c-publishedSoft: rgba(79, 212, 131, 0.14);
+  --c-publishedText: var(--status-published-text);
+  --c-pending: var(--status-pending);
+  --c-pendingText: var(--status-pending-text);
+}
+
+.secao {
+  background-color: var(--fundo);
+  border-top: 1px solid var(--border);
+}
+.secao:first-child {
+  border-top: 0;
+}
+
+/* O quadro é desenhado em 1440 x 900. Cada medida do desenho vale `N * var(--u)`,
+   e --u é um pixel do desenho na largura atual (nunca maior que 1 pixel real). */
+.cena-wrap {
+  container-type: inline-size;
+  width: 100%;
+}
+.cena {
+  --u: calc(min(100cqw, 1440px) / 1440);
+  position: relative;
+  overflow: hidden;
+  width: calc(1440 * var(--u));
+  height: calc(900 * var(--u));
+  margin: 0 auto;
+  background-image: radial-gradient(
+    var(--t-dot) calc(1.6 * var(--u)),
+    transparent calc(1.6 * var(--u))
+  );
+  background-size: calc(28 * var(--u)) calc(28 * var(--u));
+  font-family: 'Archivo', 'Archivo Reserva', system-ui, sans-serif;
+  font-size: calc(14 * var(--u));
+  line-height: 1.55;
+}
+.cena h1,
+.cena h2,
+.cena p {
+  margin: 0;
+}
+.cena [data-texto] {
+  color: var(--t-text);
+}
+
+/* Telas estreitas (provisório, até os quadros do celular existirem): só o texto,
+   em coluna. As ilustrações são decorativas e ficam de fora. */
+@container (max-width: 1199px) {
+  .cena {
+    --u: 1px;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 120px 24px 96px;
+    background-image: none;
+  }
+  .cena > :not([data-texto]) {
+    display: none;
+  }
+  .cena > [data-texto] {
+    position: static !important;
+    width: auto !important;
+    max-width: 640px;
+    height: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    margin: 0 !important;
+    text-align: left !important;
+    align-items: flex-start !important;
+  }
+  .cena h1 {
+    font-size: clamp(34px, 9vw, 56px) !important;
+  }
+  .cena h2 {
+    font-size: clamp(28px, 7vw, 40px) !important;
+  }
+  .cena p {
+    font-size: 17px !important;
+    max-width: none !important;
+  }
+  .cena > .nome-fim {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none;
+  }
+}
+
+/* A marca na abertura e o cabeçalho */
+.cabecalho {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 80px;
+  padding: 0 56px;
+  display: flex;
+  align-items: center;
+  z-index: 20;
+}
+.cabecalho a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.cabecalho .embreve {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cabecalho .embreve::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+@media (max-width: 640px) {
+  .cabecalho {
+    padding: 0 24px;
+  }
+}
+
+/* O mapa do passeio: só links por enquanto (sem "você está aqui", que pede JavaScript) */
+.mapa {
+  position: fixed;
+  left: 40px;
+  bottom: 32px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+}
+.mapa a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--chrome);
+  color: var(--text-muted);
+  font-size: 12px;
+  text-decoration: none;
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mapa a:hover {
+  color: var(--text);
+}
+.mapa a[data-tipo='midia']:hover {
+  border-color: var(--type-image);
+}
+.mapa a[data-tipo='texto']:hover {
+  border-color: var(--type-text);
+}
+.mapa a[data-tipo='post']:hover {
+  border-color: var(--accent);
+}
+.mapa .icone {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.mapa .ligacao {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.25;
+}
+@media (max-width: 1199px) {
+  .mapa {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: center;
+    border-radius: 0;
+    border-width: 1px 0 0;
+    padding: 6px;
+  }
+}
+body {
+  padding-bottom: 0;
+}
+@media (max-width: 1199px) {
+  body {
+    padding-bottom: 56px;
+  }
+}

@@ -139,7 +139,7 @@ A marca usa só a Archivo, com `wdth` de 62 a 125 e `wght` de 100 a 900 (o `desi
 2. Conectar `moodpost.com.br` e `www` ao projeto pelo painel do projeto, e só depois mexer no DNS (a documentação avisa que criar o CNAME à mão antes de associar o domínio faz o domínio não resolver). A raiz precisa estar na mesma conta da Cloudflare, e a Cloudflare achata o CNAME da raiz.
 3. **Desativar (não apagar) a Redirect Rule da raiz.** Redirect Rules rodam na borda antes de a requisição chegar ao destino, então ela continuaria mandando para o app mesmo com o site no ar. Guardar desativada é o plano de volta em um clique. Manter um redirecionamento de `www` para a raiz (Bulk ou Single Redirect).
 4. Conferir que `app.moodpost.com.br` não foi tocado, e que nenhuma regra nova pega esse host.
-5. **Cache de redirecionamento:** se a regra de hoje usa 301 ou 308, navegadores que já passaram por lá podem continuar indo direto ao app por um tempo (o do Jurgen, inclusive). Conferir o código da regra antes; para o teste, usar uma janela anônima.
+5. **Cache de redirecionamento:** conferido em 11/12/2026, a regra de hoje responde 302 (`curl` na raiz), então o navegador não guarda o redirecionamento e o cache não é problema no dia do domínio. Se a regra mudar para 301 ou 308 antes disso, rever.
 6. Conferir os registros de e-mail (MX, SPF, DKIM) na zona antes de qualquer mudança: o site não deve tocar neles.
 7. **Tirar o `noindex`** da página (ele vale só para o endereço de teste, e não pode ir ao ar no domínio).
 8. Depois: `sitemap.xml` e `robots.txt`, o título e a descrição de cada página, e o texto "em breve" no lugar do "Quero usar".
@@ -197,7 +197,7 @@ Cada passo: `git pull`, plano, o "ok" do Jurgen, implementar, testar e um commit
    - **A medição da Cloudflare (Web Analytics).** Prós: grátis; sem mudar o DNS nem passar pelo proxy; a documentação da Cloudflare diz que não coleta nem usa dados pessoais e mede pela Performance API; a Cloudflare já é a hospedagem, então não entra um terceiro novo. Contras: é um script a mais (o do beacon) carregado de um domínio da Cloudflare; há uma opção para não medir visitantes da Europa (EEE, Reino Unido e Suíça), que mostra que a questão legal para esse público existe; o texto exato sobre cookies **não verifiquei** na documentação de hoje; dá poucos números (visitas, páginas, país, desempenho), e não o quanto da viagem a pessoa viu.
    - **Só os números do servidor da Cloudflare, sem script.** Prós: nenhum JavaScript no site; conta todas as visitas. Contra: conta também robôs; depende de o domínio passar pelo proxy da Cloudflare; menos detalhe.
    - Recomendo **nenhuma** até o trailer ter público; se ele quiser números, a Web Analytics com a exclusão da Europa avaliada com calma.
-8. **O dia de apontar o domínio** e o código da regra de redirecionamento de hoje (301 ou 302), para saber o tamanho do cuidado com o cache.
+8. **O dia de apontar o domínio.** (O código da regra de hoje é 302, conferido em 11/12/2026.)
 9. **O que fica fora do primeiro ciclo:** o catálogo de nodes, o blog e o mapa aberto depois da viagem (continuam em `docs/ideias.md`).
 
 ## As escolhas do Jurgen (11/12/2026)
@@ -221,3 +221,5 @@ Ajustes:
 1. **Teclado.** O espaço e as setas continuam rolando a página como sempre, e a câmera acompanha. Nada de pular de seção pelo teclado. O Tab percorre o mapa do passeio.
 2. **O Moody C2.** Pode-se ler `src/moody/MoodyC2.tsx`, do `moodpost-promo`, para portar só o desenho (a geometria, os degradês e as poses), sem trazer o resto do código. A origem é anotada em `marca/README.md` quando o desenho for portado.
 3. **A publicação do endereço de teste** sem nenhuma chave no repositório: o plano do passo 1 compara a conexão do repositório com a Cloudflare e o comando rodado no Mac do Jurgen. Nenhum serviço novo é criado sem ele fazer junto.
+
+4. **O endereço de teste.** Fica `moodpost-site.moodpost-site.workers.dev` (o wrangler criou o subdomínio `moodpost-site` sozinho no primeiro deploy). Não vale mexer na conta para trocar o nome.

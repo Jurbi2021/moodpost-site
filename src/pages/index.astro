@@ -1,39 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import MapaDoPasseio from '../components/MapaDoPasseio.astro';
+import Abertura from '../components/cenas/Abertura.astro';
+import DeFora from '../components/cenas/DeFora.astro';
+import Midia from '../components/cenas/Midia.astro';
+import Texto from '../components/cenas/Texto.astro';
+import Post from '../components/cenas/Post.astro';
+import Publicado from '../components/cenas/Publicado.astro';
+import Numeros from '../components/cenas/Numeros.astro';
+import Fim from '../components/cenas/Fim.astro';
 ---
 <Base
-  title="Moodpost, em breve"
-  description="O Moodpost é um agendador de posts para redes sociais em um canvas infinito. Em breve."
+  title="Moodpost: seus posts, montados num canvas"
+  description="Solte textos, imagens e vídeos, ligue tudo a um post e escolha onde e quando ele sai."
 >
-  <main class="home">
-    <img class="marca" src="/moodpost-mark.svg" width="48" height="48" alt="" />
-    <h1>Moodpost</h1>
-    <p>Em breve.</p>
+  <Cabecalho />
+  <main>
+    <Abertura />
+    <DeFora />
+    <Midia />
+    <Texto />
+    <Post />
+    <Publicado />
+    <Numeros />
+    <Fim />
   </main>
+  <MapaDoPasseio />
 </Base>
-
-<style>
-  .home {
-    min-height: 100svh;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 12px;
-    text-align: center;
-    padding: 24px;
-    background-image: radial-gradient(var(--canvas-dot) 1.6px, transparent 1.6px);
-    background-size: 28px 28px;
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(32px, 6vw, 56px);
-    font-weight: 450;
-    font-stretch: var(--stretch-display);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-  }
-  p {
-    margin: 0;
-    color: var(--text-muted);
-  }
-</style>

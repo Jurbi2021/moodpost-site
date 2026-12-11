@@ -306,11 +306,13 @@ html.js-abertura #abertura path.linha {
 
 /* Cada seção do mergulho é a sua pista; o quadro fica preso (sticky) dentro dela, e o ScrollTrigger
    só lê o progresso. A rolagem continua a nativa. */
+html.camera #abertura,
 html.camera #de-fora,
 html.camera #midia {
   position: relative;
   height: calc(var(--telas, 2) * 100svh);
 }
+html.camera #abertura .cena-wrap,
 html.camera #de-fora .cena-wrap,
 html.camera #midia .cena-wrap {
   position: sticky;
@@ -321,13 +323,20 @@ html.camera #midia .cena-wrap {
   overflow: hidden;
 }
 /* o quadro cabe na altura da tela (1440 x 900 de proporção) */
+html.camera #abertura .cena,
 html.camera #de-fora .cena,
 html.camera #midia .cena {
   --u: calc(min(100cqw, 1440px, 100svh * 1.6) / 1440);
 }
-/* em "O que vem de fora", o node cresce além do quadro: quem recorta é a tela */
-html.camera #de-fora .cena {
+/* durante o mergulho o node cresce além do quadro: quem recorta é a tela */
+html.camera #de-fora .cena,
+html.camera .cena.mergulhando {
   overflow: visible;
+}
+
+/* com o quadro preso, o cabeçalho fica na tela (o desenho o mostra em todos os quadros) */
+html.camera .cabecalho {
+  position: fixed;
 }
 
 /* a cor da seção seguinte enchendo o node (item 2) */
@@ -338,11 +347,6 @@ html.camera #de-fora .cena {
   background: var(--t-imageTint);
   opacity: 0;
   pointer-events: none;
-}
-
-/* o Moody da Mídia só aparece quando o guia chega nele */
-html.camera #midia [data-moody-b] {
-  opacity: 0;
 }
 
 /* o Moody guia: um só, fixo na tela, que leva o personagem de uma seção à outra */

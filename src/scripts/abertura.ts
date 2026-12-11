@@ -22,7 +22,7 @@ if (!raiz || !cena) {
   liberar();
 } else if (
   matchMedia('(prefers-reduced-motion: reduce)').matches ||
-  cena.clientWidth < 1200 // telas estreitas: sem ilustração, nada a animar
+  (cena.parentElement?.clientWidth ?? 0) < 1200 // telas estreitas: sem ilustração, nada a animar
 ) {
   liberar();
 } else {

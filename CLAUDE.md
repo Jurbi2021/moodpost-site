@@ -28,7 +28,7 @@ As regras de movimento do app (as oito animações) **não valem aqui**. O site 
 
 Hoje o repositório tem só o planejamento. A ordem combinada:
 
-1. Os desenhos do passeio, feitos no canvas de telas do planejamento e aprovados pelo Jurgen. A direção da abertura e das primeiras paradas foi aprovada em 11/12/2026 ("A direção aprovada", em `docs/ideias.md`); faltam a IA, o post e o fim.
+1. Os desenhos do passeio, feitos no canvas de telas do planejamento e aprovados pelo Jurgen. A direção da abertura e das primeiras paradas foi aprovada em 11/12/2026 ("A direção aprovada", em `docs/ideias.md`); o roteiro completo, com o post, os números e o fim, foi aprovado no mesmo dia. A cópia do desenho aprovado está em `design/telas/trailer.dc.html` (leia o `design/telas/README.md`).
 2. As regras de movimento do site (`docs/movimento.md`), aprovadas pelo Jurgen em 11/12/2026. Elas valem como regra: nenhum movimento entra no código fora da lista delas.
 3. O levantamento técnico, feito por você quando o Jurgen pedir: o Astro (a direção do brainstorm), a rolagem que move a câmera, como animar o Moody e a publicação no Cloudflare Pages, com prós e contras e projetos de referência.
 4. Os passos de construção, decididos depois do levantamento.

@@ -42,8 +42,8 @@
   --type-link-soft: rgba(60,211,203,0.16);
   --type-carousel: #EE7FE0;
   --type-carousel-soft: rgba(238,127,224,0.16);
-  --status-scheduled: {accent};
-  --status-scheduled-soft: {accent-soft};
+  --status-scheduled: var(--accent);
+  --status-scheduled-soft: var(--accent-soft);
   --status-scheduled-text: #8E9BFF;
   --status-published: #4FD483;
   --status-published-soft: rgba(79,212,131,0.14);

@@ -1,0 +1,124 @@
+# As regras de movimento do site
+
+Proposta de 11/12/2026, para o Jurgen aprovar. Vale só para o site: as oito animações do app continuam valendo só no app. Escrita a partir dos quadros aprovados ("Site: o trailer, rodada 2", no canvas de telas do planejamento) e das referências de movimento que o Jurgen já usa nos vídeos do Moodpost (o catálogo e as curvas de `moodpost-promo/library/`, o `CATALOG.md` e o `curves.js`, e as regras de estilo da skill `saas-animation`).
+
+## O princípio
+
+O movimento conta o fluxo do Moodpost: a conexão sendo puxada, a câmera mergulhando, a peça chegando ao post. Tudo o que se mexe tem um motivo que dá para dizer em uma frase. O produto é o protagonista do movimento; o Moody age dentro dele e nunca enfeita. Se um movimento não ajuda a entender ou a querer, ele sai.
+
+Três testes antes de qualquer animação entrar:
+
+1. **Tem motivo?** O que ela mostra que, parada, a tela não mostraria.
+2. **É do Moodpost?** Conexões, nodes, portas, a grade de pontos e o Moody. Efeito genérico de site (partícula, brilho, texto pulando) não é.
+3. **Some com o movimento reduzido?** Se a página perde informação sem ela, o movimento está carregando o que o texto deveria dizer.
+
+## As curvas
+
+As mesmas curvas dos vídeos do Moodpost, para o site e os vídeos parecerem a mesma marca. Os valores são do `moodpost-promo/library/curves.js` (11/12/2026) e entram no código como `cubic-bezier`.
+
+| Nome | `cubic-bezier` | No site |
+| --- | --- | --- |
+| Pico suave | `0.695, 0, 0.29, 1` | A câmera viajando de uma parada para a outra |
+| Pico | `0.825, 0, 0.15, 1` | O mergulho no node, quando ele cresce até virar a seção |
+| Freio longo | `0.35, 0, 0, 1` | Tudo o que entra e assenta: cards, listas, títulos, o post ganhando corpo |
+| Geo All Day | `0.37, 0, 0.33, 0.98` | O Moody mudando de pose e se deslocando |
+| Suave | `0.4, 0, 0.2, 1` | Hover e estados pequenos |
+| Estalo | `0.16, 1, 0.3, 1` | Uma troca de estado que precisa ser notada: o canal que fica verde, o contador que passa do limite |
+| Freia e deriva | várias chaves | A chegada numa seção: chega rápido e deriva devagar até parar |
+| Linear | `0.333, 0.333, 0.667, 0.667` | Só a deriva lenta do fundo |
+
+O "Passa e volta" (o que passa do ponto e volta) fica de fora em tudo, menos na comemoração do Moody no "Publicado", e mesmo ali bem pequeno.
+
+## Os movimentos permitidos
+
+Esta é a lista inteira. Um movimento novo entra aqui antes de entrar no código.
+
+### 1. A câmera do passeio
+
+- A rolagem move a câmera, e a câmera acompanha a rolagem: rolou para trás, a câmera volta. **A velocidade da rolagem nunca é alterada** e nada trava a página (sem "scrolljacking"); cada seção fica presa na tela enquanto o conteúdo dela acontece e solta quando acaba.
+- A direção do movimento nunca dá meia-volta no meio de uma passagem: nada de aproximar e afastar do mesmo node na mesma rolagem.
+- Entre uma parada e outra, a viagem é curta (cerca de uma altura de tela de rolagem); o tempo fica dentro das seções.
+- A rolagem é suavizada levemente (a câmera alcança a rolagem em cerca de meio segundo), para não tremer no trackpad nem no mouse de rodinha.
+
+### 2. O mergulho e a cor que passa
+
+- O node da parada cresce até ocupar a tela (Pico). Antes de o conteúdo da seção aparecer, o node se enche da cor de fundo da seção seguinte, e só então o conteúdo assenta, saindo de 93% para 100% do tamanho (Freio longo). É a passagem do Vellum feita com o node do Moodpost.
+- Um instante antes de crescer, o node faz uma antecipação curta (encolhe cerca de 8%, e volta).
+
+### 3. As conexões
+
+- Uma conexão nasce desenhada da porta de saída para a frente, pelo comprimento da linha (Freio longo), nunca aparecendo de uma vez.
+- As conexões de verdade usam a cor do tipo do node; a linha do passeio, que o Moody puxa, usa sempre o `accent`.
+- Linhas não piscam, não brilham e não correm pontinhos por dentro.
+
+### 4. O conteúdo das seções
+
+- Cards, listas e títulos entram com Freio longo, de 500 a 700 ms, subindo de 12 a 16 px e saindo da transparência, em sequência de 60 a 90 ms entre um e outro.
+- Os títulos entram linha a linha, nunca letra a letra. Nada de texto que quica, gira, pisca ou cresce do nada.
+- Os brinquedos (o texto sendo escrito, os contadores, o recorte) andam no ritmo de quem lê: o texto digita a cerca de 30 caracteres por segundo, e o contador acompanha o texto.
+
+### 5. O Moody
+
+- O Moody age e não fala: puxa, aponta, carrega, comemora. Nenhum balão.
+- Trocar de pose é o desenho dos braços indo de uma curva para a outra, com o mesmo número de pontos, como no app (`marca/Moody.md`), em 400 a 600 ms (Geo All Day). Ele se desloca pelo mesmo caminho da conexão que está puxando.
+- A expressão muda só por um motivo da cena (achou algo, terminou, comemorou). Parado, ele pisca de vez em quando, como no app.
+- Os olhos seguem o cursor, com atraso de cerca de 300 ms e deslocamento pequeno (os olhos não saem da cabeça).
+- Ele aparece da abertura até o "Publicado" e sai de cena antes dos números. Não volta no fim.
+
+### 6. O mouse
+
+O mouse sempre mexe em alguma coisa, sem nunca esconder conteúdo nem mudar o lugar de um botão.
+
+- **A grade de pontos** acende num círculo de cerca de 170 px em volta do cursor e apaga devagar quando ele passa.
+- **O contorno do post** ganha corpo e acende a porta quando o cursor chega perto (Suave), como uma conexão encontrando onde encaixar.
+- **Os nodes do fundo** se deslocam de leve com o cursor (no máximo 12 px), em camadas, para dar profundidade.
+- **Hover em node e card:** a borda passa para a cor do tipo e a porta acende (Suave, 150 a 200 ms).
+- **O nome do fim:** os nodes perto do cursor se afastam e as conexões esticam como elástico, sem soltar; quando o cursor sai, tudo volta ao lugar, como uma mola que freia sem passar do ponto.
+
+### 7. O que se mexe sozinho
+
+Quase nada. Com a página parada: o Moody pisca, e os nodes do fundo derivam muito devagar (poucos pixels em vários segundos, Linear). Nada mais anima sem a pessoa rolar, mover o mouse ou tocar.
+
+## O que fica de fora
+
+Partículas, confete, brilhos, reflexos de lente, sombras exageradas, desfoque animado, texto que quica ou estoura, rotação decorativa, fundo em movimento contínuo, vídeo de fundo, cursor personalizado, som. O desfoque dos nodes do fundo é fixo, para dar profundidade, e não anima.
+
+## As durações
+
+| Tipo | Duração |
+| --- | --- |
+| Hover e estados pequenos | 150 a 200 ms |
+| Entradas de conteúdo | 500 a 700 ms |
+| Pose do Moody | 400 a 600 ms |
+| Troca de estado notável (Estalo) | 250 a 350 ms |
+| Câmera | presa à rolagem, cerca de uma altura de tela por passagem |
+| Volta do nome do fim | cerca de 900 ms |
+
+## Movimento reduzido
+
+Com `prefers-reduced-motion`, o site continua inteiro, só que parado:
+
+- Sem câmera: as seções aparecem abertas, uma embaixo da outra, cada uma no estado final do quadro aprovado.
+- O conteúdo aparece com um fade de até 150 ms, sem deslocamento.
+- O Moody aparece na pose final de cada seção, sem trocar de pose e sem seguir o cursor; pisca, no máximo.
+- A grade, o contorno do post e os nodes do fundo não reagem ao mouse; o hover só muda a cor da borda.
+- O nome do fim fica montado e não desmancha.
+- Os brinquedos mostram o estado final (o texto escrito e os contadores já passados do limite).
+
+## No celular
+
+O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular ainda serão desenhados; as regras que já valem:
+
+- Sem hover, o que era do mouse passa para a rolagem e o toque: os olhos do Moody acompanham a direção da rolagem, o contorno do post acende quando a linha chega perto dele na rolagem, e o nome do fim desmancha com o dedo e volta quando ele sai.
+- A grade que acende e o deslocamento dos nodes do fundo ficam desligados.
+- Menos nodes no fundo, e nenhum desfocado se o aparelho sofrer (desfoque pesa).
+- O mapa do passeio vira uma barra fina embaixo.
+
+## O desempenho
+
+- Anima só `transform` e `opacity`. Nada de animar largura, altura, posição por `top`/`left` ou sombra.
+- `will-change` só no que está animando naquele momento.
+- O que segue o cursor usa uma única animação reaproveitada, e não uma nova a cada movimento do mouse.
+- O que está fora da tela fica pausado.
+- A meta é 60 quadros por segundo num celular intermediário; o que não chegar lá é simplificado, e não mantido.
+- As referências técnicas já reunidas nas skills de GSAP do `moodpost-promo` (ScrollTrigger e desempenho) entram no levantamento técnico como uma das opções, sem estar decididas.

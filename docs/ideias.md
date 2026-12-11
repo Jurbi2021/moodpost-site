@@ -1,5 +1,7 @@
 # Moodpost: ideias para o site
 
+Movido do repositório do app (`docs/ideias-site.md`) em 11/12/2026.
+
 Brainstorm do Jurgen com o Claude, a partir de 23/11/2026. Não é escopo ainda (o ponto de partida de 11/12/2026 está logo abaixo): o site é a última coisa a ser feita, depois que o uso diário mostrar tudo o que o Moodpost precisa ter. Este arquivo guarda a discussão para quando a hora chegar. Os quadros estão no canvas de telas do planejamento: as primeiras direções na área "Site do Moodpost (rascunho de estética)" e as seções completas na área "Site do Moodpost: as seções completas", em quatro quadros (a viagem em onze telas, as paradas do mapa em sete, o celular em quatro e o catálogo de nodes em duas), com textos provisórios. Os textos vão ser pensados numa conversa própria.
 
 ## O ponto de partida (Jurgen, 11/12/2026, depois da hospedagem)
@@ -8,7 +10,7 @@ Brainstorm do Jurgen com o Claude, a partir de 23/11/2026. Não é escopo ainda 
 - **As referências:** o `vellum.ai` (o fluxo de criaturas no topo, o mergulho com zoom numa delas até ela virar a seção, a cor que passa para o fundo, a lista parada de um lado com a imagem mudando do outro, a personalidade, e um texto curto por baixo de tudo) e o `n8n.io` (o produto como herói, um canvas de verdade com nodes e abas de exemplos, o fundo de pontinhos, o tom direto e confiante). Do n8n fica de fora a parte de prova (logos de empresas e depoimentos), como já estava decidido em "Prova, sem enfeite". As referências são direção, e não modelo para copiar. O Vellum também tem código aberto (MIT) e versão gerenciada com o mesmo código, o mesmo desenho de distribuição pensado para o Moodpost.
 - **O site tem regras próprias de movimento.** O design system, as oito animações e o "nada decorado" foram pensados para o app, onde o movimento atrapalha o trabalho. O site é outra coisa e pode ter mais movimento e mais personalidade, com regras próprias, a decidir antes de desenhar, sem perder a cara do Moodpost (senão vira um Vellum com outra cor). A marca, as cores e a tipografia continuam as do Moodpost.
 - **O Moodpost é o protagonista, e o Moody é o guia.** O Moody aparece como o que ele é no app: o assistente que conhece tudo, o melhor amigo do protagonista. Ele conduz a viagem, mostra o Moodpost e reage ao que acontece, no lugar que as criaturas ocupam no Vellum, sem mascote novo.
-- **Em aberto:** se o site nasce num repositório próprio ou dentro do repositório do app.
+- **O repositório é próprio** (`Jurbi2021/moodpost-site`, criado em 11/12/2026): a stack, o deploy e as regras são outros, e ele pode ser público antes do app. A marca vem copiada do app, em `marca/`, com a origem anotada; o Jurgen e o Claude do planejamento fazem a ponte entre os dois.
 
 ## A viagem em primeira pessoa (a direção escolhida)
 

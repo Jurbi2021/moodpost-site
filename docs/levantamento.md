@@ -227,3 +227,7 @@ Ajustes:
 ## Para o passo do celular
 
 - **Os títulos voltam à largura normal abaixo de 640 px.** Hoje eles seguem em `font-stretch: 125%` no telefone. O design system do app manda `--stretch-ui` (100%) nessas telas (`marca/design-system-do-app.md`, "Duas larguras, uma família"). Anotado em 11/12/2026, a pedido do Jurgen, depois de conferir o build do `289a959` em 1440 e 390 px.
+
+## Para o passo da câmera
+
+- **A grade que acende em volta do cursor vale para todas as seções com o fundo de pontos**, e não só para a abertura: o item 6 do `docs/movimento.md` vale para o site inteiro. Ela entra junto com a câmera, já acompanhando o mergulho e com a cor dos pontos ajustada ao fundo de cada seção (hoje a janela da abertura usa `#55556a`, a cor clara do fundo escuro; a Mídia e o Texto têm fundos com tinta própria). Só com mouse, como na abertura. Anotado em 11/12/2026, a pedido do Jurgen.

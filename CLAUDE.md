@@ -1,0 +1,43 @@
+# Moodpost: o site
+
+Este repositório é o site do Moodpost, em `moodpost.com.br`. O Moodpost é um agendador de posts para redes sociais cuja interface é um canvas infinito, no estilo Figma: cada mês tem um canvas, o usuário solta textos, imagens, vídeos e outros insumos como nodes, conecta esses nodes a um node de post e escolhe os canais e a data. O app está no ar em `https://app.moodpost.com.br` e vive em outro repositório (`Jurbi2021/moodpost`, privado). Este repositório não tem código do app nem segredo nenhum.
+
+## O que o site é (decidido em 11/12/2026)
+
+- **Um trailer.** O site serve para mostrar o produto e deixar vontade, e só. Quem vê não se cadastra, não paga e não entra em lista de espera: o Moodpost ainda é de uso pessoal do Jurgen, que segue usando e testando. O cadastro, o preço, a licença e as verificações das redes vêm depois. O trailer termina com "em breve" e um lugar para acompanhar (as redes do Jurgen, com posts que saem pelo próprio Moodpost).
+- **O Moodpost é o protagonista, e o Moody é o guia.** O Moody é o assistente do app (`marca/Moody.md`): ele conduz a viagem, mostra o Moodpost e reage ao que acontece. É o melhor amigo do protagonista, e não a estrela. Nenhum mascote novo.
+- **A direção é a viagem em primeira pessoa** de `docs/ideias.md`: a rolagem puxa uma conexão, a câmera mergulha nos nodes e chega ao post.
+- **As referências:** `vellum.ai` (o mergulho com zoom, a cor que passa para a seção seguinte, a personalidade, o texto curto por baixo) e `n8n.io` (o produto como herói, o canvas de verdade, o tom direto). São direção, e não modelo para copiar. Logos de empresas, depoimentos e números inventados ficam de fora.
+- **Prova sem enfeite.** Todo número de exemplo leva a marca "Exemplo". O que o site mostra do app existe no app.
+
+## A marca e a ponte com o app
+
+A marca, as cores, a tipografia e o Moody vêm do app, copiados em `marca/`, com o commit de origem anotado em `marca/README.md`. O app é a fonte: nada daqui muda a marca. Quando o app mudar algo que o site mostra (um node, o painel do post, o Moody), a cópia é atualizada e anotada. O Jurgen e o Claude do planejamento fazem essa ponte; se algo daqui depender de uma regra do app que não está em `marca/`, pergunte antes de supor.
+
+As regras de movimento do app (as oito animações) **não valem aqui**. O site pode ter mais movimento e mais personalidade, com regras próprias, que ainda serão decididas em `docs/movimento.md`. Até lá, nenhuma animação entra no código.
+
+## O que não muda nunca
+
+- Textos em português do Brasil, curtos e diretos. **Nunca use travessão**; ligue as ideias com vírgula, ponto ou conectivos.
+- Movimento reduzido respeitado: com `prefers-reduced-motion`, a viagem vira as seções abertas, uma embaixo da outra.
+- Uso completo pelo teclado e foco visível.
+- O texto de cada seção é HTML de verdade, para leitura e busca; a viagem é uma camada por cima.
+- Nada de rastreamento de terceiros sem decisão do Jurgen.
+
+## Estado e ordem de trabalho
+
+Hoje o repositório tem só o planejamento. A ordem combinada:
+
+1. Os desenhos do topo e da primeira seção, feitos no canvas de telas do planejamento e aprovados pelo Jurgen.
+2. As regras de movimento do site (`docs/movimento.md`).
+3. O levantamento técnico, feito por você quando o Jurgen pedir: o Astro (a direção do brainstorm), a rolagem que move a câmera, como animar o Moody e a publicação no Cloudflare Pages, com prós e contras e projetos de referência.
+4. Os passos de construção, decididos depois do levantamento.
+
+**Não crie esqueleto, `package.json` nem código antes do passo 3 ser pedido.** Em cada passo: `git pull`, plano primeiro, espere o "ok" do Jurgen, implemente, teste e faça um commit ao fim.
+
+## Como trabalhar com o Jurgen
+
+- Explique as escolhas técnicas em linguagem simples, com os prós e contras de verdade, e deixe ele escolher.
+- Prefira a solução mais simples que atende. Nada de biblioteca ou processo sem necessidade clara.
+- Faça só o que o passo pede. Ideias fora do escopo vão para `docs/ideias.md`.
+- Nenhuma chave, senha ou credencial no repositório.

@@ -79,6 +79,8 @@ O mouse sempre mexe em alguma coisa, sem nunca esconder conteúdo nem mudar o lu
 
 Quase nada. Com a página parada: o Moody pisca, e os nodes do fundo derivam muito devagar (poucos pixels em vários segundos, Linear). Nada mais anima sem a pessoa rolar, mover o mouse ou tocar.
 
+A única exceção é a abertura: ao carregar a página, ela toca uma vez a entrada do quadro 1 (o node, a linha e o Moody), em até 1,5 s, e não repete. Com movimento reduzido, ela já aparece no estado final (decidido pelo Jurgen no passo 3, 11/12/2026).
+
 ## O que fica de fora
 
 Partículas, confete, brilhos, reflexos de lente, sombras exageradas, desfoque animado, texto que quica ou estoura, rotação decorativa, fundo em movimento contínuo, vídeo de fundo, cursor personalizado, som. O desfoque dos nodes do fundo é fixo, para dar profundidade, e não anima.
@@ -122,6 +124,7 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular 
 ## O desempenho
 
 - Anima só `transform` e `opacity`. Nada de animar largura, altura, posição por `top`/`left` ou sombra.
+- Outra exceção, nas conexões: elas nascem desenhadas pelo comprimento com `stroke-dashoffset`, que não é `transform`, mas custa pouco por ser uma linha só e é o único jeito de seguir uma curva que sobe e desce (decidido pelo Jurgen no passo 3, 11/12/2026).
 - Uma exceção, só no nome do fim: ele é desenhado num Canvas 2D, para as conexões esticarem como elástico. O nome também está escrito em HTML, para leitura e busca, e o desenho fica escondido do leitor de tela. O laço do desenho só roda enquanto há nó em movimento e para fora da tela (escolha do Jurgen no levantamento, 11/12/2026).
 - `will-change` só no que está animando naquele momento.
 - O que segue o cursor usa uma única animação reaproveitada, e não uma nova a cada movimento do mouse.

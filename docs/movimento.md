@@ -62,7 +62,7 @@ Esta é a lista inteira. Um movimento novo entra aqui antes de entrar no código
 - O Moody age e não fala: puxa, aponta, carrega, comemora. Nenhum balão.
 - Trocar de pose é o desenho dos braços indo de uma curva para a outra, com o mesmo número de pontos, como no app (`marca/Moody.md`), em 400 a 600 ms (Geo All Day). Ele se desloca pelo mesmo caminho da conexão que está puxando e, enquanto segura a ponta dela, anda com a curva da linha (Freio longo), para a mão não descolar; o Geo All Day fica para as trocas de pose.
 - A expressão muda só por um motivo da cena (achou algo, terminou, comemorou). Parado, ele pisca de vez em quando, como no app.
-- Os olhos seguem o cursor, com atraso de cerca de 300 ms e deslocamento pequeno (os olhos não saem da cabeça). Na abertura, o olhar é todo do cursor; nas outras seções, o olhar da pose (para o que ele está fazendo) vem primeiro, e o cursor soma só metade da força.
+- Os olhos seguem o cursor, com atraso de cerca de 300 ms e deslocamento pequeno (os olhos não saem da cabeça). Eles não deslizam atrás do cursor: esperam o atraso e chegam ao ponto novo num pulo curto, de 100 a 150 ms (Suave), como um olho de verdade, para não se ver o olho andando de pixel em pixel (passo 5, 11/12/2026). Na abertura, o olhar é todo do cursor; nas outras seções, o olhar da pose (para o que ele está fazendo) vem primeiro, e o cursor soma só metade da força.
 - Ele aparece da abertura até o "Publicado" e sai de cena antes dos números, indo embora junto com a seção do Publicado, sem animação própria de saída. Não volta no fim.
 
 ### 6. O mouse

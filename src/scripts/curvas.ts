@@ -17,6 +17,8 @@ export function bezier(x1: number, y1: number, x2: number, y2: number) {
 }
 
 export const freioLongo = bezier(0.35, 0, 0, 1);
+/** Hover e estados pequenos; também o pulo curto dos olhos do Moody. */
+export const suave = bezier(0.4, 0, 0.2, 1);
 /** O Moody mudando de pose e se deslocando. */
 export const geoAllDay = bezier(0.37, 0, 0.33, 0.98);
 /** Só na comemoração do Publicado: passa cerca de 3% do trajeto e volta. */

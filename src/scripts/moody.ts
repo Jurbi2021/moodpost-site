@@ -2,15 +2,18 @@
 //   - a troca de pose é a interpolação dos braços (mesmo número de pontos), 400 a 600 ms, com
 //     Geo All Day; só a comemoração usa o "Passa e volta" (cerca de 3%);
 //   - o piscar: 140 ms, a cada 4 a 7 s, só com a aba visível e o Moody à vista, nunca de olhos em arco;
-//   - o olhar: o da pose, mais o cursor (na abertura inteiro, nas outras seções com metade da força),
-//     com atraso de uns 300 ms.
+//   - o olhar: o da pose, mais o cursor (na abertura inteiro, nas outras seções com metade da força).
+//     O olho não desliza: espera o atraso de uns 300 ms e chega num pulo curto (olhar.ts).
 // Um único laço de requestAnimationFrame para todos os Moodys, parado quando nenhum está à vista.
+// Cada quadro lê primeiro (retângulos) e escreve depois, e só escreve o que mudou.
 // Os braços vão pelo atributo `d`, por código, porque o Safari não aplica a propriedade `d` do CSS.
 
 import { POSES, TAMANHO, vetor, misturar, caminho, limitar, type NomePose, type Vetor } from './moody-poses.ts';
 import { geoAllDay, passaEVolta } from './curvas.ts';
+import { Olhar } from './olhar.ts';
 
 const OLHAR_MAX = 1.6; // deslocamento máximo do cursor, em unidades do desenho do Moody
+const PULO_MIN_PX = 0.5; // o cursor só vira pulo se o olho andaria ao menos meio pixel
 const PISCAR_MS = 140;
 const PISCAR_MIN = 0.12;
 const sorteio = () => 4000 + Math.random() * 3000;
@@ -39,10 +42,14 @@ export class Moody {
   private boca_o: SVGGElement;
 
   private troca: { de: Vetor; para: Vetor; t0: number; ms: number; curva: (x: number) => number } | null = null;
-  private olharX = 0;
-  private olharY = 0;
+  private olhar = new Olhar();
+  private desejoX = 0;
+  private desejoY = 0;
+  private pxPorUnidade = 1;
   private proximoPiscar = 0;
   private piscarDesde = -1;
+  /** o último valor escrito em cada atributo: só se escreve o que mudou */
+  private escrito = new Map<Element, Map<string, string>>();
 
   constructor(svg: SVGSVGElement) {
     this.svg = svg;
@@ -58,8 +65,6 @@ export class Moody {
     this.arco = q('[data-olhos-arco]');
     this.sorriso = q('[data-boca-sorriso]');
     this.boca_o = q('[data-boca-o]');
-    this.olharX = this.atual[38];
-    this.olharY = this.atual[39];
   }
 
   get trocando() {
@@ -76,8 +81,29 @@ export class Moody {
     acordar();
   }
 
-  /** Um passo do laço. Devolve true se algo mudou na tela. */
-  passo(agora: number, dt: number, cursor: { x: number; y: number } | null) {
+  /** Leitura do quadro (sem escrever nada): onde o cursor manda o olho estar. */
+  ler(cursor: { x: number; y: number } | null) {
+    if (!cursor) {
+      this.desejoX = 0;
+      this.desejoY = 0;
+      return;
+    }
+    const r = this.svg.getBoundingClientRect();
+    const px = r.width / 88; // pixels por unidade do desenho do Moody
+    this.pxPorUnidade = px;
+    const cabecaX = this.espelhado ? r.right - (48 - 4) * px : r.left + (48 - 4) * px;
+    const cabecaY = r.top + (24 + 2) * px;
+    const dx = cursor.x - cabecaX;
+    const dy = cursor.y - cabecaY;
+    const d = Math.hypot(dx, dy) || 1;
+    const u = r.width / this.largura; // 1 pixel do desenho do site, em pixels da tela
+    const intensidade = Math.min(1, d / (300 * u)) * OLHAR_MAX * this.forca;
+    this.desejoX = (this.espelhado ? -dx / d : dx / d) * intensidade;
+    this.desejoY = (dy / d) * intensidade;
+  }
+
+  /** Escrita do quadro: a pose, o olhar e o piscar. */
+  escrever(agora: number) {
     // a troca de pose
     if (this.troca) {
       const { de, para, t0, ms, curva } = this.troca;
@@ -90,25 +116,8 @@ export class Moody {
       this.desenharPose();
     }
 
-    // o olhar: o da pose mais o cursor (com a força desta instância)
-    let cx = 0;
-    let cy = 0;
-    if (cursor) {
-      const r = this.svg.getBoundingClientRect();
-      const px = r.width / 88; // pixels por unidade do desenho do Moody
-      const cabecaX = this.espelhado ? r.right - (48 - 4) * px : r.left + (48 - 4) * px;
-      const cabecaY = r.top + (24 + 2) * px;
-      const dx = cursor.x - cabecaX;
-      const dy = cursor.y - cabecaY;
-      const d = Math.hypot(dx, dy) || 1;
-      const u = r.width / this.largura; // 1 pixel do desenho do site, em pixels da tela
-      const intensidade = Math.min(1, d / (300 * u)) * OLHAR_MAX * this.forca;
-      cx = (this.espelhado ? -dx / d : dx / d) * intensidade;
-      cy = (dy / d) * intensidade;
-    }
-    const k = 1 - Math.exp(-dt / 0.1);
-    this.olharX += (this.atual[38] + cx - this.olharX) * k;
-    this.olharY += (this.atual[39] + cy - this.olharY) * k;
+    // o olhar: o da pose mais o pulo do cursor
+    this.olhar.passo(agora, this.desejoX, this.desejoY, PULO_MIN_PX / this.pxPorUnidade, OLHAR_MAX * this.forca);
 
     // o piscar (só com olhos de ponto à vista)
     let escala = 1;
@@ -123,17 +132,18 @@ export class Moody {
       else escala = 1 - (1 - PISCAR_MIN) * (1 - Math.abs(2 * f - 1));
     }
 
-    const ox = this.olharX.toFixed(3);
-    const oy = this.olharY.toFixed(3);
-    this.pontos.setAttribute(
+    const ox = (this.atual[38] + this.olhar.x).toFixed(3);
+    const oy = (this.atual[39] + this.olhar.y).toFixed(3);
+    this.definir(
+      this.pontos,
       'transform',
-      `translate(${ox} ${oy}) translate(0 22.4) scale(1 ${escala.toFixed(3)}) translate(0 -22.4)`,
+      escala === 1 ? `translate(${ox} ${oy})` : `translate(${ox} ${oy}) translate(0 22.4) scale(1 ${escala.toFixed(3)}) translate(0 -22.4)`,
     );
-    this.arco.setAttribute('transform', `translate(${ox} ${oy})`);
-    const bx = (this.atual[40] + (this.olharX - this.atual[38]) * 0.5).toFixed(3);
-    const by = (this.atual[41] + (this.olharY - this.atual[39]) * 0.5).toFixed(3);
-    this.sorriso.setAttribute('transform', `translate(${bx} ${by})`);
-    this.boca_o.setAttribute('transform', `translate(${bx} ${by})`);
+    this.definir(this.arco, 'transform', `translate(${ox} ${oy})`);
+    const bx = (this.atual[40] + this.olhar.x * 0.5).toFixed(3);
+    const by = (this.atual[41] + this.olhar.y * 0.5).toFixed(3);
+    this.definir(this.sorriso, 'transform', `translate(${bx} ${by})`);
+    this.definir(this.boca_o, 'transform', `translate(${bx} ${by})`);
   }
 
   /** Reinicia o relógio do piscar quando o Moody volta à vista. */
@@ -142,20 +152,29 @@ export class Moody {
     this.proximoPiscar = agora + sorteio();
   }
 
+  /** setAttribute só se o valor mudou (nada de redesenhar um Moody parado). */
+  private definir(el: Element, nome: string, valor: string) {
+    let m = this.escrito.get(el);
+    if (!m) this.escrito.set(el, (m = new Map()));
+    if (m.get(nome) === valor) return;
+    m.set(nome, valor);
+    el.setAttribute(nome, valor);
+  }
+
   private desenharPose() {
     const v = this.atual;
     for (let i = 0; i < 4; i++) {
-      this.bracos[i].setAttribute('d', caminho(v, i * 8));
-      this.maos[i].setAttribute('cx', String(+v[i * 8 + 6].toFixed(2)));
-      this.maos[i].setAttribute('cy', String(+v[i * 8 + 7].toFixed(2)));
-      this.maos[i].setAttribute('opacity', String(limitar(v[32 + i])));
+      this.definir(this.bracos[i], 'd', caminho(v, i * 8));
+      this.definir(this.maos[i], 'cx', String(+v[i * 8 + 6].toFixed(2)));
+      this.definir(this.maos[i], 'cy', String(+v[i * 8 + 7].toFixed(2)));
+      this.definir(this.maos[i], 'opacity', String(limitar(v[32 + i])));
     }
     const arco = limitar(v[36]);
     const o = limitar(v[37]);
-    this.pontos.setAttribute('opacity', String(1 - arco));
-    this.arco.setAttribute('opacity', String(arco));
-    this.sorriso.setAttribute('opacity', String(1 - o));
-    this.boca_o.setAttribute('opacity', String(o));
+    this.definir(this.pontos, 'opacity', String(1 - arco));
+    this.definir(this.arco, 'opacity', String(arco));
+    this.definir(this.sorriso, 'opacity', String(1 - o));
+    this.definir(this.boca_o, 'opacity', String(o));
   }
 }
 
@@ -182,15 +201,12 @@ function dormir() {
 
 function tick(agora: number) {
   if (!rodando) return;
-  const dt = Math.min(0.05, (agora - ultimo) / 1000);
   ultimo = agora;
-  let alguem = false;
-  for (const m of todos) {
-    if (!m.visivel && !m.trocando) continue;
-    alguem = true;
-    m.passo(agora, dt, mouseFino ? cursor : null);
-  }
-  if (!alguem) return dormir();
+  const ativos = todos.filter((m) => m.visivel || m.trocando);
+  if (ativos.length === 0) return dormir();
+  // primeiro se lê (retângulos), depois se escreve: sem forçar layout no meio do quadro
+  for (const m of ativos) m.ler(mouseFino ? cursor : null);
+  for (const m of ativos) m.escrever(agora);
   quadro = requestAnimationFrame(tick);
 }
 

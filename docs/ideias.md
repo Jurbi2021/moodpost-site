@@ -12,6 +12,19 @@ Brainstorm do Jurgen com o Claude, a partir de 23/11/2026. Não é escopo ainda 
 - **O Moodpost é o protagonista, e o Moody é o guia.** O Moody aparece como o que ele é no app: o assistente que conhece tudo, o melhor amigo do protagonista. Ele conduz a viagem, mostra o Moodpost e reage ao que acontece, no lugar que as criaturas ocupam no Vellum, sem mascote novo.
 - **O repositório é próprio** (`Jurbi2021/moodpost-site`, criado em 11/12/2026): a stack, o deploy e as regras são outros, e ele pode ser público antes do app. A marca vem copiada do app, em `marca/`, com a origem anotada; o Jurgen e o Claude do planejamento fazem a ponte entre os dois.
 
+## A direção aprovada (Jurgen, 11/12/2026, depois de duas rodadas de desenho)
+
+O quadro de referência é "Site: o trailer, rodada 2", no canvas de telas do planejamento. A rodada 1 ficou ao lado, como o que não fazer.
+
+- **Pouca coisa por quadro.** A primeira rodada tinha nodes, texto, Moody, balão, menu e aviso de rolagem ao mesmo tempo, e não dava vontade de descer. Cada quadro tem um foco: na abertura, o título, um node entrando pela borda e o Moody. O que dá profundidade fica atrás, fora de foco e apagado (poucos nodes, sem disputar atenção).
+- **O Moody faz, e não fala.** Nada de balão de conversa (parecia o Clippy). Ele age no fluxo: puxa a conexão de um node rumo ao post, puxa o canto de um recorte, aponta o que passou do limite. A informação está na tela; ele só leva o olho até ela. A cara dele muda com o que acontece.
+- **A abertura é a ponta solta.** Um node entra pela borda, e o Moody estica a conexão dele até um post que ainda é só um contorno tracejado. A linha esticada é o convite para rolar; não tem aviso de rolagem nem menu. No cabeçalho, só a marca e o "Em breve".
+- **O mouse sempre mexe em alguma coisa.** Os olhos do Moody seguem o cursor; a grade de pontos acende em volta dele; perto do contorno do post, o post ganha corpo e a porta acende, como uma conexão que encontra onde encaixar.
+- **A rolagem cai direto na seção.** Nada de um node gigante com um bloco de texto no meio do caminho: a cor do node vira o fundo, com a lista parada de um lado e o brinquedo do outro.
+- **Sempre dá para saber que tem mais.** O mapa do passeio embaixo diz onde a pessoa está, e o próximo node aparece fora de foco na borda direita.
+- **A ordem do passeio:** a Mídia abre (a Imagem, com a foto em pé que não serve no Instagram e o recorte até 4:5, que é o Ajuste do app), depois o Texto (os limites de cada rede), a IA e o post. A Mídia veio para a frente por ser mais visual.
+- **O que funcionou e fica:** os textos, as cores e o Moody com volume (C2).
+
 ## A viagem em primeira pessoa (a direção escolhida)
 
 - A rolagem é o gesto de puxar uma conexão, e a câmera vai na ponta dela. A linha encaixa na porta de um node, a câmera atravessa e a tela vira o interior do node, que é a seção. O cabeçalho do node vira o título da seção.

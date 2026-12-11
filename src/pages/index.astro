@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Moodpost, em breve"
+  description="O Moodpost é um agendador de posts para redes sociais em um canvas infinito. Em breve."
+>
+  <main class="home">
+    <img class="marca" src="/moodpost-mark.svg" width="48" height="48" alt="" />
+    <h1>Moodpost</h1>
+    <p>Em breve.</p>
+  </main>
+</Base>
+
+<style>
+  .home {
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+    padding: 24px;
+    background-image: radial-gradient(var(--canvas-dot) 1.6px, transparent 1.6px);
+    background-size: 28px 28px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 6vw, 56px);
+    font-weight: 450;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>

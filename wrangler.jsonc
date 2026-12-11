@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers com arquivos estáticos. Sem rotas: o domínio não é tocado.
+  "name": "moodpost-site",
+  "send_metrics": false,
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

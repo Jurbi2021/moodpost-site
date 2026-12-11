@@ -1,0 +1,19 @@
+{
+  "name": "moodpost-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "O site do Moodpost, o trailer em moodpost.com.br",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "astro": "7.5.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

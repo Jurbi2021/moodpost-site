@@ -141,7 +141,8 @@ A marca usa só a Archivo, com `wdth` de 62 a 125 e `wght` de 100 a 900 (o `desi
 4. Conferir que `app.moodpost.com.br` não foi tocado, e que nenhuma regra nova pega esse host.
 5. **Cache de redirecionamento:** se a regra de hoje usa 301 ou 308, navegadores que já passaram por lá podem continuar indo direto ao app por um tempo (o do Jurgen, inclusive). Conferir o código da regra antes; para o teste, usar uma janela anônima.
 6. Conferir os registros de e-mail (MX, SPF, DKIM) na zona antes de qualquer mudança: o site não deve tocar neles.
-7. Depois: `sitemap.xml` e `robots.txt`, o título e a descrição de cada página, e o texto "em breve" no lugar do "Quero usar".
+7. **Tirar o `noindex`** da página (ele vale só para o endereço de teste, e não pode ir ao ar no domínio).
+8. Depois: `sitemap.xml` e `robots.txt`, o título e a descrição de cada página, e o texto "em breve" no lugar do "Quero usar".
 
 Não verificado: o comportamento exato de uma Redirect Rule da raiz junto de um domínio personalizado novo na mesma zona. O ensaio num subdomínio de teste (por exemplo `teste.moodpost.com.br`) tira a dúvida sem risco para o app.
 

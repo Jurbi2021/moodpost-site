@@ -1,0 +1,48 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-latin-wdth100-125-wght300-500.woff2') format('woff2');
+  font-weight: 300 500;
+  font-stretch: 100% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fonte reserva com o tamanho ajustado, para o texto não pular quando a Archivo chegar. */
+@font-face {
+  font-family: 'Archivo Reserva';
+  src: local('Helvetica Neue'), local('Arial');
+  size-adjust: 100%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Archivo', 'Archivo Reserva', 'Helvetica Neue', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

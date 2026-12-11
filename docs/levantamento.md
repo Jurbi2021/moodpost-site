@@ -237,3 +237,7 @@ Ajustes:
 ## Como cada passo é testado (Jurgen, 11/12/2026)
 
 Todo passo é testado no Chrome e no Firefox, além do que o passo pedir. O Firefox roda pelo Playwright, instalado fora do repositório (sem dependência no projeto). O Safari fica com o teste do Jurgen no aparelho dele. A medição do olhar do Moody (passo 5, antes da câmera) mostrou que o Firefox, como o Chrome, desenha o SVG em subpixel: não arredonda a posição para o pixel inteiro.
+
+## Pendências para antes do dia de pôr no ar
+
+- **A rolagem restaurada num ponto diferente quando a página é recarregada no meio de uma pista** (passo 5, 11/12/2026). O navegador restaura a posição de rolagem antes de a câmera medir as pistas (o `camera` nasce no `<head>`, mas o GSAP chega depois), então o recarregamento no meio do mergulho pode cair num ponto diferente do que a pessoa estava. A resolver antes do dia de pôr no ar: medir depois de as fontes e o GSAP chegarem e só então restaurar a posição, ou decidir que a página sempre recomeça do topo.

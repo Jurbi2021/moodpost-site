@@ -2,10 +2,12 @@
 // Cada movimento daqui está na lista de docs/movimento.md:
 //   - a entrada ao carregar (node, linha e Moody): exceção do item 7, uma vez, em até 1,5 s;
 //   - a linha nasce por stroke-dashoffset: exceção do desempenho, item 3;
-//   - o piscar e os olhos: item 5; a deriva dos nodes do fundo: item 7;
+//   - a deriva dos nodes do fundo: item 7 (o piscar e os olhos são do motor do Moody, moody.ts);
 //   - a grade, o contorno do post e o deslocamento dos nodes do fundo: item 6.
-// Um único laço de requestAnimationFrame, parado fora da tela e com a aba escondida.
+// Um laço de requestAnimationFrame, parado fora da tela e com a aba escondida.
 // Anima só transform e opacity, fora o stroke-dashoffset da linha.
+
+import { freioLongo } from './curvas.ts';
 
 const html = document.documentElement;
 const raiz = document.querySelector<HTMLElement>('#abertura');
@@ -30,14 +32,9 @@ if (!raiz || !cena) {
 function iniciar(raiz: HTMLElement, cena: HTMLElement) {
   const mouseFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // As curvas do docs/movimento.md
-  const freioLongo = bezier(0.35, 0, 0, 1);
-
   const no = cena.querySelector<HTMLElement>('[data-no]')!;
   const moody = cena.querySelector<HTMLElement>('[data-moody]')!;
   const linha = cena.querySelector<SVGPathElement>('path.linha')!;
-  const olhos = cena.querySelector<SVGGElement>('[data-olhos]')!;
-  const boca = cena.querySelector<SVGGElement>('[data-boca]')!;
   const luz = cena.querySelector<HTMLElement>('[data-luz]')!;
   const luzGrade = cena.querySelector<HTMLElement>('.luz-grade')!;
   const post = cena.querySelector<HTMLElement>('[data-post]')!;
@@ -110,12 +107,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     });
   }
 
-  // olhos: atraso de uns 300 ms (constante de tempo de 100 ms), deslocamento pequeno
-  const CABECA = { x: 749.6, y: 620 }; // centro da cabeça do Moody, em pixels do desenho
-  const OLHAR_MAX = 1.6; // unidades do desenho do Moody: os olhos não saem da cabeça
-  let olharX = 0;
-  let olharY = 0;
-
   // grade que acende: janela de 170 px de raio que segue o cursor com atraso
   const LUZ_RAIO = 170;
   let luzX = 0;
@@ -134,13 +125,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     { a: 4, periodo: 14000, fase: 9000 },
   ];
 
-  // ---- o piscar: 140 ms, a cada 4 a 7 s, só com a aba visível ---------------------------
-  const PISCAR_MS = 140;
-  const PISCAR_MIN = 0.12; // os olhos encolhem até 12% da altura
-  let proximoPiscar = 0;
-  let piscarDesde = -1;
-  const sorteio = () => 4000 + Math.random() * 3000;
-
   // ---- o laço -----------------------------------------------------------------------------
   let rodando = false;
   let quadro = 0;
@@ -151,7 +135,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     if (rodando || !visivel || document.hidden) return;
     rodando = true;
     ultimo = performance.now();
-    proximoPiscar = Math.max(proximoPiscar, ultimo + 1500);
     for (const c of camadas) c.el.style.willChange = 'transform';
     luz.style.willChange = 'transform';
     luzGrade.style.willChange = 'transform';
@@ -179,38 +162,6 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
       cx = (clientX - r.left) / u;
       cy = (clientY - r.top) / u;
     }
-
-    // olhos
-    let alvoX = 0;
-    let alvoY = 0;
-    if (dentro) {
-      const dx = cx - CABECA.x;
-      const dy = cy - CABECA.y;
-      const d = Math.hypot(dx, dy) || 1;
-      const forca = Math.min(1, d / 300);
-      alvoX = (dx / d) * forca * OLHAR_MAX;
-      alvoY = (dy / d) * forca * OLHAR_MAX;
-    }
-    const kOlhar = 1 - Math.exp(-dt / 0.1);
-    olharX += (alvoX - olharX) * kOlhar;
-    olharY += (alvoY - olharY) * kOlhar;
-
-    // piscar
-    let escala = 1;
-    if (piscarDesde < 0 && agora >= proximoPiscar) {
-      piscarDesde = agora;
-      proximoPiscar = agora + sorteio();
-    }
-    if (piscarDesde >= 0) {
-      const f = (agora - piscarDesde) / PISCAR_MS;
-      if (f >= 1) piscarDesde = -1;
-      else escala = 1 - (1 - PISCAR_MIN) * (1 - Math.abs(2 * f - 1));
-    }
-    olhos.setAttribute(
-      'transform',
-      `translate(${olharX.toFixed(3)} ${olharY.toFixed(3)}) translate(0 22.4) scale(1 ${escala.toFixed(3)}) translate(0 -22.4)`,
-    );
-    boca.setAttribute('transform', `translate(${(olharX * 0.5).toFixed(3)} ${(olharY * 0.5).toFixed(3)})`);
 
     // a janela da grade
     if (dentro) {
@@ -287,20 +238,4 @@ function clamp(x: number) {
 /** Onda triangular (linear), de -1 a 1, com período 1. */
 function triangulo(x: number) {
   return 4 * Math.abs(((x % 1) + 1) % 1 - 0.5) - 1;
-}
-
-/** cubic-bezier(x1, y1, x2, y2), como no CSS. */
-function bezier(x1: number, y1: number, x2: number, y2: number) {
-  return (x: number) => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    let t = x;
-    for (let i = 0; i < 8; i++) {
-      const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3;
-      const d = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * (1 - t) * t + 3 * (1 - x2) * t * t;
-      if (Math.abs(cx - x) < 1e-5) break;
-      t -= (cx - x) / (d || 1);
-    }
-    return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
-  };
 }

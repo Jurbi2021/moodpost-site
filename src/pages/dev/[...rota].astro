@@ -1,0 +1,35 @@
+---
+// Só para o desenvolvimento (astro dev): a bancada onde a troca de pose é testada sem a câmera.
+// Fora do `astro dev`, getStaticPaths devolve uma lista vazia e esta página não vai para o dist.
+import Base from '../../layouts/Base.astro';
+import Moody from '../../components/Moody.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { rota: 'moody' } }] : [];
+}
+const poses = ['puxando', 'trazendo', 'recorte', 'apontando', 'contente', 'comemorando'] as const;
+---
+<Base title="Bancada do Moody (só em desenvolvimento)" description="Bancada de testes, não vai para o site.">
+  <main style="padding: 24px">
+    <div class="cena-wrap">
+      <div class="cena" style="height: calc(500 * var(--u)); border: 1px solid var(--border)">
+        <div style="position: absolute; left: calc(560 * var(--u)); top: calc(150 * var(--u))">
+          <Moody idp="banca" pose="puxando" largura={299} altura={170} forcaCursor={0.5} />
+        </div>
+      </div>
+    </div>
+    <p style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px">
+      {poses.map((p) => <button type="button" data-ir={p}>{p}</button>)}
+    </p>
+  </main>
+</Base>
+
+<script type="module" is:inline>
+  // is:inline: o script não passa pelo empacotador, então nada dele vai para o dist.
+  // Em `astro dev`, o servidor entrega os módulos de /src direto.
+  const { registrar } = await import('/src/scripts/moody.ts');
+  const svg = document.querySelector('svg[data-moody-svg]');
+  const m = registrar(svg);
+  window.__moody = m; // para o teste automático no navegador
+  for (const b of document.querySelectorAll('[data-ir]')) b.addEventListener('click', () => m.irPara(b.dataset.ir));
+</script>

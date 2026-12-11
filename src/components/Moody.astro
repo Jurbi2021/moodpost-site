@@ -1,19 +1,36 @@
 ---
-// O Moody com volume (C2), portado de design/telas/trailer.dc.html (quadro 1). A pose de hoje é a
-// da abertura: o braço esquerdo esticado, segurando a ponta da conexão. As outras poses entram no
-// passo 4. A geometria é a de marca/Moody.md; as cores são as do C2 (marca/README.md).
+// O Moody com volume (C2), portado de design/telas/trailer.dc.html. A geometria é a de marca/Moody.md
+// e as cores são as do C2 (marca/README.md). A pose vem de src/scripts/moody-poses.ts, a mesma fonte
+// que o motor (src/scripts/moody.ts) usa para trocar de pose no navegador.
+import { POSES, vetor, caminho, type NomePose } from '../scripts/moody-poses.ts';
+
 interface Props {
   idp: string; // prefixo dos ids dos degradês, para não repetir na página
+  pose: NomePose;
   largura: number; // em pixels do desenho (1440 de largura)
   altura: number;
+  forcaCursor?: number; // 1 na abertura (o olhar é todo do cursor), 0,5 nas outras seções
+  espelhado?: boolean; // o desenho do trailer vira o Moody de lado nos quadros 4 e 5
 }
-const { idp, largura, altura } = Astro.props;
+const { idp, pose, largura, altura, forcaCursor = 0.5, espelhado = false } = Astro.props;
+const p = POSES[pose];
+const v = vetor(p);
+const pontaX = (i: number) => v[i * 8 + 6];
+const pontaY = (i: number) => v[i * 8 + 7];
+const olhar = `translate(${p.olhar[0]} ${p.olhar[1]})`;
+const boca = `translate(${p.boca_d[0]} ${p.boca_d[1]})`;
+const op = (x: number) => String(x);
 ---
 <svg
+  data-moody-svg
+  data-pose={pose}
+  data-largura={largura}
+  data-forca-cursor={forcaCursor}
+  data-espelhado={espelhado ? '1' : undefined}
   aria-hidden="true"
   viewBox="4 -2 88 50"
   fill="none"
-  style={`display: block; flex: none; overflow: visible; width: calc(${largura} * var(--u)); height: calc(${altura} * var(--u))`}
+  style={`${espelhado ? 'transform: scaleX(-1); ' : ''}display: block; flex: none; overflow: visible; width: calc(${largura} * var(--u)); height: calc(${altura} * var(--u))`}
 >
   <defs>
     <radialGradient id={`${idp}-cabeca`} cx="40%" cy="32%" r="72%">
@@ -30,21 +47,28 @@ const { idp, largura, altura } = Astro.props;
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop>
     </radialGradient>
   </defs>
-  <path d="M33.5 24 C26 24 16 25 2 25" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
-  <path d="M33.5 24 C27 28 22 38 16 41" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
-  <path d="M62.5 24 C71 24 74 9 84 8" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
-  <path d="M62.5 24 C71 24 74 39 84 40" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
-  <circle cx="2" cy="25" r="2.6" fill="#7C87EC"></circle>
+  {[0, 1, 2, 3].map((i) => (
+    <path data-braco={i} d={caminho(v, i * 8)} stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+  ))}
+  {[0, 1, 2, 3].map((i) => (
+    <circle data-mao={i} cx={pontaX(i)} cy={pontaY(i)} r="2.6" fill="#7C87EC" opacity={op(p.maos[i])}></circle>
+  ))}
   <ellipse cx="48" cy="43" rx="12.5" ry="2.4" fill={`url(#${idp}-sombra)`}></ellipse>
   <circle cx="48" cy="24" r="15" fill={`url(#${idp}-cabeca)`}></circle>
   <ellipse cx="43" cy="15.8" rx="5.2" ry="2.8" fill={`url(#${idp}-reflexo)`} transform="rotate(-22 43 15.8)"></ellipse>
   <circle cx="33.5" cy="24" r="3" fill="#7C87EC"></circle>
   <circle cx="62.5" cy="24" r="3" fill="#7C87EC"></circle>
-  <g data-olhos>
+  <g data-olhos-pontos transform={olhar} opacity={op(p.olhos === 'pontos' ? 1 : 0)}>
     <circle cx="44.2" cy="22.4" r="2.3" fill="#2A2A33"></circle>
     <circle cx="54.2" cy="22.4" r="2.3" fill="#2A2A33"></circle>
   </g>
-  <g data-boca>
+  <g data-olhos-arco transform={olhar} opacity={op(p.olhos === 'arco' ? 1 : 0)}>
+    <path d="M42.6 22.4 q2.4 -2.6 4.8 0 M52.6 22.4 q2.4 -2.6 4.8 0" stroke="#2A2A33" stroke-width="2.1" fill="none" stroke-linecap="round"></path>
+  </g>
+  <g data-boca-sorriso transform={boca} opacity={op(p.boca === 'sorriso' ? 1 : 0)}>
     <path d="M43.6 28.6 q5 4.4 10 0" stroke="#2A2A33" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+  </g>
+  <g data-boca-o transform={boca} opacity={op(p.boca === 'o' ? 1 : 0)}>
+    <circle cx="48.5" cy="30" r="2.2" stroke="#2A2A33" stroke-width="2" fill="none"></circle>
   </g>
 </svg>

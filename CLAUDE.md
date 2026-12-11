@@ -14,7 +14,7 @@ Este repositório é o site do Moodpost, em `moodpost.com.br`. O Moodpost é um 
 
 A marca, as cores, a tipografia e o Moody vêm do app, copiados em `marca/`, com o commit de origem anotado em `marca/README.md`. O app é a fonte: nada daqui muda a marca. Quando o app mudar algo que o site mostra (um node, o painel do post, o Moody), a cópia é atualizada e anotada. O Jurgen e o Claude do planejamento fazem essa ponte; se algo daqui depender de uma regra do app que não está em `marca/`, pergunte antes de supor.
 
-As regras de movimento do app (as oito animações) **não valem aqui**. O site pode ter mais movimento e mais personalidade, com regras próprias, que ainda serão decididas em `docs/movimento.md`. Até lá, nenhuma animação entra no código.
+As regras de movimento do app (as oito animações) **não valem aqui**. O site tem mais movimento e mais personalidade, com regras próprias, em `docs/movimento.md` (aprovadas em 11/12/2026): as curvas, a lista fechada de movimentos, o que fica de fora, o movimento reduzido, o celular e o desempenho.
 
 ## O que não muda nunca
 
@@ -29,7 +29,7 @@ As regras de movimento do app (as oito animações) **não valem aqui**. O site 
 Hoje o repositório tem só o planejamento. A ordem combinada:
 
 1. Os desenhos do passeio, feitos no canvas de telas do planejamento e aprovados pelo Jurgen. A direção da abertura e das primeiras paradas foi aprovada em 11/12/2026 ("A direção aprovada", em `docs/ideias.md`); faltam a IA, o post e o fim.
-2. As regras de movimento do site (`docs/movimento.md`). A proposta foi escrita em 11/12/2026 e espera a aprovação do Jurgen; até lá, ela não vale como regra.
+2. As regras de movimento do site (`docs/movimento.md`), aprovadas pelo Jurgen em 11/12/2026. Elas valem como regra: nenhum movimento entra no código fora da lista delas.
 3. O levantamento técnico, feito por você quando o Jurgen pedir: o Astro (a direção do brainstorm), a rolagem que move a câmera, como animar o Moody e a publicação no Cloudflare Pages, com prós e contras e projetos de referência.
 4. Os passos de construção, decididos depois do levantamento.
 

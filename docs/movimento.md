@@ -1,6 +1,6 @@
 # As regras de movimento do site
 
-Proposta de 11/12/2026, para o Jurgen aprovar. Vale só para o site: as oito animações do app continuam valendo só no app. Escrita a partir dos quadros aprovados ("Site: o trailer, rodada 2", no canvas de telas do planejamento) e das referências de movimento que o Jurgen já usa nos vídeos do Moodpost (o catálogo e as curvas de `moodpost-promo/library/`, o `CATALOG.md` e o `curves.js`, e as regras de estilo da skill `saas-animation`).
+Aprovadas pelo Jurgen em 11/12/2026. Vale só para o site: as oito animações do app continuam valendo só no app. Escrita a partir dos quadros aprovados ("Site: o trailer, rodada 2", no canvas de telas do planejamento) e das referências de movimento que o Jurgen já usa nos vídeos do Moodpost (o catálogo e as curvas de `moodpost-promo/library/`, o `CATALOG.md` e o `curves.js`, e as regras de estilo da skill `saas-animation`).
 
 ## O princípio
 

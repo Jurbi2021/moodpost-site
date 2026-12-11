@@ -165,12 +165,19 @@
   }
 }
 
-/* O mapa do passeio: só links por enquanto (sem "você está aqui", que pede JavaScript) */
+/* O mapa do passeio: só links por enquanto (sem "você está aqui", que pede JavaScript).
+   Ele mora dentro do bloco da Mídia, do Texto e do Post, preso ao rodapé da tela só enquanto
+   esse bloco está à vista (position: sticky, sem JavaScript). Fora do bloco, não há mapa. */
+.mapa-ancora {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  z-index: 30;
+}
 .mapa {
-  position: fixed;
+  position: absolute;
   left: 40px;
   bottom: 32px;
-  z-index: 30;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -230,13 +237,5 @@
     border-radius: 0;
     border-width: 1px 0 0;
     padding: 6px;
-  }
-}
-body {
-  padding-bottom: 0;
-}
-@media (max-width: 1199px) {
-  body {
-    padding-bottom: 56px;
   }
 }

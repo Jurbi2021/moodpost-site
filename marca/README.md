@@ -18,3 +18,9 @@ O que vale no site e o que não vale:
 ## O Moody com volume (C2)
 
 No site, o Moody aparece na versão com volume, a C2, que o Jurgen escolheu em 02/12/2026 como refinamento futuro do app (`docs/ideias.md` do app). Só a cabeça ganha volume: um degradê radial lavanda (`#F6F7FF`, `#C3C9FF` a 60% e `#8F99F2`), um reflexo de luz e uma sombra leve embaixo; os braços, as mãos e as portas ficam planos, em `#7C87EC`, finos como as conexões do canvas; os olhos e a boca em `#2A2A33`. A geometria (o `viewBox`, a cabeça, as portas e as poses dos braços) é a do `Moody.md`. O desenho de referência está em `design/telas/trailer.dc.html`, e o `moodpost-promo` do Jurgen tem uma versão em código (`src/moody/MoodyC2.tsx`), feita para os vídeos.
+
+## O desenho do Moody C2 no site (passo 3, 11/12/2026)
+
+O Moody do site (`src/components/Moody.astro`) foi portado do desenho de `design/telas/trailer.dc.html` (quadro 1), que é o aprovado. O arquivo `src/moody/MoodyC2.tsx`, do `moodpost-promo` (fora de um repositório git, então sem commit; última alteração do arquivo em 03/12/2026), foi lido só para conferir a geometria: a cabeça (centro 48, 24, raio 15), as portas nos ombros, os braços, os olhos e a boca. Nada do resto do código veio de lá.
+
+Quando os dois divergem, vale o `trailer.dc.html`: as cores do degradê da cabeça (`#F6F7FF`, `#C3C9FF`, `#8F99F2`), os braços (`#7C87EC`) e os traços do rosto (`#2A2A33`) são as do trailer, e a pose "calm" do `MoodyC2.tsx` (braços caídos) não foi trazida. A pose de hoje é a do quadro 1: o braço esquerdo esticado, segurando a ponta da conexão. As outras poses entram no passo 4.

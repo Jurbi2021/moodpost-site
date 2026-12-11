@@ -239,3 +239,65 @@
     padding: 6px;
   }
 }
+
+/* ---- A abertura (passo 3). Sem JavaScript ou com movimento reduzido, vale o estado final. ---- */
+
+/* A entrada ao carregar: o HTML nasce escondido só enquanto o script não começou
+   (a classe vem de um script no <head>, que cai sozinha depois de 3 s se algo falhar). */
+html.js-abertura #abertura [data-entra] {
+  opacity: 0;
+}
+html.js-abertura #abertura path.linha {
+  stroke-dashoffset: 1;
+}
+
+.camada {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A grade que acende: uma janela de 170 px de raio que se move, com a grade clara parada dentro dela. */
+.luz {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(340 * var(--u));
+  height: calc(340 * var(--u));
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 0%, transparent 100%);
+}
+.luz.ligada {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+.luz-grade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(1440 * var(--u));
+  height: calc(900 * var(--u));
+  background-image: radial-gradient(#55556a calc(1.8 * var(--u)), transparent calc(1.8 * var(--u)));
+  background-size: calc(28 * var(--u)) calc(28 * var(--u));
+}
+
+/* O contorno do post ganha corpo e a porta acende quando o cursor chega perto */
+.post-ghost {
+  opacity: 0.32;
+  transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.post-ghost.perto {
+  opacity: 0.95;
+}
+.post-ghost .porta-acesa {
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.post-ghost.perto .porta-acesa {
+  opacity: 1;
+}

@@ -1,0 +1,50 @@
+---
+// O Moody com volume (C2), portado de design/telas/trailer.dc.html (quadro 1). A pose de hoje é a
+// da abertura: o braço esquerdo esticado, segurando a ponta da conexão. As outras poses entram no
+// passo 4. A geometria é a de marca/Moody.md; as cores são as do C2 (marca/README.md).
+interface Props {
+  idp: string; // prefixo dos ids dos degradês, para não repetir na página
+  largura: number; // em pixels do desenho (1440 de largura)
+  altura: number;
+}
+const { idp, largura, altura } = Astro.props;
+---
+<svg
+  aria-hidden="true"
+  viewBox="4 -2 88 50"
+  fill="none"
+  style={`display: block; flex: none; overflow: visible; width: calc(${largura} * var(--u)); height: calc(${altura} * var(--u))`}
+>
+  <defs>
+    <radialGradient id={`${idp}-cabeca`} cx="40%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#F6F7FF"></stop>
+      <stop offset="0.6" stop-color="#C3C9FF"></stop>
+      <stop offset="1" stop-color="#8F99F2"></stop>
+    </radialGradient>
+    <radialGradient id={`${idp}-sombra`} cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"></stop>
+      <stop offset="1" stop-color="#000" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id={`${idp}-reflexo`} cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"></stop>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <path d="M33.5 24 C26 24 16 25 2 25" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+  <path d="M33.5 24 C27 28 22 38 16 41" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+  <path d="M62.5 24 C71 24 74 9 84 8" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+  <path d="M62.5 24 C71 24 74 39 84 40" stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+  <circle cx="2" cy="25" r="2.6" fill="#7C87EC"></circle>
+  <ellipse cx="48" cy="43" rx="12.5" ry="2.4" fill={`url(#${idp}-sombra)`}></ellipse>
+  <circle cx="48" cy="24" r="15" fill={`url(#${idp}-cabeca)`}></circle>
+  <ellipse cx="43" cy="15.8" rx="5.2" ry="2.8" fill={`url(#${idp}-reflexo)`} transform="rotate(-22 43 15.8)"></ellipse>
+  <circle cx="33.5" cy="24" r="3" fill="#7C87EC"></circle>
+  <circle cx="62.5" cy="24" r="3" fill="#7C87EC"></circle>
+  <g data-olhos>
+    <circle cx="44.2" cy="22.4" r="2.3" fill="#2A2A33"></circle>
+    <circle cx="54.2" cy="22.4" r="2.3" fill="#2A2A33"></circle>
+  </g>
+  <g data-boca>
+    <path d="M43.6 28.6 q5 4.4 10 0" stroke="#2A2A33" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+  </g>
+</svg>

@@ -20,6 +20,15 @@ const { title, description } = Astro.props;
     <meta name="theme-color" content="#0C0C0E" />
     <!-- Só no endereço de teste. Tirar no dia de pôr o site no ar (docs/levantamento.md, seção 8). -->
     <meta name="robots" content="noindex" />
+    <!-- A abertura toca uma vez ao carregar. Esconde o HTML só até o script começar; cai sozinha em 3 s. -->
+    <script is:inline>
+      (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || innerWidth < 1200) return;
+        var h = document.documentElement;
+        h.classList.add('js-abertura');
+        setTimeout(function () { h.classList.remove('js-abertura'); }, 3000);
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"

@@ -60,7 +60,7 @@ Esta é a lista inteira. Um movimento novo entra aqui antes de entrar no código
 ### 5. O Moody
 
 - O Moody age e não fala: puxa, aponta, carrega, comemora. Nenhum balão.
-- Trocar de pose é o desenho dos braços indo de uma curva para a outra, com o mesmo número de pontos, como no app (`marca/Moody.md`), em 400 a 600 ms (Geo All Day). Ele se desloca pelo mesmo caminho da conexão que está puxando.
+- Trocar de pose é o desenho dos braços indo de uma curva para a outra, com o mesmo número de pontos, como no app (`marca/Moody.md`), em 400 a 600 ms (Geo All Day). Ele se desloca pelo mesmo caminho da conexão que está puxando e, enquanto segura a ponta dela, anda com a curva da linha (Freio longo), para a mão não descolar; o Geo All Day fica para as trocas de pose.
 - A expressão muda só por um motivo da cena (achou algo, terminou, comemorou). Parado, ele pisca de vez em quando, como no app.
 - Os olhos seguem o cursor, com atraso de cerca de 300 ms e deslocamento pequeno (os olhos não saem da cabeça).
 - Ele aparece da abertura até o "Publicado" e sai de cena antes dos números. Não volta no fim.

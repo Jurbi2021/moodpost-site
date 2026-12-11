@@ -26,14 +26,14 @@ As regras de movimento do app (as oito animações) **não valem aqui**. O site 
 
 ## Estado e ordem de trabalho
 
-Hoje o repositório tem só o planejamento. A ordem combinada:
+A ordem combinada:
 
 1. Os desenhos do passeio, feitos no canvas de telas do planejamento e aprovados pelo Jurgen. A direção da abertura e das primeiras paradas foi aprovada em 11/12/2026 ("A direção aprovada", em `docs/ideias.md`); o roteiro completo, com o post, os números e o fim, foi aprovado no mesmo dia. A cópia do desenho aprovado está em `design/telas/trailer.dc.html` (leia o `design/telas/README.md`).
 2. As regras de movimento do site (`docs/movimento.md`), aprovadas pelo Jurgen em 11/12/2026. Elas valem como regra: nenhum movimento entra no código fora da lista delas.
-3. O levantamento técnico, feito por você quando o Jurgen pedir: o Astro (a direção do brainstorm), a rolagem que move a câmera, como animar o Moody e a publicação no Cloudflare Pages, com prós e contras e projetos de referência.
-4. Os passos de construção, decididos depois do levantamento.
+3. O levantamento técnico, em `docs/levantamento.md`, com as escolhas do Jurgen em 11/12/2026: Astro estático sem framework de interface, GSAP e ScrollTrigger com a versão fixada, o nome do fim em Canvas 2D, a Archivo hospedada no próprio site, a publicação no Cloudflare Workers com arquivos estáticos, só o tema escuro e nenhuma medição de visitas por enquanto.
+4. Os passos de construção, na ordem do fim de `docs/levantamento.md`, um por vez.
 
-**Não crie esqueleto, `package.json` nem código antes do passo 3 ser pedido.** Em cada passo: `git pull`, plano primeiro, espere o "ok" do Jurgen, implemente, teste e faça um commit ao fim.
+Em cada passo: `git pull`, plano primeiro, espere o "ok" do Jurgen, implemente, teste e faça um commit ao fim.
 
 ## Como trabalhar com o Jurgen
 

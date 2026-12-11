@@ -100,7 +100,7 @@ Com `prefers-reduced-motion`, o site continua inteiro, só que parado:
 
 - Sem câmera: as seções aparecem abertas, uma embaixo da outra, cada uma no estado final do quadro aprovado.
 - O conteúdo aparece com um fade de até 150 ms, sem deslocamento.
-- O Moody aparece na pose final de cada seção, sem trocar de pose e sem seguir o cursor; pisca, no máximo.
+- O Moody aparece na pose final de cada seção, sem trocar de pose, sem seguir o cursor e sem piscar, como no app (escolha do Jurgen no levantamento, 11/12/2026).
 - A grade, o contorno do post e os nodes do fundo não reagem ao mouse; o hover só muda a cor da borda.
 - O nome do fim fica montado e não desmancha.
 - Os brinquedos mostram o estado final (o texto escrito e os contadores já passados do limite).
@@ -114,11 +114,17 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular 
 - Menos nodes no fundo, e nenhum desfocado se o aparelho sofrer (desfoque pesa).
 - O mapa do passeio vira uma barra fina embaixo.
 
+## O teclado
+
+- O espaço, as setas e as teclas de página rolam a página como em qualquer site, e a câmera acompanha a rolagem. Nenhuma tecla pula de seção.
+- O Tab percorre o mapa do passeio e os elementos de cada seção, com o foco sempre visível.
+
 ## O desempenho
 
 - Anima só `transform` e `opacity`. Nada de animar largura, altura, posição por `top`/`left` ou sombra.
+- Uma exceção, só no nome do fim: ele é desenhado num Canvas 2D, para as conexões esticarem como elástico. O nome também está escrito em HTML, para leitura e busca, e o desenho fica escondido do leitor de tela. O laço do desenho só roda enquanto há nó em movimento e para fora da tela (escolha do Jurgen no levantamento, 11/12/2026).
 - `will-change` só no que está animando naquele momento.
 - O que segue o cursor usa uma única animação reaproveitada, e não uma nova a cada movimento do mouse.
 - O que está fora da tela fica pausado.
 - A meta é 60 quadros por segundo num celular intermediário; o que não chegar lá é simplificado, e não mantido.
-- As referências técnicas já reunidas nas skills de GSAP do `moodpost-promo` (ScrollTrigger e desempenho) entram no levantamento técnico como uma das opções, sem estar decididas.
+- As ferramentas estão decididas em `docs/levantamento.md`: GSAP e ScrollTrigger, com a versão fixada, e a rolagem nativa sempre (nada de Lenis, ScrollSmoother ou `normalizeScroll`).

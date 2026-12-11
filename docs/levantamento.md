@@ -223,3 +223,7 @@ Ajustes:
 3. **A publicação do endereço de teste** sem nenhuma chave no repositório: o plano do passo 1 compara a conexão do repositório com a Cloudflare e o comando rodado no Mac do Jurgen. Nenhum serviço novo é criado sem ele fazer junto.
 
 4. **O endereço de teste.** Fica `moodpost-site.moodpost-site.workers.dev` (o wrangler criou o subdomínio `moodpost-site` sozinho no primeiro deploy). Não vale mexer na conta para trocar o nome.
+
+## Para o passo do celular
+
+- **Os títulos voltam à largura normal abaixo de 640 px.** Hoje eles seguem em `font-stretch: 125%` no telefone. O design system do app manda `--stretch-ui` (100%) nessas telas (`marca/design-system-do-app.md`, "Duas larguras, uma família"). Anotado em 11/12/2026, a pedido do Jurgen, depois de conferir o build do `289a959` em 1440 e 390 px.

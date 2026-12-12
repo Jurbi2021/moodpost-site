@@ -59,7 +59,8 @@ export const PARADAS: Parada[] = [
   { id: 'texto', assenta: 0.4, permanencia: 1.2, mergulho: 1, brinquedo: texto },
   { id: 'post', assenta: 0.4, permanencia: 1.8, mergulho: 1, node: '[data-no-post]', moodyNoBrinquedo: true, brinquedo: post },
   { id: 'publicado', assenta: 0.4, permanencia: 1.6, mergulho: 1, poseInicial: 'contente', moodySaiJunto: true, brinquedo: publicado },
-  { id: 'numeros', assenta: 0.4, permanencia: 1, mergulho: 0, brinquedo: numeros }, // sem Moody: ele saiu com o Publicado
+  { id: 'numeros', assenta: 0.4, permanencia: 1, mergulho: 1, brinquedo: numeros }, // sem Moody: ele saiu com o Publicado
+  { id: 'fim', assenta: 0.4, permanencia: 0.2, mergulho: 0, brinquedo: fim }, // o fim da página
 ];
 
 // Onde cada coisa acontece dentro do mergulho (0 = começo do primeiro movimento, 1 = tela cheia na cor)
@@ -385,6 +386,24 @@ async function iniciar() {
 
   });
 
+  /** onde, em pixels de rolagem, a parada termina de assentar (um pouco além, para o conteúdo estar a 100%) */
+  const assentada = (e: Estado) => e.sec.offsetTop + e.fAssenta * (e.sec.offsetHeight - e.palco.clientHeight) + 4;
+  function irParaAssentada(e: Estado) {
+    e.concluir();
+    scrollTo({ top: assentada(e), behavior: 'instant' });
+    ScrollTrigger.update();
+    // a câmera não precisa alcançar a rolagem: já chega no lugar
+    for (const t of ScrollTrigger.getAll()) t.getTween?.(false)?.progress(1);
+  }
+
+  // o Tab chegou a um link do Fim antes de ele assentar: a página vai até lá, para o foco ficar à vista
+  const ultima = E[E.length - 1];
+  ultima.sec.addEventListener('focusin', () => {
+    requestAnimationFrame(() => {
+      if (scrollY < assentada(ultima) - 8) irParaAssentada(ultima);
+    });
+  });
+
   // ---- o mapa: só a partir da Mídia, com "onde estou" (item 6) --------------------------------------
   const mapa = document.querySelector<HTMLElement>('.mapa');
   if (mapa) {
@@ -402,13 +421,7 @@ async function iniciar() {
       const alvo = link ? E.find((e) => `#${e.p.id}` === link.getAttribute('href')) : null;
       if (!link || !alvo) return;
       ev.preventDefault();
-      alvo.concluir();
-      const percurso = alvo.sec.offsetHeight - alvo.palco.clientHeight;
-      // um pouco além do fim do assentar, para o conteúdo estar a 100%
-      scrollTo({ top: alvo.sec.offsetTop + alvo.fAssenta * percurso + 4, behavior: 'instant' });
-      ScrollTrigger.update();
-      // a câmera não precisa alcançar a rolagem: já chega no lugar
-      for (const t of ScrollTrigger.getAll()) t.getTween?.(false)?.progress(1);
+      irParaAssentada(alvo);
       history.pushState(null, '', link.hash);
       const titulo = alvo.sec.querySelector<HTMLElement>('h2');
       titulo?.setAttribute('tabindex', '-1');
@@ -824,5 +837,15 @@ function numeros(c: Contexto): Brinquedo | null {
   sobe(cartoes, 0.25);
   // primeiro o que dá para afirmar, depois o que ainda não
   vereditos.forEach((el, i) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: estalo }, 1.2 + i * 0.5));
+  return pronto(tl);
+}
+
+/** O Fim: o fecho, o "em breve" e onde acompanhar entram (item 4). O nome já chega montado, assentando com a seção. */
+function fim(c: Contexto): Brinquedo | null {
+  const { gsap, cena } = c;
+  const linhas = [...cena.querySelectorAll<HTMLElement>('div[data-texto] > h2, div[data-texto] > p')];
+  if (!linhas.length) return null;
+  const tl = gsap.timeline({ paused: true });
+  tl.from(linhas, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, 0);
   return pronto(tl);
 }

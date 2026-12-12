@@ -110,7 +110,7 @@
   html:not(.camera-forcada) .cena::before {
     display: none;
   }
-  html:not(.camera-forcada) .cena > :not([data-texto]) {
+  html:not(.camera-forcada) .cena > :not([data-texto]):not(.nome-canvas) {
     display: none;
   }
   html:not(.camera-forcada) .cena > [data-texto] {
@@ -273,6 +273,16 @@ html.js-abertura #abertura path.linha {
   stroke-dashoffset: 1;
 }
 
+/* o nome do fim no canvas, por cima do SVG (que fica escondido, guardando o lugar e a geometria) */
+.nome-canvas {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+.nome-fim.no-canvas {
+  visibility: hidden;
+}
+
 .camada {
   position: absolute;
   inset: 0;
@@ -335,7 +345,8 @@ html.camera #midia,
 html.camera #texto,
 html.camera #post,
 html.camera #publicado,
-html.camera #numeros {
+html.camera #numeros,
+html.camera #fim {
   position: relative;
   height: calc(var(--telas, 2) * 100svh);
 }
@@ -345,7 +356,8 @@ html.camera #midia .cena-wrap,
 html.camera #texto .cena-wrap,
 html.camera #post .cena-wrap,
 html.camera #publicado .cena-wrap,
-html.camera #numeros .cena-wrap {
+html.camera #numeros .cena-wrap,
+html.camera #fim .cena-wrap {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -360,7 +372,8 @@ html.camera #midia .cena,
 html.camera #texto .cena,
 html.camera #post .cena,
 html.camera #publicado .cena,
-html.camera #numeros .cena {
+html.camera #numeros .cena,
+html.camera #fim .cena {
   --u: calc(min(100cqw, 1440px, 100svh * 1.6) / 1440);
   --sy: calc((100svh - 900 * var(--u)) / 2);
 }
@@ -425,7 +438,8 @@ html.camera #midia,
 html.camera #texto,
 html.camera #post,
 html.camera #publicado,
-html.camera #numeros {
+html.camera #numeros,
+html.camera #fim {
   background-color: transparent;
 }
 html.camera #abertura .cena-wrap,
@@ -434,7 +448,8 @@ html.camera #midia .cena-wrap,
 html.camera #texto .cena-wrap,
 html.camera #post .cena-wrap,
 html.camera #publicado .cena-wrap,
-html.camera #numeros .cena-wrap {
+html.camera #numeros .cena-wrap,
+html.camera #fim .cena-wrap {
   background-color: var(--fundo);
 }
 html.camera .secao[data-sobrepoe] {

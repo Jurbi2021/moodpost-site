@@ -23,7 +23,7 @@ As mesmas curvas dos vídeos do Moodpost, para o site e os vídeos parecerem a m
 | Freio longo | `0.35, 0, 0, 1` | Tudo o que entra e assenta: cards, listas, títulos, o post ganhando corpo |
 | Geo All Day | `0.37, 0, 0.33, 0.98` | O Moody mudando de pose e se deslocando |
 | Suave | `0.4, 0, 0.2, 1` | Hover e estados pequenos |
-| Estalo | `0.16, 1, 0.3, 1` | Uma troca de estado que precisa ser notada: o canal que fica verde, o contador que passa do limite |
+| Estalo | `0.16, 1, 0.3, 1` | Uma troca de estado que precisa ser notada: o canal que fica verde, o contador que passa do limite, o veredito que aparece nos números ("Diferença consistente", "Ainda não dá para afirmar") |
 | Freia e deriva | várias chaves | A chegada numa seção: chega rápido e deriva devagar até parar |
 | Linear | `0.333, 0.333, 0.667, 0.667` | Só a deriva lenta do fundo |
 
@@ -65,7 +65,7 @@ Esta é a lista inteira. Um movimento novo entra aqui antes de entrar no código
 - Os olhos seguem o cursor, com atraso de cerca de 300 ms e deslocamento pequeno (os olhos não saem da cabeça). Eles não deslizam atrás do cursor: esperam o atraso e chegam ao ponto novo num pulo curto, de 100 a 150 ms (Suave), como um olho de verdade, para não se ver o olho andando de pixel em pixel (passo 5, 11/12/2026). Na abertura, o olhar é todo do cursor; nas outras seções, o olhar da pose (para o que ele está fazendo) vem primeiro, e o cursor soma só metade da força.
 - Em cada seção ele faz uma coisa do produto que dá para dizer numa frase: puxa a conexão (abertura), apresenta o pedido da IA com o Aceitar (o que vem de fora), puxa o recorte (Mídia), aponta os limites que estouram (Texto), liga o Texto ao Post (Post) e comemora os canais publicados (Publicado). Se não houver o que fazer, ele não está na tela.
 - Nas passagens, ele não viaja: no começo da passagem, o Moody da seção sai por opacity (Suave, 150 a 200 ms), e o da seção seguinte entra junto com o conteúdo dela (Freio longo), já na pose da ação. Nenhum Moody na tela durante o mergulho ou a viagem (decidido pelo Jurgen no passo 6, 12/12/2026, no lugar do Moody guia).
-- Ele aparece da abertura até o "Publicado" e sai de cena antes dos números, indo embora junto com a seção do Publicado, sem animação própria de saída. Não volta no fim.
+- Ele aparece da abertura até o "Publicado" e sai de cena antes dos números, indo embora junto com a seção do Publicado, sem animação própria de saída. Não volta no fim. É a única exceção à saída das passagens: do Publicado para os números, ele não sai por opacity no começo, e sobe e some junto com o quadro do Publicado, na mesma opacidade (passo 7, 12/12/2026).
 
 ### 6. O mouse
 

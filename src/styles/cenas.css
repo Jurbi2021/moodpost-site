@@ -143,30 +143,57 @@
   }
 }
 
-/* A marca na abertura e o cabeçalho */
+/* O cabeçalho em pílula (proposta A), centrado no topo: a marca, o divisor e o "Em breve". */
 .cabecalho {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 80px;
-  padding: 0 56px;
+  top: 16px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: max-content;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 9px 0 10px;
   display: flex;
   align-items: center;
+  gap: 8px;
+  background: var(--t-chrome);
+  border: 1px solid var(--t-border);
+  border-radius: 20px;
+  box-shadow: var(--t-shadowLg);
+  white-space: nowrap;
   z-index: 20;
 }
+/* o link tem a altura e o canto do selo, para o contorno do foco acompanhar a forma e caber na pílula */
 .cabecalho a {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 12px;
   text-decoration: none;
-  color: var(--text);
-  font-size: 18px;
+  color: var(--t-text);
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.02em;
 }
+.cabecalho a:focus-visible {
+  outline-offset: 2px;
+}
+.cabecalho .divisor {
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--t-border);
+}
 .cabecalho .embreve {
-  margin-left: auto;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--t-surface2);
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--t-muted);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -176,12 +203,7 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--accent);
-}
-@media (max-width: 640px) {
-  .cabecalho {
-    padding: 0 24px;
-  }
+  background: var(--t-accent);
 }
 
 /* O mapa do passeio: só links por enquanto (sem "você está aqui", que pede JavaScript).

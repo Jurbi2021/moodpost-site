@@ -35,6 +35,8 @@ export interface Parada {
   preparar?: (cena: HTMLElement) => void;
   /** a pose com que o Moody entra na parada (a final, do desenho, é a que ele tem quando o brinquedo acaba) */
   poseInicial?: NomePose;
+  /** o Moody sai junto com a seção, na viagem, sem apagar no começo da passagem (só o Publicado) */
+  moodySaiJunto?: boolean;
   /** o Moody entra dentro do brinquedo (em vez de entrar junto com o assentar) */
   moodyNoBrinquedo?: boolean;
   /** o brinquedo da parada: roda por tempo, no ritmo de quem lê */
@@ -56,7 +58,8 @@ export const PARADAS: Parada[] = [
   },
   { id: 'texto', assenta: 0.4, permanencia: 1.2, mergulho: 1, brinquedo: texto },
   { id: 'post', assenta: 0.4, permanencia: 1.8, mergulho: 1, node: '[data-no-post]', moodyNoBrinquedo: true, brinquedo: post },
-  { id: 'publicado', assenta: 0.4, permanencia: 1.6, mergulho: 0, poseInicial: 'contente', brinquedo: publicado },
+  { id: 'publicado', assenta: 0.4, permanencia: 1.6, mergulho: 1, poseInicial: 'contente', moodySaiJunto: true, brinquedo: publicado },
+  { id: 'numeros', assenta: 0.4, permanencia: 1, mergulho: 0, brinquedo: numeros }, // sem Moody: ele saiu com o Publicado
 ];
 
 // Onde cada coisa acontece dentro do mergulho (0 = começo do primeiro movimento, 1 = tela cheia na cor)
@@ -107,8 +110,8 @@ interface Estado {
   sec: HTMLElement;
   palco: HTMLElement;
   cena: HTMLElement;
-  wrap: HTMLElement; // o Moody desta parada
-  svg: SVGSVGElement;
+  wrap: HTMLElement | null; // o Moody desta parada (os Números não têm)
+  svg: SVGSVGElement | null;
   node: HTMLElement | null;
   cor: HTMLElement | null;
   outros: HTMLElement[];
@@ -137,8 +140,8 @@ async function iniciar() {
     const sec = document.getElementById(p.id)!;
     const palco = sec.querySelector<HTMLElement>('.cena-wrap')!;
     const cena = sec.querySelector<HTMLElement>('.cena')!;
-    const wrap = cena.querySelector<HTMLElement>('[data-moody-wrap]')!;
-    const svg = wrap.querySelector<SVGSVGElement>('svg')!;
+    const wrap = cena.querySelector<HTMLElement>('[data-moody-wrap]');
+    const svg = wrap?.querySelector<SVGSVGElement>('svg') ?? null;
     const travel = p.assenta + p.permanencia + p.mergulho;
     sec.style.setProperty('--telas', String(1 + travel));
     // A pista da parada seguinte sobe por cima da anterior, para o conteúdo dela terminar de assentar
@@ -178,7 +181,7 @@ async function iniciar() {
   });
 
   // o Moody chega com a pose de chegada (a do desenho vem quando o brinquedo acaba)
-  for (const e of E) if (e.p.poseInicial) obterMoody(e.svg)?.ficarEntre(e.p.poseInicial, e.p.poseInicial, 0);
+  for (const e of E) if (e.p.poseInicial && e.svg) obterMoody(e.svg)?.ficarEntre(e.p.poseInicial, e.p.poseInicial, 0);
 
   // ---- a geometria, em pixels da tela, com o quadro preso ----------------------------------------
   const geo = { u: 1 };
@@ -262,7 +265,7 @@ async function iniciar() {
     const percursoDe = () => e.sec.offsetHeight - e.palco.clientHeight;
     const concluirBrinquedo = e.concluir;
     let entrou = i === 0; // a abertura tem a entrada própria (abertura.ts)
-    if (i > 0 && !e.p.moodyNoBrinquedo) {
+    if (i > 0 && e.svg && !e.p.moodyNoBrinquedo) {
       const entrada = gsap.fromTo(
         e.svg,
         { y: () => ENTRADA.y * geo.u, opacity: 0 },
@@ -291,7 +294,8 @@ async function iniciar() {
       });
     }
     if (prox) {
-      const some = (ja: boolean) => gsap.to(e.wrap, { opacity: 0, duration: ja ? 0 : 0.18, ease: suave, overwrite: true });
+      const apaga = e.p.moodySaiJunto ? null : e.wrap; // o Publicado leva o Moody junto, na viagem
+      const some = (ja: boolean) => apaga && gsap.to(apaga, { opacity: 0, duration: ja ? 0 : 0.18, ease: suave, overwrite: true });
       ScrollTrigger.create({
         trigger: e.sec,
         start: () => `top+=${e.fSaida * percursoDe()} top`,
@@ -299,7 +303,7 @@ async function iniciar() {
           e.concluir();
           some(false);
         },
-        onLeaveBack: () => gsap.to(e.wrap, { opacity: 1, duration: 0.18, ease: suave, overwrite: true }),
+        onLeaveBack: () => apaga && gsap.to(apaga, { opacity: 1, duration: 0.18, ease: suave, overwrite: true }),
         onRefresh: (self) => {
           if (self.scroll() >= self.start) some(true);
         },
@@ -804,4 +808,21 @@ function publicado(c: Contexto): Brinquedo | null {
   const b = pronto(tl);
   b.finalizar = () => moody?.ficarEntre('comemorando', 'comemorando', 0);
   return b;
+}
+
+/** Os Números: os três cartões entram prontos, e os dois vereditos aparecem (Estalo). Nada sobe contando. */
+function numeros(c: Contexto): Brinquedo | null {
+  const { gsap, cena } = c;
+  const [texto, ...cartoes] = [...cena.querySelectorAll<HTMLElement>(':scope > [data-texto]')];
+  if (!texto || cartoes.length !== 3) return null;
+  const vereditos = cartoes.slice(1).map((el) => el.lastElementChild as HTMLElement);
+
+  const tl = gsap.timeline({ paused: true });
+  const sobe = (els: HTMLElement[], em: number) =>
+    tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
+  sobe([...texto.querySelectorAll<HTMLElement>('h2, p')], 0);
+  sobe(cartoes, 0.25);
+  // primeiro o que dá para afirmar, depois o que ainda não
+  vereditos.forEach((el, i) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: estalo }, 1.2 + i * 0.5));
+  return pronto(tl);
 }

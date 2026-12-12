@@ -358,21 +358,6 @@ html.camera .cabecalho {
   pointer-events: none;
 }
 
-/* o Moody guia: um só, fixo na tela, que leva o personagem de uma seção à outra */
-.moody-guia {
-  display: none;
-}
-html.camera .moody-guia {
-  display: block;
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 40;
-  transform-origin: 0 0;
-  pointer-events: none;
-  opacity: 0;
-}
-
 /* o mapa: na câmera ele é fixo, só aparece da Mídia em diante e mostra onde a pessoa está */
 html.camera .mapa-ancora {
   position: fixed;

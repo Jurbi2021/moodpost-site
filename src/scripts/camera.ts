@@ -33,7 +33,7 @@ export interface Parada {
   caixa?: string;
   /** ajusta o quadro antes de a câmera medir (só com a câmera ligada) */
   preparar?: (cena: HTMLElement) => void;
-  /** a pose com que o Moody chega à parada (a final, do desenho, é a que ele tem quando o brinquedo acaba) */
+  /** a pose com que o Moody entra na parada (a final, do desenho, é a que ele tem quando o brinquedo acaba) */
   poseInicial?: NomePose;
   /** o brinquedo da parada: roda por tempo, no ritmo de quem lê */
   brinquedo?: (c: Contexto) => Brinquedo | null;
@@ -52,7 +52,7 @@ export const PARADAS: Parada[] = [
     preparar: prepararMidia,
     brinquedo: midia,
   },
-  { id: 'texto', assenta: 0.4, permanencia: 1.2, mergulho: 1, poseInicial: 'recorte', brinquedo: texto },
+  { id: 'texto', assenta: 0.4, permanencia: 1.2, mergulho: 1, brinquedo: texto },
   { id: 'post', assenta: 0.4, permanencia: 1.4, mergulho: 1, node: '[data-no-post]', poseInicial: 'apontando', brinquedo: post },
   { id: 'publicado', assenta: 0.4, permanencia: 1.6, mergulho: 0, poseInicial: 'contente', brinquedo: publicado },
 ];
@@ -63,7 +63,6 @@ const MERGULHO = {
   cresce: [0.16, 0.8] as const, // o node cresce até a tela (item 2, Pico)
   somem: [0.16, 0.5] as const, // o resto do quadro some
   cor: [0.4, 0.8] as const, // o node se enche da cor da parada seguinte
-  moody: [0.3, 0.8] as const, // o Moody troca de pose (item 5, Geo All Day)
 };
 const ASSENTA_DE = 0.93; // o conteúdo assenta de 93% a 100% do tamanho (item 2)
 
@@ -107,10 +106,7 @@ interface Estado {
   palco: HTMLElement;
   cena: HTMLElement;
   wrap: HTMLElement; // o Moody desta parada
-  poseFim: NomePose; // a do desenho: a que ele tem quando o brinquedo da parada acaba
-  poseChegada: NomePose; // com a que ele chega
   svg: SVGSVGElement;
-  largura: number;
   node: HTMLElement | null;
   cor: HTMLElement | null;
   outros: HTMLElement[];
@@ -118,9 +114,10 @@ interface Estado {
   fAssenta: number;
   fSaida: number;
   dm: number;
+  /** põe a parada no estado final de uma vez (o brinquedo e a entrada do Moody) */
+  concluir: () => void;
   prog: number; // progresso suavizado da pista (0 a 1)
   // medidas, em pixels da tela, com o quadro preso
-  pos: { x: number; y: number; s: number };
   S: number;
   tx: number;
   ty: number;
@@ -131,11 +128,6 @@ async function iniciar() {
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
   const html = document.documentElement;
-
-  const guia = document.querySelector<HTMLElement>('[data-guia]')!;
-  const guiaSvg = guia.querySelector<SVGSVGElement>('svg')!;
-  const guiaMoody = obterMoody(guiaSvg);
-  const LARGURA_GUIA = 299; // o guia é desenhado na maior largura; as outras paradas o encolhem
 
   // ---- as paradas ---------------------------------------------------------------------------------
   for (const p of PARADAS) if (p.preparar) p.preparar(document.querySelector<HTMLElement>(`#${p.id} .cena`)!);
@@ -167,10 +159,7 @@ async function iniciar() {
       palco,
       cena,
       wrap,
-      poseFim: svg.dataset.pose as NomePose,
-      poseChegada: p.poseInicial ?? (svg.dataset.pose as NomePose),
       svg,
-      largura: Number(svg.dataset.largura),
       node,
       cor,
       outros: [...cena.children].filter((el) => el !== node && el !== wrap) as HTMLElement[],
@@ -178,8 +167,8 @@ async function iniciar() {
       fAssenta: p.assenta / travel,
       fSaida: (p.assenta + p.permanencia) / travel,
       dm: p.mergulho / travel,
+      concluir: () => {},
       prog: 0,
-      pos: { x: 0, y: 0, s: 1 },
       S: 1,
       tx: 0,
       ty: 0,
@@ -197,7 +186,6 @@ async function iniciar() {
     const x0 = (ref.palco.clientWidth - ref.cena.offsetWidth) / 2;
     const y0 = (ref.palco.clientHeight - ref.cena.offsetHeight) / 2;
     for (const e of E) {
-      e.pos = { x: x0 + e.wrap.offsetLeft, y: y0 + e.wrap.offsetTop, s: e.largura / LARGURA_GUIA };
       if (e.node) {
         // do centro do node ao centro da tela, e a escala que cobre a tela inteira
         const cx = x0 + e.node.offsetLeft + e.node.offsetWidth / 2;
@@ -207,39 +195,8 @@ async function iniciar() {
         e.S = Math.max(e.palco.clientWidth / e.node.offsetWidth, e.palco.clientHeight / e.node.offsetHeight) * 1.04;
       }
     }
-    guia.style.setProperty('--u', `${geo.u}px`);
   }
   medir();
-
-  // ---- o Moody guia: um só, que leva o personagem de uma parada à seguinte ------------------------
-  const moodyIn = (e: Estado) => e.fSaida + MERGULHO.moody[0] * e.dm;
-  const moodyFim = () => 1; // o Moody chega à posição do próximo quando o conteúdo dele termina de assentar
-  // a passagem k -> k+1 está acontecendo: a saída de k já passou do começo do Moody e k+1 ainda não assentou
-  const ativa = (k: number) => k >= 0 && k < E.length - 1 && E[k].prog >= moodyIn(E[k]) && E[k + 1].prog < E[k + 1].fAssenta;
-
-  function atualizarGuia() {
-    E.forEach((e, i) => {
-      e.wrap.style.opacity = ativa(i - 1) || ativa(i) ? '0' : '';
-    });
-    const k = E.findIndex((_, i) => ativa(i));
-    if (k < 0) {
-      guia.style.opacity = '0';
-      return;
-    }
-    const de = E[k];
-    const para = E[k + 1];
-    const t = Math.min(1, Math.max(0, (de.prog - moodyIn(de)) / (moodyFim() - moodyIn(de))));
-    const e = geoAllDay(t);
-    // se o brinquedo da parada seguinte mexe no Moody dela (a Mídia: ele sobe com o canto que puxa), o guia chega junto
-    const dx = Number(gsap.getProperty(para.wrap, 'x')) || 0;
-    const dy = Number(gsap.getProperty(para.wrap, 'y')) || 0;
-    const x = de.pos.x + (para.pos.x + dx - de.pos.x) * e;
-    const y = de.pos.y + (para.pos.y + dy - de.pos.y) * e;
-    const s = de.pos.s + (para.pos.s - de.pos.s) * e;
-    guia.style.opacity = '1';
-    guia.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
-    guiaMoody?.ficarEntre(de.poseFim, para.poseChegada, e);
-  }
 
   // ---- as pistas: assentar, brinquedo, saída ----------------------------------------------------------
   E.forEach((e, i) => {
@@ -264,7 +221,6 @@ async function iniciar() {
       };
       const b = e.p.brinquedo(ctx);
       if (b) {
-        b.tl.eventCallback('onUpdate', atualizarGuia); // o guia acompanha o Moody que o brinquedo mexe
         // o brinquedo toca uma vez: se a pessoa volta, a seção fica no estado final (só o mergulho desfaz)
         let tocou = false;
         const tocar = () => {
@@ -277,6 +233,7 @@ async function iniciar() {
           b.tl.progress(1, true);
           b.finalizar?.();
         };
+        e.concluir = completar;
         const percurso = () => e.sec.offsetHeight - e.palco.clientHeight;
         ScrollTrigger.create({
           trigger: e.sec,
@@ -298,13 +255,61 @@ async function iniciar() {
     }
     e.outros = [...e.cena.children].filter((el) => el !== e.node && el !== e.wrap) as HTMLElement[];
 
+    // O Moody da parada (item 5): entra junto com o conteúdo dela (Freio longo), já na pose da ação, e sai
+    // por opacity no começo da passagem (Suave). Nenhum Moody fica na tela durante o mergulho ou a viagem.
+    const percursoDe = () => e.sec.offsetHeight - e.palco.clientHeight;
+    const concluirBrinquedo = e.concluir;
+    let entrou = i === 0; // a abertura tem a entrada própria (abertura.ts)
+    if (i > 0) {
+      const entrada = gsap.fromTo(
+        e.svg,
+        { y: () => ENTRADA.y * geo.u, opacity: 0 },
+        { y: 0, opacity: 1, duration: ENTRADA.duracao, ease: freioLongo, delay: 0.25, paused: true },
+      );
+      const jaEntrou = () => {
+        entrou = true;
+        entrada.progress(1);
+      };
+      e.concluir = () => {
+        concluirBrinquedo();
+        jaEntrou();
+      };
+      ScrollTrigger.create({
+        trigger: e.sec,
+        start: 'top top',
+        onEnter: () => {
+          if (entrou) return;
+          entrou = true;
+          entrada.play();
+        },
+        onEnterBack: () => !entrou && jaEntrou(),
+        onRefresh: (self) => {
+          if (!entrou && self.scroll() > self.start) jaEntrou();
+        },
+      });
+    }
+    if (prox) {
+      const some = (ja: boolean) => gsap.to(e.wrap, { opacity: 0, duration: ja ? 0 : 0.18, ease: suave, overwrite: true });
+      ScrollTrigger.create({
+        trigger: e.sec,
+        start: () => `top+=${e.fSaida * percursoDe()} top`,
+        onEnter: () => {
+          e.concluir();
+          some(false);
+        },
+        onLeaveBack: () => gsap.to(e.wrap, { opacity: 1, duration: 0.18, ease: suave, overwrite: true }),
+        onRefresh: (self) => {
+          if (self.scroll() >= self.start) some(true);
+        },
+      });
+    }
+
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: e.sec, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
       onUpdate: () => {
         e.prog = tl.progress();
         if (prox) e.cena.classList.toggle('mergulhando', e.prog > e.fSaida);
-        atualizarGuia();
       },
     });
 
@@ -369,7 +374,7 @@ async function iniciar() {
       end: 'bottom top',
       // o node que cresce, e o quadro que o contém, ficam de fora: com will-change o Chrome mantém a
       // rasterização do tamanho pequeno e a arte borra no zoom
-      onToggle: (self) => promover([e.cor, e.node ? null : e.cena, i === 0 ? guia : null], self.isActive),
+      onToggle: (self) => promover([e.cor, e.node ? null : e.cena], self.isActive),
     });
 
   });
@@ -385,6 +390,24 @@ async function iniciar() {
       onToggle: (self) => mapa.toggleAttribute('data-visivel', self.isActive),
     });
     const ids = ['midia', 'texto', 'post'];
+    // cada link leva à parada já assentada e no estado final do brinquedo, nunca ao meio de uma passagem
+    mapa.addEventListener('click', (ev) => {
+      const link = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      const alvo = link ? E.find((e) => `#${e.p.id}` === link.getAttribute('href')) : null;
+      if (!link || !alvo) return;
+      ev.preventDefault();
+      alvo.concluir();
+      const percurso = alvo.sec.offsetHeight - alvo.palco.clientHeight;
+      // um pouco além do fim do assentar, para o conteúdo estar a 100%
+      scrollTo({ top: alvo.sec.offsetTop + alvo.fAssenta * percurso + 4, behavior: 'instant' });
+      ScrollTrigger.update();
+      // a câmera não precisa alcançar a rolagem: já chega no lugar
+      for (const t of ScrollTrigger.getAll()) t.getTween?.(false)?.progress(1);
+      history.pushState(null, '', link.hash);
+      const titulo = alvo.sec.querySelector<HTMLElement>('h2');
+      titulo?.setAttribute('tabindex', '-1');
+      titulo?.focus({ preventScroll: true });
+    });
     const ativos = new Set<string>();
     const marcar = () => {
       // nas sobreposições duas paradas estão ativas ao mesmo tempo: vale a mais adiante
@@ -412,9 +435,7 @@ async function iniciar() {
 
   // ---- fecha: refaz as medidas quando a tela muda, depois que as fontes chegam ----------------------
   ScrollTrigger.addEventListener('refreshInit', medir);
-  ScrollTrigger.addEventListener('refresh', atualizarGuia);
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
-  atualizarGuia();
   html.classList.add('camera-pronta');
   (window as unknown as { __cameraPronta?: boolean }).__cameraPronta = true;
 

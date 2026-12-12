@@ -466,34 +466,21 @@ function prepararMidia(cena: HTMLElement) {
   inv.append(velho, nitido);
 }
 
-/** O recorte: o Moody puxa o canto da moldura até o 4:5 e o Instagram fica pronto. */
+/** O recorte: a moldura começa na foto inteira (9:16) e o Moody puxa o canto até o 4:5; o Instagram fica pronto. */
 function midia(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
   const q = (s: string) => cena.querySelector<HTMLElement>(s);
   const frame = q('[data-recorte]');
-  const sombraOriginal = q('[data-recorte-sombra]');
+  const baixo = q('[data-recorte-sombra]'); // a sombra de baixo (158 px), que cresce com o canto que sobe
   const foto = q('[data-foto]');
   const linhaIg = q('[data-rede-ig]');
   const ajuste = q('[data-ajuste]');
   const recortado = q('[data-recortado]');
   const moody = q('[data-moody-wrap]');
   const proximo = q('[data-no-proximo]');
-  if (!frame || !sombraOriginal || !foto || !linhaIg || !ajuste || !recortado || !moody) return null;
+  if (!frame || !baixo || !foto || !linhaIg || !ajuste || !recortado || !moody) return null;
   const u = () => c.u();
-
-  // As sombras do recorte, em duas peças (a de cima fixa, a de baixo cresce com o canto que sobe).
-  // A sombra original (um clip-path) fica escondida só com a câmera ligada; sem ela, vale o quadro aprovado.
-  const sombra = (top: number, alto: number, raio: string) => {
-    const el = document.createElement('div');
-    el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = `position: absolute; left: calc(700 * var(--u)); top: calc(${top} * var(--u)); width: calc(300 * var(--u)); height: calc(${alto} * var(--u)); z-index: 5; background: rgba(12,12,14,0.45); border-radius: ${raio}`;
-    return el;
-  };
-  const cima = sombra(140, 120, 'calc(16 * var(--u)) calc(16 * var(--u)) 0 0');
-  const baixo = sombra(635, 38, '0 0 calc(16 * var(--u)) calc(16 * var(--u))');
   baixo.style.transformOrigin = '50% 100%';
-  sombraOriginal.style.visibility = 'hidden';
-  sombraOriginal.after(cima, baixo);
 
   // o Instagram ainda "Fora da proporção" e o botão "Ajustar formato", por cima do estado final
   const cobertura = (el: HTMLElement) => {
@@ -517,8 +504,9 @@ function midia(c: Contexto): Brinquedo | null {
     'position: absolute; left: calc(14 * var(--u)); top: calc(10 * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--t-primary); color: var(--t-onPrimary); display: inline-flex; align-items: center; font-size: calc(12.5 * var(--u)); font-weight: 450';
   ajuste.append(botao);
 
-  // a moldura é maior no começo (uma foto em pé) e o canto de baixo sobe 38 px até o 4:5
-  const K = 413 / 375;
+  // a moldura começa na foto inteira (533 px, 9:16) e o canto de baixo sobe 158 px até o 4:5 (375 px); a borda de cima não se mexe
+  const SOBE = 533 - 375;
+  const K = 533 / 375;
   const etiquetas = [...frame.children] as HTMLElement[]; // as quatro alças e o "4:5"
   const rotulo = etiquetas[etiquetas.length - 1];
   frame.style.transformOrigin = '50% 0%';
@@ -526,18 +514,18 @@ function midia(c: Contexto): Brinquedo | null {
   const blocos = [
     ...cena.querySelectorAll<HTMLElement>('[data-texto] > div:first-child, [data-texto] li'),
     ...([...cena.children] as HTMLElement[]).filter(
-      (el) => !el.hasAttribute('data-texto') && el !== moody && el !== proximo && el !== sombraOriginal && el !== baixo && !el.classList.contains('luz'),
+      (el) => !el.hasAttribute('data-texto') && el !== moody && el !== proximo && el !== baixo && !el.classList.contains('luz'),
     ),
   ];
   const tl = gsap.timeline({ paused: true });
   tl.from(blocos, { y: () => ENTRADA.y * u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, 0);
 
   const T = 1.3; // quando o Moody pega o canto
-  const D = 1.0; // quanto dura o puxão
+  const D = 1.2; // quanto dura o puxão (158 px, no ritmo de quem lê)
   tl.fromTo(frame, { scaleY: K }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
   tl.fromTo(etiquetas.slice(0, 4), { scaleY: 1 / K }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
   tl.fromTo(baixo, { scaleY: 0 }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
-  tl.fromTo(moody, { y: () => 38 * u() }, { y: 0, ease: geoAllDay, duration: D }, T);
+  tl.fromTo(moody, { y: () => SOBE * u() }, { y: 0, ease: geoAllDay, duration: D }, T);
   // a troca de estado que precisa ser notada (Estalo): o Instagram fica pronto, o botão vira a linha
   const E = T + D;
   tl.fromTo(igAntes, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, E);

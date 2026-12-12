@@ -124,6 +124,12 @@ async function iniciar() {
     const svg = wrap.querySelector<SVGSVGElement>('svg')!;
     const travel = p.assenta + p.permanencia + p.mergulho;
     sec.style.setProperty('--telas', String(1 + travel));
+    // A pista da parada seguinte sobe por cima da anterior, para o conteúdo dela terminar de assentar
+    // exatamente quando o mergulho da anterior termina: nunca há tela só de uma cor.
+    if (PARADAS.find((q, j) => PARADAS[j + 1] === p && q.mergulho > 0)) {
+      sec.setAttribute('data-sobrepoe', '');
+      sec.style.setProperty('--sobrepoe', String(1 + p.assenta));
+    }
     const node = p.node ? cena.querySelector<HTMLElement>(p.node) : null;
     let cor: HTMLElement | null = null;
     if (node) {
@@ -179,7 +185,7 @@ async function iniciar() {
 
   // ---- o Moody guia: um só, que leva o personagem de uma parada à seguinte ------------------------
   const moodyIn = (e: Estado) => e.fSaida + MERGULHO.moody[0] * e.dm;
-  const moodyFim = (e: Estado) => e.fSaida + MERGULHO.moody[1] * e.dm;
+  const moodyFim = () => 1; // o Moody chega à posição do próximo quando o conteúdo dele termina de assentar
   // a passagem k -> k+1 está acontecendo: a saída de k já passou do começo do Moody e k+1 ainda não assentou
   const ativa = (k: number) => k >= 0 && k < E.length - 1 && E[k].prog >= moodyIn(E[k]) && E[k + 1].prog < E[k + 1].fAssenta;
 
@@ -194,7 +200,7 @@ async function iniciar() {
     }
     const de = E[k];
     const para = E[k + 1];
-    const t = Math.min(1, Math.max(0, (de.prog - moodyIn(de)) / (moodyFim(de) - moodyIn(de))));
+    const t = Math.min(1, Math.max(0, (de.prog - moodyIn(de)) / (moodyFim() - moodyIn(de))));
     const e = geoAllDay(t);
     const x = de.pos.x + (para.pos.x - de.pos.x) * e;
     const y = de.pos.y + (para.pos.y - de.pos.y) * e;
@@ -220,7 +226,8 @@ async function iniciar() {
     // o conteúdo assenta de 93% a 100% (item 2, Freio longo)
     if (e.p.assenta > 0) {
       gsap.set(e.cena, { transformOrigin: '50% 50%' });
-      tl.fromTo(e.cena, { scale: ASSENTA_DE, opacity: 0 }, { scale: 1, opacity: 1, ease: freioLongo, duration: e.fAssenta }, 0);
+      tl.fromTo(e.palco, { opacity: 0 }, { opacity: 1, ease: freioLongo, duration: e.fAssenta }, 0);
+      tl.fromTo(e.cena, { scale: ASSENTA_DE }, { scale: 1, ease: freioLongo, duration: e.fAssenta }, 0);
     }
 
     // a saída: antecipa, cresce, enche de cor (item 2)
@@ -288,7 +295,7 @@ async function iniciar() {
         const percurso = () => e.sec.offsetHeight - e.palco.clientHeight;
         ScrollTrigger.create({
           trigger: e.sec,
-          start: () => `top+=${e.fAssenta * percurso() * 0.5} top`,
+          start: 'top top',
           onEnter: tocar,
           // chegou de baixo (um atalho do mapa, por exemplo) ou a página recarregou no meio: já está pronto
           onEnterBack: () => !tocou && completar(),

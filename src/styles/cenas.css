@@ -394,3 +394,29 @@ html.camera .mapa[data-visivel] {
 .mapa a[aria-current='location'][data-tipo='post'] {
   border-color: var(--accent);
 }
+
+/* ---- Passagens sem tela vazia (passo 6) ---- */
+
+/* Com a câmera, a borda entre as seções não aparece (ela continua na página sem JavaScript) */
+html.camera .secao {
+  border-top: 0;
+}
+/* O fundo das paradas com pista vai no palco, que aparece por opacity junto com o conteúdo: a pista
+   seguinte sobe por cima da anterior sem cobri-la de uma vez */
+html.camera #abertura,
+html.camera #de-fora,
+html.camera #midia {
+  background-color: transparent;
+}
+html.camera #abertura .cena-wrap,
+html.camera #de-fora .cena-wrap,
+html.camera #midia .cena-wrap {
+  background-color: var(--fundo);
+}
+html.camera .secao[data-sobrepoe] {
+  margin-top: calc(var(--sobrepoe) * -100svh);
+}
+/* antes de a câmera estar pronta, o palco que chega por cima não aparece */
+html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
+  visibility: hidden;
+}

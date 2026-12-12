@@ -32,14 +32,16 @@ function iniciar() {
     cena.prepend(luz);
     const p: Palco = { cena, luz, grade, dentro: false, x: 0, y: 0, snap: false };
     palcos.push(p);
-    cena.addEventListener('pointerenter', (e) => {
+    // no palco, e não no quadro: em tela larga os pontos acendem também nas faixas dos lados
+    const palco = cena.parentElement!;
+    palco.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse') return;
       p.dentro = true;
       p.snap = true;
       p.luz.classList.add('ligada');
       acordar();
     });
-    cena.addEventListener('pointerleave', () => {
+    palco.addEventListener('pointerleave', () => {
       p.dentro = false;
       p.luz.classList.remove('ligada');
     });

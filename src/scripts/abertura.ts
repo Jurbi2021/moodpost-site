@@ -49,6 +49,11 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
 
   const comprimento = linha.getTotalLength();
   const fimLinha = linha.getPointAtLength(comprimento); // onde o Moody segura a ponta
+  const inicioLinha = linha.getPointAtLength(0); // a porta do node
+  const extra = cena.querySelector<HTMLElement>('[data-linha-extra]')!;
+  const palco = cena.parentElement!;
+  /** a sobra de cada lado em tela larga, em pixels do desenho */
+  const sobra = () => Math.max(0, (palco.clientWidth - cena.clientWidth) / 2 / u);
 
   // ---- a entrada ao carregar -------------------------------------------------------------
   const ENTRADA = { no: [0, 600], linha: [300, 1400], moody: [300, 600] } as const;
@@ -62,8 +67,14 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     no.style.transform = `translateY(${(1 - sobe) * 16 * u}px)`;
 
     const p = freioLongo(clamp((t - ENTRADA.linha[0]) / (ENTRADA.linha[1] - ENTRADA.linha[0])));
-    linha.style.strokeDashoffset = String(1 - p);
-    const ponta = linha.getPointAtLength(p * comprimento);
+    // a linha nasce da porta: primeiro o trecho reto da sobra (só em tela larga), depois a curva
+    const reto = sobra();
+    const andou = p * (reto + comprimento);
+    extra.style.transform = `scaleX(${reto ? clamp(andou / reto) : 0})`;
+    const naCurva = Math.max(0, andou - reto);
+    linha.style.strokeDashoffset = String(1 - clamp(naCurva / comprimento));
+    linha.style.opacity = naCurva > 0 ? '1' : '0';
+    const ponta = andou < reto ? { x: inicioLinha.x - reto + andou, y: inicioLinha.y } : linha.getPointAtLength(naCurva);
     moody.style.opacity = String(clamp((t - ENTRADA.moody[0]) / (ENTRADA.moody[1] - ENTRADA.moody[0])));
     moody.style.transform = `translate(${(ponta.x - fimLinha.x) * u}px, ${(ponta.y - fimLinha.y) * u}px)`;
 
@@ -73,6 +84,8 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
         el.style.removeProperty('transform');
       }
       linha.style.removeProperty('stroke-dashoffset');
+      linha.style.removeProperty('opacity');
+      extra.style.removeProperty('transform');
       entrando = false;
     }
   }
@@ -86,7 +99,8 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
   let temPonteiro = false;
 
   if (mouseFino) {
-    cena.addEventListener('pointermove', (e) => {
+    // no palco, e não no quadro: em tela larga o cursor também vale nas faixas dos lados
+    palco.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       clientX = e.clientX;
       clientY = e.clientY;
@@ -94,7 +108,7 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
       dentro = true;
       acordar();
     });
-    cena.addEventListener('pointerleave', () => {
+    palco.addEventListener('pointerleave', () => {
       dentro = false;
       acordar();
     });
@@ -148,7 +162,8 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
 
     // o contorno do post
     if (dentro) {
-      const dx = Math.max(POST.x - cx, 0, cx - (POST.x + POST.w));
+      const postX = POST.x + sobra(); // o contorno fica na borda da tela
+      const dx = Math.max(postX - cx, 0, cx - (postX + POST.w));
       const dy = Math.max(POST.y - cy, 0, cy - (POST.y + POST.h));
       const d = Math.hypot(dx, dy);
       const alvo = perto ? d < 190 : d < 150;
@@ -165,8 +180,8 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     const kCamada = 1 - Math.exp(-dt / 0.15);
     for (const c of camadas) {
       const m = PARALAXE[c.n];
-      const alvoPX = dentro && mouseFino ? -((cx - 720) / 720) * m : 0;
-      const alvoPY = dentro && mouseFino ? -((cy - 450) / 450) * m : 0;
+      const alvoPX = dentro && mouseFino ? -Math.max(-1, Math.min(1, (cx - 720) / 720)) * m : 0;
+      const alvoPY = dentro && mouseFino ? -Math.max(-1, Math.min(1, (cy - 450) / 450)) * m : 0;
       c.x += (alvoPX - c.x) * kCamada;
       c.y += (alvoPY - c.y) * kCamada;
       const d = DERIVA[c.n];
@@ -191,6 +206,7 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
   // começa: esconde pelo inline, solta o HTML e toca a entrada
   no.style.opacity = '0';
   moody.style.opacity = '0';
+  extra.style.transform = 'scaleX(0)';
   liberar();
   t0 = performance.now();
   acordar();

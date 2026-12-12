@@ -48,26 +48,43 @@
 }
 
 /* O quadro é desenhado em 1440 x 900. Cada medida do desenho vale `N * var(--u)`,
-   e --u é um pixel do desenho na largura atual (nunca maior que 1 pixel real). */
+   e --u é um pixel do desenho na largura atual (nunca maior que 1 pixel real).
+   Em tela mais larga (ou mais alta) que o quadro sobram faixas: o quadro não corta, quem corta é a
+   borda da tela. --sx e --sy são a sobra de cada lado; o que o desenho põe saindo pela borda soma a
+   sobra, para continuar saindo pela borda da tela. */
 .cena-wrap {
   container-type: inline-size;
   width: 100%;
+  overflow: clip;
 }
 .cena {
   --u: calc(min(100cqw, 1440px) / 1440);
+  --sx: calc((100cqw - 1440 * var(--u)) / 2);
+  --sy: 0px;
   position: relative;
-  overflow: hidden;
   width: calc(1440 * var(--u));
   height: calc(900 * var(--u));
   margin: 0 auto;
+  font-family: 'Archivo', 'Archivo Reserva', system-ui, sans-serif;
+  font-size: calc(14 * var(--u));
+  line-height: 1.55;
+}
+/* O fundo de pontos cobre a tela inteira, alinhado ao quadro. A folga além da sobra é para o quadro
+   que assenta de 93% a 100% e o que sobe na viagem não mostrarem o fim dos pontos. */
+.cena::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * (var(--sx) + 80 * var(--u)));
+  right: calc(-1 * (var(--sx) + 80 * var(--u)));
+  top: calc(-1 * (var(--sy) + 80 * var(--u)));
+  bottom: calc(-1 * (var(--sy) + 200 * var(--u)));
   background-image: radial-gradient(
     var(--t-dot) calc(1.6 * var(--u)),
     transparent calc(1.6 * var(--u))
   );
   background-size: calc(28 * var(--u)) calc(28 * var(--u));
-  font-family: 'Archivo', 'Archivo Reserva', system-ui, sans-serif;
-  font-size: calc(14 * var(--u));
-  line-height: 1.55;
+  background-position: calc(var(--sx) + 80 * var(--u)) calc(var(--sy) + 80 * var(--u));
+  pointer-events: none;
 }
 .cena h1,
 .cena h2,
@@ -89,7 +106,9 @@
     flex-direction: column;
     gap: 28px;
     padding: 120px 24px 96px;
-    background-image: none;
+  }
+  html:not(.camera-forcada) .cena::before {
+    display: none;
   }
   html:not(.camera-forcada) .cena > :not([data-texto]) {
     display: none;
@@ -247,6 +266,9 @@
 html.js-abertura #abertura [data-entra] {
   opacity: 0;
 }
+html.js-abertura #abertura [data-linha-extra] {
+  opacity: 0;
+}
 html.js-abertura #abertura path.linha {
   stroke-dashoffset: 1;
 }
@@ -278,12 +300,13 @@ html.js-abertura #abertura path.linha {
 }
 .luz-grade {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(1440 * var(--u));
-  height: calc(900 * var(--u));
+  left: calc(-1 * (var(--sx) + 80 * var(--u)));
+  top: calc(-1 * (var(--sy) + 80 * var(--u)));
+  width: calc(1440 * var(--u) + 2 * (var(--sx) + 80 * var(--u)));
+  height: calc(900 * var(--u) + 2 * var(--sy) + 280 * var(--u));
   background-image: radial-gradient(var(--luz-cor, #55556a) calc(1.8 * var(--u)), transparent calc(1.8 * var(--u)));
   background-size: calc(28 * var(--u)) calc(28 * var(--u));
+  background-position: calc(var(--sx) + 80 * var(--u)) calc(var(--sy) + 80 * var(--u));
 }
 
 /* O contorno do post ganha corpo e a porta acende quando o cursor chega perto */
@@ -336,11 +359,7 @@ html.camera #texto .cena,
 html.camera #post .cena,
 html.camera #publicado .cena {
   --u: calc(min(100cqw, 1440px, 100svh * 1.6) / 1440);
-}
-/* durante o mergulho o node cresce além do quadro: quem recorta é a tela */
-html.camera #de-fora .cena,
-html.camera .cena.mergulhando {
-  overflow: visible;
+  --sy: calc((100svh - 900 * var(--u)) / 2);
 }
 
 /* com o quadro preso, o cabeçalho fica na tela (o desenho o mostra em todos os quadros) */

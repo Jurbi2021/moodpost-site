@@ -53,7 +53,8 @@ export const PARADAS: Parada[] = [
     brinquedo: midia,
   },
   { id: 'texto', assenta: 0.4, permanencia: 1.2, mergulho: 1, poseInicial: 'recorte', brinquedo: texto },
-  { id: 'post', assenta: 0.4, permanencia: 1, mergulho: 0 },
+  { id: 'post', assenta: 0.4, permanencia: 1.4, mergulho: 1, node: '[data-no-post]', poseInicial: 'apontando', brinquedo: post },
+  { id: 'publicado', assenta: 0.4, permanencia: 1, mergulho: 0 },
 ];
 
 // Onde cada coisa acontece dentro do mergulho (0 = começo do primeiro movimento, 1 = tela cheia na cor)
@@ -319,7 +320,7 @@ async function iniciar() {
       const no = e.node;
       const at = (a: number) => e.fSaida + a * e.dm;
       const dur = (a0: number, a1: number) => (a1 - a0) * e.dm;
-      e.cor.style.background = getComputedStyle(prox.sec).backgroundColor;
+      e.cor.style.background = getComputedStyle(prox.palco).backgroundColor;
       // o node que espia desfocado na borda ganha foco: a cópia nítida entra por opacity (o desfoque é fixo)
       const nitido = no.querySelector<HTMLElement>('[data-nitido]');
       const desfocado = no.querySelector<HTMLElement>('[data-proximo]');
@@ -647,5 +648,43 @@ function texto(c: Contexto): Brinquedo | null {
     aplicar(completo.length);
     moody?.ficarEntre('apontando', 'apontando', 0);
   };
+  return b;
+}
+
+/** O Post: as conexões chegam ao post, desenhadas na cor do tipo, e as prévias de cada rede entram. */
+function post(c: Contexto): Brinquedo | null {
+  const { gsap, cena } = c;
+  const q = (s: string) => cena.querySelector<HTMLElement>(s);
+  const texto = [...cena.querySelectorAll<HTMLElement>('[data-texto] > h2, [data-texto] > p')];
+  const entradas = [...cena.querySelectorAll<HTMLElement>('[data-entrada]')];
+  const no = q('[data-no-post]');
+  const previas = [...cena.querySelectorAll<HTMLElement>('[data-previa]')];
+  const linhas = cena.querySelector<SVGSVGElement>('[data-linhas]');
+  const moodySvg = q('[data-moody-wrap]')?.querySelector<SVGSVGElement>('svg');
+  if (!no || !linhas || !moodySvg || previas.length === 0) return null;
+  const moody = obterMoody(moodySvg);
+  const caminhos = [...linhas.querySelectorAll<SVGPathElement>('path')];
+
+  // as conexões de verdade nascem desenhadas da porta de saída para a frente (item 3), por stroke-dashoffset
+  for (const p of caminhos) {
+    p.setAttribute('pathLength', '1');
+    p.setAttribute('stroke-dasharray', '1');
+  }
+
+  const tl = gsap.timeline({ paused: true });
+  const sobe = (els: HTMLElement[], em: number, intervalo = ENTRADA.intervalo) =>
+    tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: intervalo }, em);
+  sobe(texto, 0);
+  sobe(entradas, 0.25);
+  sobe([no], 0.75); // o post ganha corpo (Freio longo)
+  caminhos.forEach((p, i) =>
+    tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.1 + i * ENTRADA.intervalo),
+  );
+  // as conexões chegaram: o Moody fica contente (Geo All Day)
+  tl.call(() => moody?.irPara('contente'), [], 1.8);
+  sobe(previas, 1.9, 0.15); // a prévia de cada rede, uma depois da outra
+
+  const b = pronto(tl);
+  b.finalizar = () => moody?.ficarEntre('contente', 'contente', 0);
   return b;
 }

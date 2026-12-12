@@ -310,7 +310,8 @@ html.camera #abertura,
 html.camera #de-fora,
 html.camera #midia,
 html.camera #texto,
-html.camera #post {
+html.camera #post,
+html.camera #publicado {
   position: relative;
   height: calc(var(--telas, 2) * 100svh);
 }
@@ -318,7 +319,8 @@ html.camera #abertura .cena-wrap,
 html.camera #de-fora .cena-wrap,
 html.camera #midia .cena-wrap,
 html.camera #texto .cena-wrap,
-html.camera #post .cena-wrap {
+html.camera #post .cena-wrap,
+html.camera #publicado .cena-wrap {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -331,7 +333,8 @@ html.camera #abertura .cena,
 html.camera #de-fora .cena,
 html.camera #midia .cena,
 html.camera #texto .cena,
-html.camera #post .cena {
+html.camera #post .cena,
+html.camera #publicado .cena {
   --u: calc(min(100cqw, 1440px, 100svh * 1.6) / 1440);
 }
 /* durante o mergulho o node cresce além do quadro: quem recorta é a tela */
@@ -413,14 +416,16 @@ html.camera #abertura,
 html.camera #de-fora,
 html.camera #midia,
 html.camera #texto,
-html.camera #post {
+html.camera #post,
+html.camera #publicado {
   background-color: transparent;
 }
 html.camera #abertura .cena-wrap,
 html.camera #de-fora .cena-wrap,
 html.camera #midia .cena-wrap,
 html.camera #texto .cena-wrap,
-html.camera #post .cena-wrap {
+html.camera #post .cena-wrap,
+html.camera #publicado .cena-wrap {
   background-color: var(--fundo);
 }
 html.camera .secao[data-sobrepoe] {

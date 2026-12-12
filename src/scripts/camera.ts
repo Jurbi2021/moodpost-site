@@ -8,7 +8,7 @@
 // tempo com `scrub: 0.5` (a câmera alcança a rolagem em meio segundo).
 // Sem movimento reduzido e sem JavaScript, nada disto existe: a página é a do passo 4.
 
-import { geoAllDay, freioLongo, pico, picoSuave, suave, estalo } from './curvas.ts';
+import { geoAllDay, freioLongo, pico, picoSuave, suave, estalo, passaEVolta } from './curvas.ts';
 import { obterMoody } from './moody.ts';
 import type { NomePose } from './moody-poses.ts';
 
@@ -54,7 +54,7 @@ export const PARADAS: Parada[] = [
   },
   { id: 'texto', assenta: 0.4, permanencia: 1.2, mergulho: 1, poseInicial: 'recorte', brinquedo: texto },
   { id: 'post', assenta: 0.4, permanencia: 1.4, mergulho: 1, node: '[data-no-post]', poseInicial: 'apontando', brinquedo: post },
-  { id: 'publicado', assenta: 0.4, permanencia: 1, mergulho: 0 },
+  { id: 'publicado', assenta: 0.4, permanencia: 1.6, mergulho: 0, poseInicial: 'contente', brinquedo: publicado },
 ];
 
 // Onde cada coisa acontece dentro do mergulho (0 = começo do primeiro movimento, 1 = tela cheia na cor)
@@ -694,5 +694,61 @@ function post(c: Contexto): Brinquedo | null {
 
   const b = pronto(tl);
   b.finalizar = () => moody?.ficarEntre('contente', 'contente', 0);
+  return b;
+}
+
+/** O Publicado: os canais ficam verdes um a um, o card do calendário acende e o Moody comemora. */
+function publicado(c: Contexto): Brinquedo | null {
+  const { gsap, cena } = c;
+  const filhos = [...cena.children] as HTMLElement[];
+  const titulo = filhos.find((el) => el.hasAttribute('data-texto'));
+  const calendario = filhos.find((el) => el.textContent?.includes('Dezembro 2026'));
+  const cartao = filhos.find((el) => el !== calendario && el.firstElementChild?.textContent?.startsWith('Post #1'));
+  const moodyWrap = filhos.find((el) => el.hasAttribute('data-moody-wrap'));
+  const dia = [...calendario.querySelectorAll<HTMLElement>('span')].find((el) => el.textContent === 'Linha Kids')?.parentElement;
+  const pontos = dia ? ([...dia.querySelectorAll<HTMLElement>('span span')].filter((el) => el.children.length === 0 && el.style.borderRadius) as HTMLElement[]) : [];
+  const canais = [...(cartao?.children[1]?.children ?? [])] as HTMLElement[];
+  const moodySvg = moodyWrap?.querySelector<SVGSVGElement>('svg');
+  if (!titulo || !calendario || !cartao || !dia || pontos.length !== 3 || canais.length !== 3 || !moodySvg) return null;
+  const moody = obterMoody(moodySvg);
+
+  // cada canal chega ao estado final (verde, com o visto) e, por cima, fica o estado de antes (Estalo ao trocar)
+  const antes = canais.map((canal) => {
+    canal.style.position = 'relative';
+    const a = canal.cloneNode(true) as HTMLElement;
+    a.setAttribute('aria-hidden', 'true');
+    a.style.cssText += '; position: absolute; inset: 0; box-sizing: border-box; background: var(--t-surface); color: var(--t-muted); border: calc(1 * var(--u)) solid var(--t-borderStrong)';
+    const visto = a.querySelector('svg');
+    if (visto) {
+      const bolinha = document.createElement('span');
+      bolinha.style.cssText = 'width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 999px; background: var(--t-muted); flex: none';
+      visto.replaceWith(bolinha);
+    }
+    canal.append(a);
+    return a;
+  });
+
+  const tl = gsap.timeline({ paused: true });
+  const sobe = (els: HTMLElement[], em: number) =>
+    tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
+  sobe([...titulo.querySelectorAll<HTMLElement>('h2')], 0);
+  sobe([cartao], 0.25);
+  sobe([calendario], 0.5);
+  sobe([dia], 1.0);
+  // cada canal sai (Estalo), e o ponto do card no calendário acende junto
+  const T = 1.7;
+  const PASSO = 0.5;
+  antes.forEach((a, i) => {
+    tl.fromTo(a, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, T + i * PASSO);
+    tl.fromTo(pontos[i], { opacity: 0.25 }, { opacity: 1, ease: estalo, duration: 0.3 }, T + i * PASSO);
+  });
+  // o Moody comemora quando o último canal fica verde: troca de pose e um pulo pequeno (Passa e volta, 3%)
+  const C = T + 2 * PASSO + 0.3;
+  tl.call(() => moody?.irPara('comemorando'), [], C);
+  tl.fromTo(moodyWrap, { y: 0 }, { y: () => -16 * c.u(), ease: passaEVolta, duration: 0.5 }, C);
+  tl.to(moodyWrap, { y: 0, ease: suave, duration: 0.4 }, C + 0.5);
+
+  const b = pronto(tl);
+  b.finalizar = () => moody?.ficarEntre('comemorando', 'comemorando', 0);
   return b;
 }

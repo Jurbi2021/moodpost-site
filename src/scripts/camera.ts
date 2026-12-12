@@ -8,7 +8,7 @@
 // tempo com `scrub: 0.5` (a câmera alcança a rolagem em meio segundo).
 // Sem movimento reduzido e sem JavaScript, nada disto existe: a página é a do passo 4.
 
-import { geoAllDay, freioLongo, pico, suave } from './curvas.ts';
+import { geoAllDay, freioLongo, pico, suave, estalo } from './curvas.ts';
 import { obterMoody } from './moody.ts';
 import type { NomePose } from './moody-poses.ts';
 
@@ -29,6 +29,10 @@ export interface Parada {
   mergulho: number;
   /** seletor, dentro do quadro, do node que mergulha na saída */
   node?: string;
+  /** seletor, dentro do node, da caixa que se enche de cor (o primeiro filho, se faltar) */
+  caixa?: string;
+  /** ajusta o quadro antes de a câmera medir (só com a câmera ligada) */
+  preparar?: (cena: HTMLElement) => void;
   /** o brinquedo da parada: roda por tempo, no ritmo de quem lê */
   brinquedo?: (c: Contexto) => Brinquedo | null;
 }
@@ -36,7 +40,17 @@ export interface Parada {
 export const PARADAS: Parada[] = [
   { id: 'abertura', assenta: 0, permanencia: 0.5, mergulho: 1, node: '[data-no]' },
   { id: 'de-fora', assenta: 0.4, permanencia: 1, mergulho: 1, node: '[data-no-mergulho]', brinquedo: deFora },
-  { id: 'midia', assenta: 0.4, permanencia: 0.6, mergulho: 0, brinquedo: midia },
+  {
+    id: 'midia',
+    assenta: 0.4,
+    permanencia: 1.4,
+    mergulho: 1,
+    node: '[data-no-proximo]',
+    caixa: '[data-nitido] > div',
+    preparar: prepararMidia,
+    brinquedo: midia,
+  },
+  { id: 'texto', assenta: 0.4, permanencia: 1, mergulho: 0 },
 ];
 
 // Onde cada coisa acontece dentro do mergulho (0 = começo do primeiro movimento, 1 = tela cheia na cor)
@@ -116,6 +130,7 @@ async function iniciar() {
   const LARGURA_GUIA = 299; // o guia é desenhado na maior largura; as outras paradas o encolhem
 
   // ---- as paradas ---------------------------------------------------------------------------------
+  for (const p of PARADAS) if (p.preparar) p.preparar(document.querySelector<HTMLElement>(`#${p.id} .cena`)!);
   const E: Estado[] = PARADAS.map((p) => {
     const sec = document.getElementById(p.id)!;
     const palco = sec.querySelector<HTMLElement>('.cena-wrap')!;
@@ -136,7 +151,7 @@ async function iniciar() {
       cor = document.createElement('div');
       cor.className = 'cor-mergulho';
       cor.setAttribute('aria-hidden', 'true');
-      (node.firstElementChild as HTMLElement).append(cor);
+      ((p.caixa ? node.querySelector<HTMLElement>(p.caixa) : null) ?? (node.firstElementChild as HTMLElement)).append(cor);
     }
     return {
       p,
@@ -202,8 +217,11 @@ async function iniciar() {
     const para = E[k + 1];
     const t = Math.min(1, Math.max(0, (de.prog - moodyIn(de)) / (moodyFim() - moodyIn(de))));
     const e = geoAllDay(t);
-    const x = de.pos.x + (para.pos.x - de.pos.x) * e;
-    const y = de.pos.y + (para.pos.y - de.pos.y) * e;
+    // se o brinquedo da parada seguinte mexe no Moody dela (a Mídia: ele sobe com o canto que puxa), o guia chega junto
+    const dx = Number(gsap.getProperty(para.wrap, 'x')) || 0;
+    const dy = Number(gsap.getProperty(para.wrap, 'y')) || 0;
+    const x = de.pos.x + (para.pos.x + dx - de.pos.x) * e;
+    const y = de.pos.y + (para.pos.y + dy - de.pos.y) * e;
     const s = de.pos.s + (para.pos.s - de.pos.s) * e;
     guia.style.opacity = '1';
     guia.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
@@ -213,56 +231,8 @@ async function iniciar() {
   // ---- as pistas: assentar, brinquedo, saída ----------------------------------------------------------
   E.forEach((e, i) => {
     const prox = E[i + 1];
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: e.sec, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
-      onUpdate: () => {
-        e.prog = tl.progress();
-        if (prox) e.cena.classList.toggle('mergulhando', e.prog > e.fSaida);
-        atualizarGuia();
-      },
-    });
 
-    // o conteúdo assenta de 93% a 100% (item 2, Freio longo)
-    if (e.p.assenta > 0) {
-      gsap.set(e.cena, { transformOrigin: '50% 50%' });
-      tl.fromTo(e.palco, { opacity: 0 }, { opacity: 1, ease: freioLongo, duration: e.fAssenta }, 0);
-      tl.fromTo(e.cena, { scale: ASSENTA_DE }, { scale: 1, ease: freioLongo, duration: e.fAssenta }, 0);
-    }
-
-    // a saída: antecipa, cresce, enche de cor (item 2)
-    if (e.node && e.cor && prox) {
-      const no = e.node;
-      const at = (a: number) => e.fSaida + a * e.dm;
-      const dur = (a0: number, a1: number) => (a1 - a0) * e.dm;
-      e.cor.style.background = getComputedStyle(prox.sec).backgroundColor;
-      tl.fromTo(no, { scale: 1 }, { scale: 0.92, ease: suave, duration: dur(0, 0.08), immediateRender: false }, at(0));
-      tl.to(no, { scale: 1, ease: suave, duration: dur(0.08, 0.16) }, at(0.08));
-      tl.fromTo(
-        no,
-        { scale: 1, x: 0, y: 0 },
-        { scale: () => e.S, x: () => e.tx, y: () => e.ty, ease: pico, duration: dur(...MERGULHO.cresce), immediateRender: false },
-        at(MERGULHO.cresce[0]),
-      );
-      tl.to(e.outros, { opacity: 0, ease: suave, duration: dur(...MERGULHO.somem) }, at(MERGULHO.somem[0]));
-      tl.fromTo(e.cor, { opacity: 0 }, { opacity: 1, ease: suave, duration: dur(...MERGULHO.cor), immediateRender: false }, at(MERGULHO.cor[0]));
-    }
-    tl.set({}, {}, 1);
-
-    // will-change só enquanto a pista está à vista (as camadas já nascem prontas)
-    const promover = (els: (HTMLElement | null)[], ligar: boolean) => {
-      for (const el of els) if (el) el.style.willChange = ligar ? 'transform, opacity' : '';
-    };
-    ScrollTrigger.create({
-      trigger: e.sec,
-      start: 'top bottom',
-      end: 'bottom top',
-      // o node que cresce, e o quadro que o contém, ficam de fora: com will-change o Chrome mantém a
-      // rasterização do tamanho pequeno e a arte borra no zoom
-      onToggle: (self) => promover([e.cor, e.node ? null : e.cena, i === 0 ? guia : null], self.isActive),
-    });
-
-    // o brinquedo da parada
+    // o brinquedo da parada (criado antes da linha do tempo: as peças que ele cria também somem no mergulho)
     if (e.p.brinquedo) {
       const ponto = (fr: number) => {
         const percurso = e.sec.offsetHeight - e.palco.clientHeight;
@@ -281,6 +251,7 @@ async function iniciar() {
       };
       const b = e.p.brinquedo(ctx);
       if (b) {
+        b.tl.eventCallback('onUpdate', atualizarGuia); // o guia acompanha o Moody que o brinquedo mexe
         // o brinquedo toca uma vez: se a pessoa volta, a seção fica no estado final (só o mergulho desfaz)
         let tocou = false;
         const tocar = () => {
@@ -311,6 +282,64 @@ async function iniciar() {
         });
       }
     }
+    e.outros = [...e.cena.children].filter((el) => el !== e.node && el !== e.wrap) as HTMLElement[];
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: e.sec, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+      onUpdate: () => {
+        e.prog = tl.progress();
+        if (prox) e.cena.classList.toggle('mergulhando', e.prog > e.fSaida);
+        atualizarGuia();
+      },
+    });
+
+    // o conteúdo assenta de 93% a 100% (item 2, Freio longo)
+    if (e.p.assenta > 0) {
+      gsap.set(e.cena, { transformOrigin: '50% 50%' });
+      tl.fromTo(e.palco, { opacity: 0 }, { opacity: 1, ease: freioLongo, duration: e.fAssenta }, 0);
+      tl.fromTo(e.cena, { scale: ASSENTA_DE }, { scale: 1, ease: freioLongo, duration: e.fAssenta }, 0);
+    }
+
+    // a saída: antecipa, cresce, enche de cor (item 2)
+    if (e.node && e.cor && prox) {
+      const no = e.node;
+      const at = (a: number) => e.fSaida + a * e.dm;
+      const dur = (a0: number, a1: number) => (a1 - a0) * e.dm;
+      e.cor.style.background = getComputedStyle(prox.sec).backgroundColor;
+      // o node que espia desfocado na borda ganha foco: a cópia nítida entra por opacity (o desfoque é fixo)
+      const nitido = no.querySelector<HTMLElement>('[data-nitido]');
+      const desfocado = no.querySelector<HTMLElement>('[data-proximo]');
+      if (nitido && desfocado) {
+        tl.to(desfocado, { opacity: 0, ease: suave, duration: dur(0, 0.3) }, at(0));
+        tl.to(nitido, { opacity: 1, ease: suave, duration: dur(0, 0.3) }, at(0));
+      }
+      tl.fromTo(no, { scale: 1 }, { scale: 0.92, ease: suave, duration: dur(0, 0.08), immediateRender: false }, at(0));
+      tl.to(no, { scale: 1, ease: suave, duration: dur(0.08, 0.16) }, at(0.08));
+      tl.fromTo(
+        no,
+        { scale: 1, x: 0, y: 0 },
+        { scale: () => e.S, x: () => e.tx, y: () => e.ty, ease: pico, duration: dur(...MERGULHO.cresce), immediateRender: false },
+        at(MERGULHO.cresce[0]),
+      );
+      tl.to(e.outros, { opacity: 0, ease: suave, duration: dur(...MERGULHO.somem) }, at(MERGULHO.somem[0]));
+      tl.fromTo(e.cor, { opacity: 0 }, { opacity: 1, ease: suave, duration: dur(...MERGULHO.cor), immediateRender: false }, at(MERGULHO.cor[0]));
+    }
+    tl.set({}, {}, 1);
+
+    // will-change só enquanto a pista está à vista (as camadas já nascem prontas)
+    const promover = (els: (HTMLElement | null)[], ligar: boolean) => {
+      for (const el of els) if (el) el.style.willChange = ligar ? 'transform, opacity' : '';
+    };
+    ScrollTrigger.create({
+      trigger: e.sec,
+      start: 'top bottom',
+      end: 'bottom top',
+      // o node que cresce, e o quadro que o contém, ficam de fora: com will-change o Chrome mantém a
+      // rasterização do tamanho pequeno e a arte borra no zoom
+      onToggle: (self) => promover([e.cor, e.node ? null : e.cena, i === 0 ? guia : null], self.isActive),
+    });
+
   });
 
   // ---- o mapa: só a partir da Mídia, com "onde estou" (item 6) --------------------------------------
@@ -410,15 +439,111 @@ function deFora(c: Contexto): Brinquedo | null {
   return pronto(tl);
 }
 
-/** A Mídia: título, lista e cartões entram depois de o conteúdo assentar (item 4). */
+/**
+ * O node `Texto #1`, que espia desfocado na borda da Mídia, vira o node que mergulha: ganha um
+ * invólucro (para andar e crescer junto com uma cópia nítida) e a cópia nítida, que entra por
+ * `opacity` enquanto o desfoque fixo some. O desfoque não é animado (docs/movimento.md).
+ */
+function prepararMidia(cena: HTMLElement) {
+  const velho = cena.querySelector<HTMLElement>('[data-proximo]');
+  if (!velho || cena.querySelector('[data-no-proximo]')) return;
+  const inv = document.createElement('div');
+  inv.setAttribute('data-no-proximo', '');
+  inv.setAttribute('aria-hidden', 'true');
+  inv.style.cssText = `position: absolute; left: ${velho.style.left}; top: ${velho.style.top}; width: ${velho.style.width}; z-index: 2`;
+  velho.before(inv);
+  velho.style.cssText = velho.style.cssText.replace(/(^|;\s*)(left|top|width|z-index):[^;]*/g, '$1');
+  velho.style.position = 'relative';
+  const nitido = velho.cloneNode(true) as HTMLElement;
+  nitido.removeAttribute('data-proximo');
+  nitido.setAttribute('data-nitido', '');
+  nitido.style.filter = 'none';
+  nitido.style.opacity = '0';
+  nitido.style.position = 'absolute';
+  nitido.style.left = '0';
+  nitido.style.top = '0';
+  nitido.style.width = '100%';
+  inv.append(velho, nitido);
+}
+
+/** O recorte: o Moody puxa o canto da moldura até o 4:5 e o Instagram fica pronto. */
 function midia(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
-  const wrap = cena.querySelector('[data-moody-wrap]');
+  const q = (s: string) => cena.querySelector<HTMLElement>(s);
+  const frame = q('[data-recorte]');
+  const sombraOriginal = q('[data-recorte-sombra]');
+  const foto = q('[data-foto]');
+  const linhaIg = q('[data-rede-ig]');
+  const ajuste = q('[data-ajuste]');
+  const recortado = q('[data-recortado]');
+  const moody = q('[data-moody-wrap]');
+  const proximo = q('[data-no-proximo]');
+  if (!frame || !sombraOriginal || !foto || !linhaIg || !ajuste || !recortado || !moody) return null;
+  const u = () => c.u();
+
+  // As sombras do recorte, em duas peças (a de cima fixa, a de baixo cresce com o canto que sobe).
+  // A sombra original (um clip-path) fica escondida só com a câmera ligada; sem ela, vale o quadro aprovado.
+  const sombra = (top: number, alto: number, raio: string) => {
+    const el = document.createElement('div');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `position: absolute; left: calc(700 * var(--u)); top: calc(${top} * var(--u)); width: calc(300 * var(--u)); height: calc(${alto} * var(--u)); z-index: 5; background: rgba(12,12,14,0.45); border-radius: ${raio}`;
+    return el;
+  };
+  const cima = sombra(140, 120, 'calc(16 * var(--u)) calc(16 * var(--u)) 0 0');
+  const baixo = sombra(635, 38, '0 0 calc(16 * var(--u)) calc(16 * var(--u))');
+  baixo.style.transformOrigin = '50% 100%';
+  sombraOriginal.style.visibility = 'hidden';
+  sombraOriginal.after(cima, baixo);
+
+  // o Instagram ainda "Fora da proporção" e o botão "Ajustar formato", por cima do estado final
+  const cobertura = (el: HTMLElement) => {
+    el.style.position = el.style.position || 'relative';
+  };
+  cobertura(linhaIg);
+  const igAntes = linhaIg.cloneNode(true) as HTMLElement;
+  igAntes.removeAttribute('data-rede-ig');
+  igAntes.style.cssText += '; position: absolute; inset: 0; border-top: 0; background: var(--t-surface)';
+  (igAntes.children[0] as HTMLElement).style.background = 'var(--c-pending)';
+  const estado = igAntes.children[3] as HTMLElement;
+  estado.style.color = 'var(--c-pendingText)';
+  estado.textContent = 'Fora da proporção';
+  linhaIg.append(igAntes);
+  cobertura(ajuste);
+  recortado.style.opacity = '0';
+  const botao = document.createElement('span');
+  botao.textContent = 'Ajustar formato';
+  botao.setAttribute('aria-hidden', 'true');
+  botao.style.cssText =
+    'position: absolute; left: calc(14 * var(--u)); top: calc(10 * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--t-primary); color: var(--t-onPrimary); display: inline-flex; align-items: center; font-size: calc(12.5 * var(--u)); font-weight: 450';
+  ajuste.append(botao);
+
+  // a moldura é maior no começo (uma foto em pé) e o canto de baixo sobe 38 px até o 4:5
+  const K = 413 / 375;
+  const etiquetas = [...frame.children] as HTMLElement[]; // as quatro alças e o "4:5"
+  const rotulo = etiquetas[etiquetas.length - 1];
+  frame.style.transformOrigin = '50% 0%';
+
   const blocos = [
     ...cena.querySelectorAll<HTMLElement>('[data-texto] > div:first-child, [data-texto] li'),
-    ...([...cena.children] as HTMLElement[]).filter((el) => !el.hasAttribute('data-texto') && el !== wrap && !el.classList.contains('luz')),
+    ...([...cena.children] as HTMLElement[]).filter(
+      (el) => !el.hasAttribute('data-texto') && el !== moody && el !== proximo && el !== sombraOriginal && el !== baixo && !el.classList.contains('luz'),
+    ),
   ];
   const tl = gsap.timeline({ paused: true });
-  tl.from(blocos, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo });
+  tl.from(blocos, { y: () => ENTRADA.y * u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, 0);
+
+  const T = 1.3; // quando o Moody pega o canto
+  const D = 1.0; // quanto dura o puxão
+  tl.fromTo(frame, { scaleY: K }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
+  tl.fromTo(etiquetas.slice(0, 4), { scaleY: 1 / K }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
+  tl.fromTo(baixo, { scaleY: 0 }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
+  tl.fromTo(moody, { y: () => 38 * u() }, { y: 0, ease: geoAllDay, duration: D }, T);
+  // a troca de estado que precisa ser notada (Estalo): o Instagram fica pronto, o botão vira a linha
+  const E = T + D;
+  tl.fromTo(igAntes, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, E);
+  tl.fromTo(botao, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, E);
+  tl.fromTo(recortado, { opacity: 0 }, { opacity: 1, ease: estalo, duration: 0.3 }, E);
+  tl.fromTo(rotulo, { opacity: 0 }, { opacity: 1, ease: estalo, duration: 0.3 }, E);
+  // o node que espia na borda ganha foco quando o brinquedo acaba (a cópia nítida entra por opacity)
   return pronto(tl);
 }

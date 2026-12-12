@@ -308,13 +308,15 @@ html.js-abertura #abertura path.linha {
    só lê o progresso. A rolagem continua a nativa. */
 html.camera #abertura,
 html.camera #de-fora,
-html.camera #midia {
+html.camera #midia,
+html.camera #texto {
   position: relative;
   height: calc(var(--telas, 2) * 100svh);
 }
 html.camera #abertura .cena-wrap,
 html.camera #de-fora .cena-wrap,
-html.camera #midia .cena-wrap {
+html.camera #midia .cena-wrap,
+html.camera #texto .cena-wrap {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -325,7 +327,8 @@ html.camera #midia .cena-wrap {
 /* o quadro cabe na altura da tela (1440 x 900 de proporção) */
 html.camera #abertura .cena,
 html.camera #de-fora .cena,
-html.camera #midia .cena {
+html.camera #midia .cena,
+html.camera #texto .cena {
   --u: calc(min(100cqw, 1440px, 100svh * 1.6) / 1440);
 }
 /* durante o mergulho o node cresce além do quadro: quem recorta é a tela */
@@ -405,12 +408,14 @@ html.camera .secao {
    seguinte sobe por cima da anterior sem cobri-la de uma vez */
 html.camera #abertura,
 html.camera #de-fora,
-html.camera #midia {
+html.camera #midia,
+html.camera #texto {
   background-color: transparent;
 }
 html.camera #abertura .cena-wrap,
 html.camera #de-fora .cena-wrap,
-html.camera #midia .cena-wrap {
+html.camera #midia .cena-wrap,
+html.camera #texto .cena-wrap {
   background-color: var(--fundo);
 }
 html.camera .secao[data-sobrepoe] {

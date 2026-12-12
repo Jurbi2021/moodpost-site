@@ -20,6 +20,8 @@ export function bezier(x1: number, y1: number, x2: number, y2: number) {
 export const pico = bezier(0.825, 0, 0.15, 1);
 /** A câmera viajando de uma parada para a outra. */
 export const picoSuave = bezier(0.695, 0, 0.29, 1);
+/** Uma troca de estado que precisa ser notada: o canal que fica verde, o contador que passa do limite. */
+export const estalo = bezier(0.16, 1, 0.3, 1);
 export const freioLongo = bezier(0.35, 0, 0, 1);
 /** Hover e estados pequenos; também o pulo curto dos olhos do Moody. */
 export const suave = bezier(0.4, 0, 0.2, 1);

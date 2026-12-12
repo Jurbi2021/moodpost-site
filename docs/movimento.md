@@ -27,7 +27,7 @@ As mesmas curvas dos vídeos do Moodpost, para o site e os vídeos parecerem a m
 | Freia e deriva | várias chaves | A chegada numa seção: chega rápido e deriva devagar até parar |
 | Linear | `0.333, 0.333, 0.667, 0.667` | Só a deriva lenta do fundo |
 
-O "Passa e volta" (o que passa do ponto e volta) fica de fora em tudo, menos na comemoração do Moody no "Publicado", e mesmo ali bem pequeno: `cubic-bezier(0.34, 1.3, 0.64, 1)`, que passa cerca de 3% do trajeto e volta (passo 4, 11/12/2026).
+O "Passa e volta" (o que passa do ponto e volta) fica de fora em tudo, menos na comemoração do Moody no "Publicado", e mesmo ali bem pequeno: `cubic-bezier(0.34, 1.3, 0.64, 1)`, que passa cerca de 3% do trajeto e volta (passo 4, 11/12/2026). Junto com a troca de pose, ele dá um pulinho de 16 px com a mesma curva e desce de volta, uma vez só (aprovado pelo Jurgen no passo 6, 12/12/2026).
 
 ## Os movimentos permitidos
 

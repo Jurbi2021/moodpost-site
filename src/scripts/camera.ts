@@ -8,7 +8,7 @@
 // tempo com `scrub: 0.5` (a câmera alcança a rolagem em meio segundo).
 // Sem movimento reduzido e sem JavaScript, nada disto existe: a página é a do passo 4.
 
-import { geoAllDay, freioLongo, pico, suave, estalo } from './curvas.ts';
+import { geoAllDay, freioLongo, pico, picoSuave, suave, estalo } from './curvas.ts';
 import { obterMoody } from './moody.ts';
 import type { NomePose } from './moody-poses.ts';
 
@@ -33,6 +33,8 @@ export interface Parada {
   caixa?: string;
   /** ajusta o quadro antes de a câmera medir (só com a câmera ligada) */
   preparar?: (cena: HTMLElement) => void;
+  /** a pose com que o Moody chega à parada (a final, do desenho, é a que ele tem quando o brinquedo acaba) */
+  poseInicial?: NomePose;
   /** o brinquedo da parada: roda por tempo, no ritmo de quem lê */
   brinquedo?: (c: Contexto) => Brinquedo | null;
 }
@@ -50,7 +52,8 @@ export const PARADAS: Parada[] = [
     preparar: prepararMidia,
     brinquedo: midia,
   },
-  { id: 'texto', assenta: 0.4, permanencia: 1, mergulho: 0 },
+  { id: 'texto', assenta: 0.4, permanencia: 1.2, mergulho: 1, poseInicial: 'recorte', brinquedo: texto },
+  { id: 'post', assenta: 0.4, permanencia: 1, mergulho: 0 },
 ];
 
 // Onde cada coisa acontece dentro do mergulho (0 = começo do primeiro movimento, 1 = tela cheia na cor)
@@ -81,6 +84,8 @@ export interface Contexto {
 export interface Brinquedo {
   /** toca uma vez, quando a pessoa chega; se passar direto, completa na hora; na volta, fica pronto */
   tl: Timeline;
+  /** põe tudo no estado final de uma vez (quando a pessoa passa direto: as funções de retorno do GSAP não rodam) */
+  finalizar?: () => void;
 }
 
 const forcada = new URLSearchParams(location.search).get('camera') === '1';
@@ -101,7 +106,9 @@ interface Estado {
   palco: HTMLElement;
   cena: HTMLElement;
   wrap: HTMLElement; // o Moody desta parada
-  pose: NomePose;
+  poseFim: NomePose; // a do desenho: a que ele tem quando o brinquedo da parada acaba
+  poseChegada: NomePose; // com a que ele chega
+  svg: SVGSVGElement;
   largura: number;
   node: HTMLElement | null;
   cor: HTMLElement | null;
@@ -159,7 +166,9 @@ async function iniciar() {
       palco,
       cena,
       wrap,
-      pose: svg.dataset.pose as NomePose,
+      poseFim: svg.dataset.pose as NomePose,
+      poseChegada: p.poseInicial ?? (svg.dataset.pose as NomePose),
+      svg,
       largura: Number(svg.dataset.largura),
       node,
       cor,
@@ -175,6 +184,9 @@ async function iniciar() {
       ty: 0,
     };
   });
+
+  // o Moody chega com a pose de chegada (a do desenho vem quando o brinquedo acaba)
+  for (const e of E) if (e.p.poseInicial) obterMoody(e.svg)?.ficarEntre(e.p.poseInicial, e.p.poseInicial, 0);
 
   // ---- a geometria, em pixels da tela, com o quadro preso ----------------------------------------
   const geo = { u: 1 };
@@ -225,7 +237,7 @@ async function iniciar() {
     const s = de.pos.s + (para.pos.s - de.pos.s) * e;
     guia.style.opacity = '1';
     guia.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
-    guiaMoody?.ficarEntre(de.pose, para.pose, e);
+    guiaMoody?.ficarEntre(de.poseFim, para.poseChegada, e);
   }
 
   // ---- as pistas: assentar, brinquedo, saída ----------------------------------------------------------
@@ -261,7 +273,8 @@ async function iniciar() {
         };
         const completar = () => {
           tocou = true;
-          b.tl.progress(1);
+          b.tl.progress(1, true);
+          b.finalizar?.();
         };
         const percurso = () => e.sec.offsetHeight - e.palco.clientHeight;
         ScrollTrigger.create({
@@ -325,6 +338,16 @@ async function iniciar() {
       tl.to(e.outros, { opacity: 0, ease: suave, duration: dur(...MERGULHO.somem) }, at(MERGULHO.somem[0]));
       tl.fromTo(e.cor, { opacity: 0 }, { opacity: 1, ease: suave, duration: dur(...MERGULHO.cor), immediateRender: false }, at(MERGULHO.cor[0]));
     }
+    // a viagem simples, sem mergulho: o conteúdo sobe (Pico suave) e some enquanto a parada seguinte aparece
+    // por cima, a cor passando por opacity (item 1 e item 2, só a parte da cor)
+    if (!e.node && prox && e.dm > 0) {
+      const at = (a: number) => e.fSaida + a * e.dm;
+      const dur = (a0: number, a1: number) => (a1 - a0) * e.dm;
+      tl.fromTo(e.cena, { y: 0 }, { y: () => -0.18 * e.palco.clientHeight, ease: picoSuave, duration: dur(0, 1), immediateRender: false }, at(0));
+      // o conteúdo some junto com o aparecer da parada seguinte (a mesma janela dela), para nunca sobrar pouco na tela
+      const aSeguinte = Math.max(0, 1 - prox.p.assenta / e.p.mergulho);
+      tl.to(e.cena, { opacity: 0, ease: suave, duration: dur(aSeguinte, 1) }, at(aSeguinte));
+    }
     tl.set({}, {}, 1);
 
     // will-change só enquanto a pista está à vista (as camadas já nascem prontas)
@@ -352,16 +375,27 @@ async function iniciar() {
       end: 'bottom bottom',
       onToggle: (self) => mapa.toggleAttribute('data-visivel', self.isActive),
     });
-    for (const id of ['midia', 'texto', 'post']) {
-      const link = mapa.querySelector<HTMLElement>(`a[href="#${id}"]`);
+    const ids = ['midia', 'texto', 'post'];
+    const ativos = new Set<string>();
+    const marcar = () => {
+      // nas sobreposições duas paradas estão ativas ao mesmo tempo: vale a mais adiante
+      const atual = [...ids].reverse().find((i) => ativos.has(i));
+      for (const id of ids) {
+        const link = mapa.querySelector<HTMLElement>(`a[href="#${id}"]`);
+        if (!link) continue;
+        if (id === atual) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+    for (const id of ids) {
       ScrollTrigger.create({
         trigger: `#${id}`,
         start: 'top center',
         end: 'bottom center',
         onToggle: (self) => {
-          if (!link) return;
-          if (self.isActive) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
+          if (self.isActive) ativos.add(id);
+          else ativos.delete(id);
+          marcar();
         },
       });
     }
@@ -383,8 +417,8 @@ async function iniciar() {
 
 /** Deixa o brinquedo no estado de antes de começar (o `from` só vale depois de renderizado uma vez). */
 function pronto(tl: Timeline): Brinquedo {
-  tl.progress(1);
-  tl.progress(0);
+  tl.progress(1, true);
+  tl.progress(0, true);
   return { tl };
 }
 
@@ -534,4 +568,84 @@ function midia(c: Contexto): Brinquedo | null {
   tl.fromTo(rotulo, { opacity: 0 }, { opacity: 1, ease: estalo, duration: 0.3 }, E);
   // o node que espia na borda ganha foco quando o brinquedo acaba (a cópia nítida entra por opacity)
   return pronto(tl);
+}
+
+const TEXTO_COMPLETO_DE = 190; // as duas primeiras frases já aparecem escritas (até "frete grátis até domingo.")
+const CPS = 30; // o texto digita a ~30 caracteres por segundo (item 4)
+
+/** O Texto: o resto do texto é digitado, os contadores acompanham, o X e o Threads passam do limite. */
+function texto(c: Contexto): Brinquedo | null {
+  const { gsap, cena } = c;
+  const q = (s: string) => cena.querySelector<HTMLElement>(s);
+  const rotulo = q('label');
+  const moodyWrap = q('[data-moody-wrap]');
+  const moodySvg = moodyWrap?.querySelector<SVGSVGElement>('svg');
+  const cartao = rotulo?.parentElement;
+  if (!rotulo || !cartao || !moodyWrap || !moodySvg) return null;
+  const moody = obterMoody(moodySvg);
+
+  // o texto em duas partes: a que já foi digitada e a que falta (invisível, só para o cartão não crescer)
+  const no = [...rotulo.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim().length > 100);
+  const cursor = rotulo.lastElementChild as HTMLElement;
+  if (!no) return null;
+  const completo = no.textContent ?? '';
+  const digitado = document.createElement('span');
+  const resto = document.createElement('span');
+  resto.style.color = 'transparent';
+  no.replaceWith(digitado);
+  cursor.after(resto);
+
+  // as quatro linhas dos contadores
+  const linhas = [...cartao.children].slice(2) as HTMLElement[];
+  const limites = ['2.200', '3.000', '500', '280'];
+  const nomes = ['Instagram', 'LinkedIn', 'Threads', 'X'];
+  const contador = (linha: HTMLElement) => linha.children[3] as HTMLElement;
+  const contadores = linhas.map(contador);
+
+  // Threads e X: o estado final é o âmbar do desenho; por cima fica o verde de antes de passar do limite
+  const verdes = [2, 3].map((i) => {
+    const linha = linhas[i];
+    linha.style.position = 'relative';
+    const v = linha.cloneNode(true) as HTMLElement;
+    v.style.cssText += '; position: absolute; inset: 0; border-top: 0; background: var(--t-surface)';
+    (v.children[0] as HTMLElement).style.background = 'var(--c-published)';
+    (v.children[3] as HTMLElement).style.color = 'var(--t-muted)';
+    linha.append(v);
+    return { el: v, cont: v.children[3] as HTMLElement };
+  });
+
+  const aplicar = (n: number) => {
+    const k = Math.min(completo.length, Math.max(0, Math.round(n)));
+    digitado.textContent = completo.slice(0, k);
+    resto.textContent = completo.slice(k);
+    contadores.forEach((el, i) => (el.textContent = `${k} de ${limites[i]}`));
+    verdes.forEach((v, i) => (v.cont.textContent = `${k} de ${limites[i + 2]}`));
+  };
+  aplicar(TEXTO_COMPLETO_DE);
+
+  const blocos = [
+    ...cena.querySelectorAll<HTMLElement>('[data-texto] > div:first-child, [data-texto] li'),
+    cartao,
+  ];
+  const tl = gsap.timeline({ paused: true });
+  tl.from(blocos, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, 0);
+
+  // a digitação, no ritmo de quem lê
+  const T0 = 1.0;
+  const proxy = { n: TEXTO_COMPLETO_DE };
+  const restante = completo.length - TEXTO_COMPLETO_DE;
+  tl.to(proxy, { n: completo.length, duration: restante / CPS, ease: 'none', onUpdate: () => aplicar(proxy.n) }, T0);
+  // o X passa de 280 e o Threads de 500 (Estalo); o Moody olha para o que apontou quando o primeiro estoura
+  const quando = (limite: number) => T0 + (limite - TEXTO_COMPLETO_DE) / CPS;
+  tl.fromTo(verdes[1].el, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, quando(280));
+  tl.fromTo(verdes[0].el, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, quando(500));
+  tl.call(() => moody?.irPara('apontando'), [], quando(280));
+  void nomes;
+
+  const b = pronto(tl);
+  b.finalizar = () => {
+    aplicar(completo.length);
+    moody?.ficarEntre('apontando', 'apontando', 0);
+  };
+  return b;
 }

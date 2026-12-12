@@ -311,7 +311,15 @@ async function iniciar() {
     // o conteúdo assenta de 93% a 100% (item 2, Freio longo)
     if (e.p.assenta > 0) {
       gsap.set(e.cena, { transformOrigin: '50% 50%' });
-      tl.fromTo(e.palco, { opacity: 0 }, { opacity: 1, ease: freioLongo, duration: e.fAssenta }, 0);
+      if (i > 0 && E[i - 1].node) {
+        // a parada anterior mergulhou: o node, já cheio da cor desta parada, é o fundo, e o conteúdo assenta
+        // por cima dele (93% a 100%, saindo da transparência). O node só sai quando o assentar chega a 100%:
+        // aí o fundo do palco (da mesma cor) entra e a pista anterior termina.
+        const fundo = getComputedStyle(e.palco).backgroundColor;
+        tl.fromTo(e.palco, { backgroundColor: 'rgba(0, 0, 0, 0)' }, { backgroundColor: fundo, ease: 'none', duration: 0.0001 }, e.fAssenta);
+        // a transparência sai em metade do assentar, para o conteúdo nunca ficar fraco demais sobre o node
+        tl.fromTo(e.cena, { opacity: 0 }, { opacity: 1, ease: freioLongo, duration: e.fAssenta * 0.5 }, 0);
+      } else tl.fromTo(e.palco, { opacity: 0 }, { opacity: 1, ease: freioLongo, duration: e.fAssenta }, 0);
       tl.fromTo(e.cena, { scale: ASSENTA_DE }, { scale: 1, ease: freioLongo, duration: e.fAssenta }, 0);
     }
 
@@ -347,7 +355,7 @@ async function iniciar() {
       tl.fromTo(e.cena, { y: 0 }, { y: () => -0.18 * e.palco.clientHeight, ease: picoSuave, duration: dur(0, 1), immediateRender: false }, at(0));
       // o conteúdo some junto com o aparecer da parada seguinte (a mesma janela dela), para nunca sobrar pouco na tela
       const aSeguinte = Math.max(0, 1 - prox.p.assenta / e.p.mergulho);
-      tl.to(e.cena, { opacity: 0, ease: suave, duration: dur(aSeguinte, 1) }, at(aSeguinte));
+      tl.fromTo(e.cena, { opacity: 1 }, { opacity: 0, ease: suave, duration: dur(aSeguinte, 1), immediateRender: false }, at(aSeguinte));
     }
     tl.set({}, {}, 1);
 

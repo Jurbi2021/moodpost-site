@@ -10,6 +10,7 @@
 
 import { geoAllDay, freioLongo, pico, picoSuave, suave, estalo, passaEVolta } from './curvas.ts';
 import { obterMoody } from './moody.ts';
+import { mascarar } from './defora.ts';
 import type { NomePose } from './moody-poses.ts';
 
 type Gsap = typeof import('gsap').gsap;
@@ -45,7 +46,7 @@ export interface Parada {
 
 export const PARADAS: Parada[] = [
   { id: 'abertura', assenta: 0, permanencia: 0.5, mergulho: 1, node: '[data-no]' },
-  { id: 'de-fora', assenta: 0.4, permanencia: 1, mergulho: 1, moodyNoBrinquedo: true, brinquedo: deFora }, // sai em viagem simples
+  { id: 'de-fora', assenta: 0.4, permanencia: 0.5, mergulho: 1, moodyNoBrinquedo: true, brinquedo: deFora }, // sai em viagem simples
   { id: 'criar', assenta: 0.4, permanencia: 1.4, mergulho: 1, node: '[data-no-mergulho]', brinquedo: criar }, // sem Moody
   {
     id: 'midia',
@@ -410,13 +411,17 @@ async function iniciar() {
     for (const t of ScrollTrigger.getAll()) t.getTween?.(false)?.progress(1);
   }
 
-  // o Tab chegou a um link do Fim antes de ele assentar: a página vai até lá, para o foco ficar à vista
-  const ultima = E[E.length - 1];
-  ultima.sec.addEventListener('focusin', () => {
-    requestAnimationFrame(() => {
-      if (scrollY < assentada(ultima) - 8) irParaAssentada(ultima);
+  // o Tab chegou a um botão ou link de uma parada antes de ela assentar, ou já de saída: a página vai até
+  // lá, para o foco ficar à vista. Só pelo teclado (um clique não mexe na rolagem).
+  for (const e of [E.find((x) => x.p.id === 'de-fora')!, E[E.length - 1]]) {
+    e.sec.addEventListener('focusin', (ev) => {
+      if (!(ev.target as Element).matches(':focus-visible')) return;
+      requestAnimationFrame(() => {
+        const saida = e.sec.offsetTop + e.fSaida * (e.sec.offsetHeight - e.palco.clientHeight);
+        if (scrollY < assentada(e) - 8 || (e.p.mergulho > 0 && scrollY > saida)) irParaAssentada(e);
+      });
     });
-  });
+  }
 
   // ---- o mapa: só a partir da Mídia, com "onde estou" (item 6) --------------------------------------
   const mapa = document.querySelector<HTMLElement>('.mapa');
@@ -487,7 +492,7 @@ function pronto(tl: Timeline): Brinquedo {
 
 const ENTRADA = { y: 16, duracao: 0.6, intervalo: 0.075 }; // item 4: 12 a 16 px, 500 a 700 ms, 60 a 90 ms
 
-/** "O que vem de fora": a arte do plugin e o pedido da IA chegam, e as duas conexões se desenham. */
+/** "O que vem de fora": a arte, o plugin e a conversa chegam; a linha do chat nasce até o painel do Moody. */
 function deFora(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
   const q = (s: string) => cena.querySelector<HTMLElement>(s);
@@ -495,48 +500,25 @@ function deFora(c: Contexto): Brinquedo | null {
   const texto = [...cena.querySelectorAll<HTMLElement>('[data-texto] > h2, [data-texto] > p')];
   const figma = passo('figma');
   const plugin = passo('plugin');
-  const no = passo('no');
   const chat = passo('chat');
   const pedido = passo('pedido');
-  const svg = cena.querySelector<SVGSVGElement>('[data-linhas]');
-  if (!figma || !plugin || !no || !chat || !pedido || !svg) return null;
-  const mensagens = [...chat.querySelectorAll<HTMLElement>('span')].filter((s) => s.style.alignSelf);
+  const linha = cena.querySelector<SVGPathElement>('[data-linha="chat"]');
   const moodySvg = q('[data-moody-wrap] svg');
-  if (!moodySvg) return null;
-
-  // as conexões pontilhadas nascem desenhadas (item 3): uma máscara com o mesmo caminho, em traço
-  // contínuo, é desenhada por stroke-dashoffset e revela o pontilhado por baixo
-  const NS = 'http://www.w3.org/2000/svg';
-  let defs = svg.querySelector('defs');
-  if (!defs) svg.prepend((defs = document.createElementNS(NS, 'defs')));
-  const mascaras = [...svg.querySelectorAll<SVGPathElement>('path')].map((path, i) => {
-    const mask = document.createElementNS(NS, 'mask');
-    mask.id = `mascara-linha-${i}`;
-    mask.setAttribute('maskUnits', 'userSpaceOnUse');
-    for (const [k, v] of Object.entries({ x: '0', y: '0', width: '1440', height: '900' })) mask.setAttribute(k, v);
-    const traco = document.createElementNS(NS, 'path');
-    traco.setAttribute('d', path.getAttribute('d')!);
-    for (const [k, v] of Object.entries({ fill: 'none', stroke: '#fff', 'stroke-width': '8', 'stroke-linecap': 'round', pathLength: '1', 'stroke-dasharray': '1' }))
-      traco.setAttribute(k, v);
-    mask.append(traco);
-    defs!.append(mask);
-    path.setAttribute('mask', `url(#${mask.id})`);
-    return traco;
-  });
+  if (!figma || !plugin || !chat || !pedido || !linha || !moodySvg) return null;
+  const mensagens = [...chat.querySelectorAll<HTMLElement>('span')].filter((s) => s.style.alignSelf);
 
   const tl = gsap.timeline({ paused: true });
   const sobe = (els: HTMLElement[], em: number) =>
     tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
   sobe(texto, 0);
   sobe([figma, plugin], 0.25);
-  tl.fromTo(mascaras[0], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: ENTRADA.duracao, ease: freioLongo }, 0.75);
-  sobe([no], 1.2);
   sobe([chat], 0.5);
   sobe(mensagens, 0.95);
-  tl.fromTo(mascaras[1], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.9);
-  // depois da segunda conexão chegar ao cartão: o cartão e o Moody entram juntos, ele já segurando a ponta
-  sobe([pedido], 2.5);
-  tl.from(moodySvg, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo }, 2.5);
+  // a linha do chat nasce pelo comprimento (item 3)
+  tl.fromTo(mascarar(linha), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.3);
+  // depois de a linha chegar: o painel e o Moody entram juntos, ele já segurando a ponta
+  sobe([pedido], 1.9);
+  tl.from(moodySvg, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.9);
   return pronto(tl);
 }
 

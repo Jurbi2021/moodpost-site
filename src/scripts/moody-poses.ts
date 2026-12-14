@@ -3,7 +3,7 @@
 // poder interpolar) é a de marca/Moody.md. O componente Moody.astro (no servidor) e o motor
 // moody.ts (no navegador) leem este arquivo: os dados são um só.
 
-export type NomePose = 'puxando' | 'present' | 'recorte' | 'apontando' | 'contente' | 'comemorando' | 'plugUp' | 'solto';
+export type NomePose = 'puxando' | 'present' | 'recorte' | 'apontando' | 'contente' | 'comemorando' | 'plugUp' | 'solto' | 'aceito';
 
 /** x0 y0, x1 y1, x2 y2, x3 y3: a curva `M x0 y0 C x1 y1 x2 y2 x3 y3`. */
 export type Braco = readonly [number, number, number, number, number, number, number, number];
@@ -13,6 +13,8 @@ export interface Pose {
   bracos: readonly [Braco, Braco, Braco, Braco];
   /** 1 onde o braço segura algo (a mão fica na ponta dele) */
   maos: readonly [number, number, number, number];
+  /** 1 com as portas vazias nas pontas dos quatro braços (só o rosto Aceito, como no app) */
+  portas?: 0 | 1;
   olhos: 'pontos' | 'arco';
   boca: 'sorriso' | 'o';
   /** deslocamento dos olhos em relação ao rosto de frente, em unidades do desenho do Moody */
@@ -34,6 +36,10 @@ const RE_RECORTE: Braco = [62.5, 24, 72, 24, 80, 30, 94, 34];
 // o braço direito para cima, levando a ponta da conexão até a porta (quadro 6)
 const RE_PLUG: Braco = [62.5, 24, 64, 12, 55, -10, 61.7, -24.6];
 
+// o rosto Aceito (marca/Moody.md): os dois braços de cima sobem e os de baixo se juntam a eles
+const E_ACEITO: Braco = [33.5, 24, 24, 24, 18, 14, 16, 3];
+const D_ACEITO: Braco = [62.5, 24, 72, 24, 78, 14, 80, 3];
+
 const espelharBraco = (b: Braco): Braco => b.map((v, i) => (i % 2 === 0 ? 96 - v : v)) as unknown as Braco;
 
 /**
@@ -49,6 +55,7 @@ export function espelhar(p: Pose): Pose {
   return {
     bracos: [espelharBraco(re), espelharBraco(rb), espelharBraco(le), espelharBraco(lb)],
     maos: [mr, mrb, ml, mb],
+    portas: p.portas,
     olhos: p.olhos,
     boca: p.boca,
     olhar: [deslocaOlhos - p.olhar[0], p.olhar[1]],
@@ -76,6 +83,17 @@ export const POSES: Record<NomePose, Pose> = {
     boca: 'sorriso',
     olhar: [0, 0],
     boca_d: [0, 0],
+    espelho: 0,
+  },
+  // Quadro "depois dos cliques": o rosto Aceito do app, por 2 segundos depois de um Aceitar
+  aceito: {
+    bracos: [E_ACEITO, E_ACEITO, D_ACEITO, D_ACEITO],
+    maos: [0, 0, 0, 0],
+    portas: 1,
+    olhos: 'arco',
+    boca: 'sorriso',
+    olhar: [-2.0, 0],
+    boca_d: [-0.6, 0],
     espelho: 0,
   },
   // Quadro 3: apresenta o pedido da IA, segurando o cartão pela ponta com a mão direita e olhando para o Aceitar
@@ -142,9 +160,9 @@ export const POSES: Record<NomePose, Pose> = {
 
 // ---- o vetor da pose: tudo o que a troca interpola, em números ---------------------------------
 // 0..31 braços; 32..35 mãos; 36 olhos em arco (0 pontos, 1 arco); 37 boca "o" (0 sorriso, 1 o);
-// 38..39 olhar; 40..41 deslocamento da boca; 42 espelho (0 de frente, 1 de lado).
+// 38..39 olhar; 40..41 deslocamento da boca; 42 espelho (0 de frente, 1 de lado); 43 portas nas pontas.
 
-export const TAMANHO = 43;
+export const TAMANHO = 44;
 export type Vetor = number[];
 
 export function vetor(p: Pose): Vetor {
@@ -156,6 +174,7 @@ export function vetor(p: Pose): Vetor {
     ...p.olhar,
     ...p.boca_d,
     p.espelho,
+    p.portas ?? 0,
   ];
 }
 

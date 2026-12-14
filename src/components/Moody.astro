@@ -57,6 +57,9 @@ const op = (x: number) => String(x);
   {[0, 1, 2, 3].map((i) => (
     <circle data-mao={i} cx={pontaX(i)} cy={pontaY(i)} r="2.6" fill="#7C87EC" opacity={op(p.maos[i])}></circle>
   ))}
+  {[0, 1, 2, 3].map((i) => (
+    <circle data-porta-braco={i} cx={pontaX(i)} cy={pontaY(i)} r="2.6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6" opacity={op(p.portas ?? 0)}></circle>
+  ))}
   <ellipse data-sombra cx="48" cy="43" rx="12.5" ry="2.4" fill={`url(#${idp}-sombra)`}></ellipse>
   <circle data-cabeca cx="48" cy="24" r="15" fill={`url(#${idp}-cabeca)`}></circle>
   <circle data-cabeca-esp cx="48" cy="24" r="15" fill={`url(#${idp}-cabeca-esp)`} opacity={op(p.espelho)}></circle>

@@ -131,6 +131,10 @@
   html:not(.camera-forcada) .cena h2 {
     font-size: clamp(28px, 7vw, 40px) !important;
   }
+  html:not(.camera-forcada) .cena h3 {
+    margin: 0;
+    font-size: clamp(28px, 7vw, 40px) !important;
+  }
   html:not(.camera-forcada) .cena p {
     font-size: 17px !important;
     max-width: none !important;
@@ -547,6 +551,59 @@ html.camera .cena.mergulhando [data-no-post] {
   from {
     opacity: 0;
   }
+}
+
+/* ---- A lista lateral da Mídia e do Texto (src/scripts/lista.ts) ----
+   Sem o data-lista (sem JavaScript, movimento reduzido ou tela estreita) os três corpos ficam abertos. */
+[data-item] [data-corpo] > div {
+  min-height: 0;
+}
+[data-lista] [data-titulo] {
+  color: var(--t-muted) !important;
+}
+[data-lista] [data-item][data-ativo] [data-titulo] {
+  color: var(--t-text) !important;
+}
+[data-lista] [data-titulo] button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+[data-lista] [data-titulo] button:focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 4px;
+}
+[data-lista] [data-corpo] {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+[data-lista] [data-corpo] > div {
+  overflow: hidden;
+}
+[data-lista] [data-item][data-ativo] [data-corpo] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+/* a troca de corpo, a única animação de altura do site (docs/movimento.md, "A lista lateral") */
+[data-lista][data-pronto] [data-corpo] {
+  transition:
+    grid-template-rows 450ms cubic-bezier(0.35, 0, 0, 1),
+    opacity 450ms cubic-bezier(0.35, 0, 0, 1),
+    visibility 450ms;
+}
+[data-lista][data-pronto] [data-titulo] {
+  transition: color 180ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ---- A câmera (passo 5). Tudo sob html.camera: sem JavaScript ou com movimento reduzido, não existe. ---- */

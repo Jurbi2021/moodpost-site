@@ -129,6 +129,15 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular 
 - A troca de item: o corpo que sai fecha e o que entra abre por opacity e altura com Freio longo, 400 a 500 ms; o título muda de cor com Suave. É a única animação de altura do site, porque o texto empurra os títulos de baixo (exceção registrada em 14/12/2026).
 - Sem JavaScript e com movimento reduzido: os três corpos abertos, e a ilustração no último estado.
 
+## O Post (quadro 6)
+
+- A sequência (14/12/2026): o node do Post entra primeiro, como Rascunho (pílula Rascunho, pontos neutros, sem a linha de legenda), com a entrada alinhada ao cabeçalho, como no app; a porta só existe junto com o node. Depois, a conexão da imagem se desenha da porta do Linha Kids até a entrada do Post, pelo comprimento, com Freio longo; o Moody entra e leva a ponta da conexão do Texto até a entrada (andando, a linha nascendo junto com a mão). No encaixe, a pílula vira Agendado (Estalo), os pontos ficam na cor do agendado e aparece "Agendado para 17 dez · 10:00"; então as prévias entram em escada.
+- Todas as conexões saem e chegam no centro das portas, medidas na tela.
+
+## O mapa do passeio
+
+- Clicar num item do mapa leva ao começo da seção, e não ao estado final: se o brinquedo dela ainda não tocou, ele toca, como para quem chega rolando. Se já tocou, a seção aparece pronta (14/12/2026).
+
 ## O teclado
 
 - O espaço, as setas e as teclas de página rolam a página como em qualquer site, e a câmera acompanha a rolagem. Nenhuma tecla pula de seção.

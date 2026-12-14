@@ -53,6 +53,21 @@ function iniciar(sec: HTMLElement) {
   const moody = () => obterMoody(svgMoody);
   let volta = 0;
 
+  // o convite ao clique, um botão por vez: o mesmo anel da ponta da abertura, que passa do Enviar para o
+  // Aceitar. Sai depois do clique (no Aceitar ou no Recusar, não volta). Com movimento reduzido o anel não
+  // aparece, e o botão fica só destacado (cenas.css)
+  const anel = document.createElement('span');
+  anel.className = 'ponta-anel';
+  anel.setAttribute('aria-hidden', 'true');
+  let respondido = false;
+  const convidar = () => {
+    const alvo = enviar.dataset.estado !== 'enviado' ? enviar : respondido ? null : aceitar;
+    for (const b of [enviar, aceitar]) b.toggleAttribute('data-convite', b === alvo);
+    if (!alvo) anel.remove();
+    else if (anel.parentElement !== alvo) alvo.append(anel);
+  };
+  new IntersectionObserver(([e]) => sec.classList.toggle('fora', !e.isIntersecting)).observe(q('.cena'));
+
   const bloco = (qual: 'pedido' | 'aceito' | 'recusado') => {
     for (const el of sec.querySelectorAll<HTMLElement>('[data-bloco]')) el.hidden = el.dataset.bloco !== qual;
   };
@@ -70,11 +85,13 @@ function iniciar(sec: HTMLElement) {
   bloco('pedido');
   sec.dataset.enviado = 'nao';
   (moody() ?? new Moody(svgMoody)).ficarEntre('present', 'present', 0);
+  convidar();
   sec.dataset.pronto = ''; // daqui em diante as trocas têm transição
 
   enviar.addEventListener('click', () => {
     if (enviar.dataset.estado === 'enviado') return;
     botaoEnviar('enviado');
+    convidar();
     aviso.textContent = 'Enviado. A Imagem Linha Kids está no canvas.';
     if (reduzido) {
       delete sec.dataset.enviado;
@@ -98,6 +115,8 @@ function iniciar(sec: HTMLElement) {
   });
 
   aceitar.addEventListener('click', () => {
+    respondido = true;
+    convidar();
     bloco('aceito');
     desfazer.focus({ preventScroll: true });
     aviso.textContent = 'Aceito: 1 Post e 1 Texto no canvas.';
@@ -109,6 +128,8 @@ function iniciar(sec: HTMLElement) {
   });
 
   recusar.addEventListener('click', () => {
+    respondido = true;
+    convidar();
     bloco('recusado');
     painel.focus({ preventScroll: true });
     aviso.textContent = 'Recusado.';

@@ -413,15 +413,28 @@ html.js-abertura #abertura path.linha {
   height: 32px;
   margin: -16px 0 0 -16px;
   border: 2px solid var(--t-accent);
-  animation: ponta-pulsa 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  /* duas animações, para a curva do tamanho não quebrar no ponto em que o anel termina de aparecer:
+     ele sai rápido e desacelera, aparece num instante e some por igual, sem salto na volta */
+  animation:
+    anel-cresce 1.6s cubic-bezier(0.25, 0.6, 0.4, 1) infinite,
+    anel-some 1.6s linear infinite;
 }
-@keyframes ponta-pulsa {
+@keyframes anel-cresce {
   from {
     transform: scale(0.4);
-    opacity: 1;
   }
   to {
     transform: scale(1.25);
+  }
+}
+@keyframes anel-some {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
     opacity: 0;
   }
 }
@@ -501,9 +514,16 @@ html.camera .cena.mergulhando [data-no-post] {
   position: relative;
 }
 #de-fora button .ponta-anel {
-  left: calc(100% - 3px);
-  top: calc(100% - 2px);
   pointer-events: none;
+}
+/* no Enviar, dentro do botão, à direita do rótulo: o anel aberto (40 px) cabe no card do plugin */
+#de-fora [data-enviar] .ponta-anel {
+  left: calc(100% - 24px);
+}
+/* no Aceitar, pequeno e tomado pelo rótulo, no canto de baixo */
+#de-fora [data-aceitar] .ponta-anel {
+  left: calc(100% - 3px);
+  top: calc(100% - 4px);
 }
 /* com movimento reduzido, o botão fica só destacado */
 @media (prefers-reduced-motion: reduce) {

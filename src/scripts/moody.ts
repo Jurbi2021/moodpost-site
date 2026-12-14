@@ -40,6 +40,7 @@ export class Moody {
 
   private bracos: SVGPathElement[];
   private maos: SVGCircleElement[];
+  private portas: SVGCircleElement[];
   private pontos: SVGGElement;
   private arco: SVGGElement;
   private sorriso: SVGGElement;
@@ -66,6 +67,7 @@ export class Moody {
     const q = <T extends Element>(s: string) => svg.querySelector<T>(s)!;
     this.bracos = [0, 1, 2, 3].map((i) => q<SVGPathElement>(`[data-braco="${i}"]`));
     this.maos = [0, 1, 2, 3].map((i) => q<SVGCircleElement>(`[data-mao="${i}"]`));
+    this.portas = [0, 1, 2, 3].map((i) => q<SVGCircleElement>(`[data-porta-braco="${i}"]`));
     this.corpo = q('[data-corpo]');
     this.sombra = q('[data-sombra]');
     this.pontos = q('[data-olhos-pontos]');
@@ -201,6 +203,9 @@ export class Moody {
       this.definir(this.maos[i], 'cx', String(+v[i * 8 + 6].toFixed(2)));
       this.definir(this.maos[i], 'cy', String(+v[i * 8 + 7].toFixed(2)));
       this.definir(this.maos[i], 'opacity', String(limitar(v[32 + i])));
+      this.definir(this.portas[i], 'cx', String(+v[i * 8 + 6].toFixed(2)));
+      this.definir(this.portas[i], 'cy', String(+v[i * 8 + 7].toFixed(2)));
+      this.definir(this.portas[i], 'opacity', String(limitar(v[43])));
     }
     const arco = limitar(v[36]);
     const o = limitar(v[37]);

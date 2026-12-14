@@ -471,23 +471,42 @@ html.camera .cena.mergulhando [data-no-post] {
   z-index: 7 !important;
 }
 
-/* Os nodes de IA: no hover, a borda passa para a cor do tipo e a porta de saída acende (item 6) */
-#criar [data-no-ia] > div,
-#criar [data-no-ia] > div > span:last-of-type {
-  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+/* ---- "O que vem de fora": os dois botões (src/scripts/defora.ts) ---- */
+#de-fora button {
+  cursor: pointer;
 }
-#criar [data-texto-ia]:hover > div {
-  border-color: var(--c-text) !important;
+#de-fora button:disabled,
+#de-fora button[aria-disabled='true'] {
+  cursor: default;
 }
-#criar [data-imagem-ia]:hover > div {
-  border-color: var(--c-image) !important;
+#de-fora button:focus-visible {
+  outline: calc(2px) solid var(--t-accent);
+  outline-offset: 2px;
 }
+#de-fora [data-bloco][hidden] {
+  display: none !important;
+}
+#de-fora [data-enviar][data-estado='enviar'] [data-cara='enviado'],
+#de-fora [data-enviar][data-estado='enviado'] [data-cara='enviar'] {
+  opacity: 0;
+}
+/* antes do Enviar, a Imagem e a linha dela ainda não chegaram ao canvas */
+#de-fora[data-enviado='nao'] [data-passo='no'],
+#de-fora[data-enviado='nao'] [data-linha='plugin'] {
+  visibility: hidden;
+}
+/* a troca de estado que precisa ser notada (Estalo); com movimento reduzido, é na hora */
 @media (prefers-reduced-motion: no-preference) {
-  #criar [data-texto-ia]:hover > div > span:last-of-type {
-    background-color: var(--c-text) !important;
+  #de-fora[data-pronto] [data-cara] {
+    transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  #criar [data-imagem-ia]:hover > div > span:last-of-type {
-    background-color: var(--c-image) !important;
+  #de-fora[data-pronto] [data-bloco] {
+    animation: de-fora-estalo 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes de-fora-estalo {
+  from {
+    opacity: 0;
   }
 }
 

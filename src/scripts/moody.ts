@@ -10,6 +10,7 @@
 
 import { POSES, TAMANHO, vetor, misturar, caminho, limitar, type NomePose, type Vetor } from './moody-poses.ts';
 import { geoAllDay, passaEVolta } from './curvas.ts';
+import { andar, type Caminhada } from './andar.ts';
 import { Olhar } from './olhar.ts';
 
 const OLHAR_MAX = 1.6; // deslocamento máximo do cursor, em unidades do desenho do Moody
@@ -31,6 +32,11 @@ export class Moody {
   forca: number;
   largura: number;
   visivel = false;
+  /** para onde ele olha em vez do cursor (em pixels da tela) */
+  alvo: { x: number; y: number } | null = null;
+  private caminhada: Caminhada | null = null;
+  private corpo: SVGGElement;
+  private sombra: SVGElement;
 
   private bracos: SVGPathElement[];
   private maos: SVGCircleElement[];
@@ -60,6 +66,8 @@ export class Moody {
     const q = <T extends Element>(s: string) => svg.querySelector<T>(s)!;
     this.bracos = [0, 1, 2, 3].map((i) => q<SVGPathElement>(`[data-braco="${i}"]`));
     this.maos = [0, 1, 2, 3].map((i) => q<SVGCircleElement>(`[data-mao="${i}"]`));
+    this.corpo = q('[data-corpo]');
+    this.sombra = q('[data-sombra]');
     this.pontos = q('[data-olhos-pontos]');
     this.arco = q('[data-olhos-arco]');
     this.sorriso = q('[data-boca-sorriso]');
@@ -90,8 +98,20 @@ export class Moody {
     this.desenharPose();
   }
 
+  /**
+   * Os passos (item 5): a distância já percorrida e a do trajeto, em pixels do desenho, e a direção.
+   * Sem argumentos, ou no fim do trajeto, ele fica parado na pose.
+   */
+  caminhar(d = 0, total = 0, dx = 1, dy = 0) {
+    const k = 88 / this.largura; // pixels do desenho do site -> unidades do desenho do Moody
+    const n = Math.hypot(dx, dy) || 1;
+    this.caminhada = d > 0 && d < total ? { d: d * k, total: total * k, dir: [dx / n, dy / n] } : null;
+    this.desenharPose();
+  }
+
   /** Leitura do quadro (sem escrever nada): onde o cursor manda o olho estar. */
-  ler(cursor: { x: number; y: number } | null) {
+  ler(doMouse: { x: number; y: number } | null) {
+    const cursor = this.alvo ?? doMouse;
     if (!cursor) {
       this.desejoX = 0;
       this.desejoY = 0;
@@ -171,7 +191,11 @@ export class Moody {
   }
 
   private desenharPose() {
-    const v = this.atual;
+    const passo = this.caminhada ? andar(this.atual, this.caminhada) : null;
+    const v = passo?.v ?? this.atual;
+    const sobe = passo ? passo.sobe.toFixed(2) : '0';
+    this.definir(this.corpo, 'transform', `translate(0 ${-sobe})`);
+    this.definir(this.sombra, 'transform', `translate(0 ${sobe})`);
     for (let i = 0; i < 4; i++) {
       this.definir(this.bracos[i], 'd', caminho(v, i * 8));
       this.definir(this.maos[i], 'cx', String(+v[i * 8 + 6].toFixed(2)));

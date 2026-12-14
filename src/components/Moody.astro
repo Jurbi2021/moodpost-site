@@ -50,13 +50,14 @@ const op = (x: number) => String(x);
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop>
     </radialGradient>
   </defs>
+  <g data-corpo>
   {[0, 1, 2, 3].map((i) => (
     <path data-braco={i} d={caminho(v, i * 8)} stroke="#7C87EC" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
   ))}
   {[0, 1, 2, 3].map((i) => (
     <circle data-mao={i} cx={pontaX(i)} cy={pontaY(i)} r="2.6" fill="#7C87EC" opacity={op(p.maos[i])}></circle>
   ))}
-  <ellipse cx="48" cy="43" rx="12.5" ry="2.4" fill={`url(#${idp}-sombra)`}></ellipse>
+  <ellipse data-sombra cx="48" cy="43" rx="12.5" ry="2.4" fill={`url(#${idp}-sombra)`}></ellipse>
   <circle data-cabeca cx="48" cy="24" r="15" fill={`url(#${idp}-cabeca)`}></circle>
   <circle data-cabeca-esp cx="48" cy="24" r="15" fill={`url(#${idp}-cabeca-esp)`} opacity={op(p.espelho)}></circle>
   <ellipse data-reflexo cx="43" cy="15.8" rx="5.2" ry="2.8" fill={`url(#${idp}-reflexo)`} transform="rotate(-22 43 15.8)" opacity={op(1 - p.espelho)}></ellipse>
@@ -75,5 +76,6 @@ const op = (x: number) => String(x);
   </g>
   <g data-boca-o transform={boca} opacity={op(p.boca === 'o' ? 1 : 0)}>
     <circle cx="48.5" cy="30" r="2.2" stroke="#2A2A33" stroke-width="2" fill="none"></circle>
+  </g>
   </g>
 </svg>

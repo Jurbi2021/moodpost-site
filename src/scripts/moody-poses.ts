@@ -3,7 +3,7 @@
 // poder interpolar) é a de marca/Moody.md. O componente Moody.astro (no servidor) e o motor
 // moody.ts (no navegador) leem este arquivo: os dados são um só.
 
-export type NomePose = 'puxando' | 'present' | 'recorte' | 'apontando' | 'contente' | 'comemorando' | 'plugUp';
+export type NomePose = 'puxando' | 'present' | 'recorte' | 'apontando' | 'contente' | 'comemorando' | 'plugUp' | 'solto';
 
 /** x0 y0, x1 y1, x2 y2, x3 y3: a curva `M x0 y0 C x1 y1 x2 y2 x3 y3`. */
 export type Braco = readonly [number, number, number, number, number, number, number, number];
@@ -62,6 +62,16 @@ export const POSES: Record<NomePose, Pose> = {
   puxando: {
     bracos: [LE_ESTICADO, LB_PUXANDO, RE_NORMAL, RB_NORMAL],
     maos: [1, 0, 0, 0],
+    olhos: 'pontos',
+    boca: 'sorriso',
+    olhar: [0, 0],
+    boca_d: [0, 0],
+    espelho: 0,
+  },
+  // Abertura: entregou a ponta da conexão para a pessoa (mãos vazias) e olha para ela
+  solto: {
+    bracos: [LE_NORMAL, LB_NORMAL, RE_NORMAL, RB_NORMAL],
+    maos: [0, 0, 0, 0],
     olhos: 'pontos',
     boca: 'sorriso',
     olhar: [0, 0],

@@ -357,6 +357,120 @@ html.js-abertura #abertura path.linha {
   opacity: 1;
 }
 
+/* ---- A ponta da conexão que o Moody entrega (abertura) ---- */
+.ponta-caixa {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.ponta {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ponta[hidden] {
+  display: none;
+}
+.ponta:focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 0;
+}
+.ponta[data-estado='segurando'] {
+  cursor: grabbing;
+}
+.ponta[data-estado='encaixada'] {
+  cursor: default;
+  pointer-events: none;
+}
+.ponta-miolo,
+.ponta-anel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+.ponta-miolo {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--t-accent);
+}
+.ponta-anel {
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border: 2px solid var(--t-accent);
+  animation: ponta-pulsa 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes ponta-pulsa {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+.ponta.fora .ponta-anel {
+  animation-play-state: paused;
+}
+/* só enquanto a ponta está na mão dele: pegou ou encaixou, o anel some */
+.ponta[data-estado]:not([data-estado='esperando']) .ponta-anel {
+  animation: none;
+  opacity: 0;
+}
+.ponta[data-estado='encaixada'] .ponta-miolo {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ponta-anel {
+    animation: none;
+  }
+}
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* o Post com a ponta por perto, e depois de ligado */
+.post-ghost.alvo,
+.post-ghost.ligado {
+  opacity: 1;
+}
+.post-ghost.alvo .porta-acesa,
+.post-ghost.ligado .porta-acesa {
+  opacity: 1;
+}
+.post-ghost.ligado > div {
+  border-style: solid !important;
+  border-color: var(--t-accent) !important;
+  background: var(--t-surface) !important;
+  color: var(--t-text) !important;
+}
+/* o node que mergulha passa por cima das conexões */
+html.camera .cena.mergulhando [data-no],
+html.camera .cena.mergulhando [data-no-mergulho],
+html.camera .cena.mergulhando [data-no-post] {
+  z-index: 7 !important;
+}
+
 /* ---- A câmera (passo 5). Tudo sob html.camera: sem JavaScript ou com movimento reduzido, não existe. ---- */
 
 /* Cada seção do mergulho é a sua pista; o quadro fica preso (sticky) dentro dela, e o ScrollTrigger

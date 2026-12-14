@@ -8,6 +8,8 @@
 // Anima só transform e opacity, fora o stroke-dashoffset da linha.
 
 import { freioLongo } from './curvas.ts';
+import { criarPonta } from './ponta.ts';
+import { obterMoody } from './moody.ts';
 
 const html = document.documentElement;
 const raiz = document.querySelector<HTMLElement>('#abertura');
@@ -18,23 +20,25 @@ function liberar() {
   html.classList.remove('js-abertura');
 }
 
+const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 if (!raiz || !cena) {
   liberar();
-} else if (
-  matchMedia('(prefers-reduced-motion: reduce)').matches ||
-  (cena.parentElement?.clientWidth ?? 0) < 1200 // telas estreitas: sem ilustração, nada a animar
-) {
-  liberar();
 } else {
-  iniciar(raiz, cena);
+  // a conexão presa à porta e a ponta para ligar ao Post valem também com movimento reduzido
+  const ponta = criarPonta(cena, reduzido);
+  if (reduzido || (cena.parentElement?.clientWidth ?? 0) < 1200) {
+    // movimento reduzido, ou tela estreita (sem ilustração): nada a animar
+    liberar();
+    ponta.mostrar();
+  } else iniciar(cena, ponta);
 }
 
-function iniciar(raiz: HTMLElement, cena: HTMLElement) {
+function iniciar(cena: HTMLElement, ponta: ReturnType<typeof criarPonta>) {
   const mouseFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   const no = cena.querySelector<HTMLElement>('[data-no]')!;
   const moody = cena.querySelector<HTMLElement>('[data-moody]')!;
-  const linha = cena.querySelector<SVGPathElement>('path.linha')!;
   const post = cena.querySelector<HTMLElement>('[data-post]')!;
   const camadas = [...cena.querySelectorAll<HTMLElement>('[data-camada]')].map((el) => ({
     el,
@@ -47,13 +51,13 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
   let u = cena.clientWidth / 1440;
   new ResizeObserver(() => (u = cena.clientWidth / 1440)).observe(cena);
 
-  const comprimento = linha.getTotalLength();
-  const fimLinha = linha.getPointAtLength(comprimento); // onde o Moody segura a ponta
-  const inicioLinha = linha.getPointAtLength(0); // a porta do node
-  const extra = cena.querySelector<HTMLElement>('[data-linha-extra]')!;
+  const { linha, mao } = ponta;
   const palco = cena.parentElement!;
   /** a sobra de cada lado em tela larga, em pixels do desenho */
   const sobra = () => Math.max(0, (palco.clientWidth - cena.clientWidth) / 2 / u);
+  // o node é da câmera (GSAP): a entrada mexe no miolo dele, para os dois nunca disputarem o transform
+  const miolo = no.firstElementChild as HTMLElement;
+  const svgMoody = moody.querySelector<SVGSVGElement>('svg')!;
 
   // ---- a entrada ao carregar -------------------------------------------------------------
   const ENTRADA = { no: [0, 600], linha: [300, 1400], moody: [300, 600] } as const;
@@ -64,30 +68,34 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     const t = agora - t0;
     const sobe = freioLongo(clamp((t - ENTRADA.no[0]) / (ENTRADA.no[1] - ENTRADA.no[0])));
     no.style.opacity = String(sobe);
-    no.style.transform = `translateY(${(1 - sobe) * 16 * u}px)`;
+    miolo.style.transform = `translateY(${(1 - sobe) * 16 * u}px)`;
+    ponta.desenhar(); // a linha sai da porta onde ela estiver
 
+    // a linha nasce da porta, e o Moody anda junto com a ponta dela
     const p = freioLongo(clamp((t - ENTRADA.linha[0]) / (ENTRADA.linha[1] - ENTRADA.linha[0])));
-    // a linha nasce da porta: primeiro o trecho reto da sobra (só em tela larga), depois a curva
-    const reto = sobra();
-    const andou = p * (reto + comprimento);
-    extra.style.transform = `scaleX(${reto ? clamp(andou / reto) : 0})`;
-    const naCurva = Math.max(0, andou - reto);
-    linha.style.strokeDashoffset = String(1 - clamp(naCurva / comprimento));
-    linha.style.opacity = naCurva > 0 ? '1' : '0';
-    const ponta = andou < reto ? { x: inicioLinha.x - reto + andou, y: inicioLinha.y } : linha.getPointAtLength(naCurva);
+    const comprimento = linha.getTotalLength();
+    const andou = p * comprimento;
+    linha.style.strokeDashoffset = String(1 - p);
+    linha.style.opacity = p > 0 ? '1' : '0';
+    const onde = linha.getPointAtLength(andou);
+    const frente = linha.getPointAtLength(Math.min(comprimento, andou + 2));
     moody.style.opacity = String(clamp((t - ENTRADA.moody[0]) / (ENTRADA.moody[1] - ENTRADA.moody[0])));
-    moody.style.transform = `translate(${(ponta.x - fimLinha.x) * u}px, ${(ponta.y - fimLinha.y) * u}px)`;
+    moody.style.transform = `translate(${(onde.x - mao.x) * u}px, ${(onde.y - mao.y) * u}px)`;
+    obterMoody(svgMoody)?.caminhar(andou, comprimento, frente.x - onde.x || 1, frente.y - onde.y);
 
-    if (t >= ENTRADA.linha[1]) {
-      for (const el of [no, moody]) {
-        el.style.removeProperty('opacity');
-        el.style.removeProperty('transform');
-      }
-      linha.style.removeProperty('stroke-dashoffset');
-      linha.style.removeProperty('opacity');
-      extra.style.removeProperty('transform');
-      entrando = false;
-    }
+    if (t >= ENTRADA.linha[1]) terminarEntrada();
+  }
+
+  function terminarEntrada() {
+    if (!entrando) return;
+    entrando = false;
+    for (const el of [no, moody]) el.style.removeProperty('opacity');
+    moody.style.removeProperty('transform');
+    miolo.style.removeProperty('transform');
+    linha.style.removeProperty('stroke-dashoffset');
+    linha.style.removeProperty('opacity');
+    obterMoody(svgMoody)?.caminhar();
+    ponta.mostrar();
   }
 
   // ---- o mouse ----------------------------------------------------------------------------
@@ -152,6 +160,7 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
     ultimo = agora;
 
     if (entrando) entrada(agora);
+    else ponta.desenhar(); // presa à porta, mesmo voltando ou redimensionando
 
     // posição do cursor no desenho
     const r = cena.getBoundingClientRect();
@@ -206,9 +215,11 @@ function iniciar(raiz: HTMLElement, cena: HTMLElement) {
   // começa: esconde pelo inline, solta o HTML e toca a entrada
   no.style.opacity = '0';
   moody.style.opacity = '0';
-  extra.style.transform = 'scaleX(0)';
   liberar();
   t0 = performance.now();
+  // quem rola não espera a entrada: ela termina na hora, antes de a câmera mexer no quadro
+  if (scrollY > 2) terminarEntrada();
+  else addEventListener('scroll', terminarEntrada, { once: true, passive: true });
   acordar();
 }
 

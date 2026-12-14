@@ -296,7 +296,20 @@ async function iniciar() {
     }
     if (prox) {
       const apaga = e.p.moodySaiJunto ? null : e.wrap; // o Publicado leva o Moody junto, na viagem
-      const some = (ja: boolean) => apaga && gsap.to(apaga, { opacity: 0, duration: ja ? 0 : 0.18, ease: suave, overwrite: true });
+      // a conexão que ele segura sai e volta junto com ele, na mesma opacidade (item 5)
+      const conexoes = () => e.cena.querySelectorAll('[data-conexao-moody]');
+      const some = (ja: boolean) => {
+        if (!apaga) return;
+        const como = { duration: ja ? 0 : 0.18, ease: suave, overwrite: true };
+        gsap.to(apaga, { opacity: 0, ...como });
+        if (conexoes().length) gsap.to(conexoes(), { autoAlpha: 0, ...como });
+      };
+      const volta = () => {
+        if (!apaga) return;
+        const como = { duration: 0.18, ease: suave, overwrite: true };
+        gsap.to(apaga, { opacity: 1, ...como });
+        if (conexoes().length) gsap.to(conexoes(), { autoAlpha: 1, ...como });
+      };
       ScrollTrigger.create({
         trigger: e.sec,
         start: () => `top+=${e.fSaida * percursoDe()} top`,
@@ -304,7 +317,7 @@ async function iniciar() {
           e.concluir();
           some(false);
         },
-        onLeaveBack: () => apaga && gsap.to(apaga, { opacity: 1, duration: 0.18, ease: suave, overwrite: true }),
+        onLeaveBack: volta,
         onRefresh: (self) => {
           if (self.scroll() >= self.start) some(true);
         },
@@ -510,6 +523,8 @@ function deFora(c: Contexto): Brinquedo | null {
     return traco;
   });
 
+  svg.querySelectorAll(':scope > path')[1]?.setAttribute('data-conexao-moody', '');
+
   const tl = gsap.timeline({ paused: true });
   const sobe = (els: HTMLElement[], em: number) =>
     tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
@@ -612,7 +627,11 @@ function midia(c: Contexto): Brinquedo | null {
   tl.fromTo(frame, { scaleY: K }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
   tl.fromTo(etiquetas.slice(0, 4), { scaleY: 1 / K }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
   tl.fromTo(baixo, { scaleY: 0 }, { scaleY: 1, ease: geoAllDay, duration: D }, T);
-  tl.fromTo(moody, { y: () => SOBE * u() }, { y: 0, ease: geoAllDay, duration: D }, T);
+  const passos = () => {
+    const svg = moody.querySelector<SVGSVGElement>('svg');
+    if (svg) obterMoody(svg)?.caminhar(SOBE - Number(gsap.getProperty(moody, 'y')) / u(), SOBE, 0, -1);
+  };
+  tl.fromTo(moody, { y: () => SOBE * u() }, { y: 0, ease: geoAllDay, duration: D, onUpdate: passos }, T);
   // a troca de estado que precisa ser notada (Estalo): o Instagram fica pronto, o botão vira a linha
   const E = T + D;
   tl.fromTo(igAntes, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, E);
@@ -620,7 +639,12 @@ function midia(c: Contexto): Brinquedo | null {
   tl.fromTo(recortado, { opacity: 0 }, { opacity: 1, ease: estalo, duration: 0.3 }, E);
   tl.fromTo(rotulo, { opacity: 0 }, { opacity: 1, ease: estalo, duration: 0.3 }, E);
   // o node que espia na borda ganha foco quando o brinquedo acaba (a cópia nítida entra por opacity)
-  return pronto(tl);
+  const b = pronto(tl);
+  b.finalizar = () => {
+    const svg = moody.querySelector<SVGSVGElement>('svg');
+    if (svg) obterMoody(svg)?.caminhar();
+  };
+  return b;
 }
 
 const TEXTO_COMPLETO_DE = 190; // as duas primeiras frases já aparecem escritas (até "frete grátis até domingo.")
@@ -737,7 +761,11 @@ function post(c: Contexto): Brinquedo | null {
   const levar = (s: number) => {
     const p = ponta(s);
     gsap.set(moodyWrap, { x: (p.x - fim.x) * c.u(), y: (p.y - fim.y) * c.u() });
+    const antes = ponta(s - 0.01);
+    const depois = ponta(s + 0.01);
+    obterMoody(moodySvg)?.caminhar(s * comprimento, comprimento, depois.x - antes.x, depois.y - antes.y);
   };
+  conexaoTexto.setAttribute('data-conexao-moody', '');
 
   // as conexões de verdade nascem desenhadas da porta de saída para a frente (item 3), por stroke-dashoffset
   for (const p of caminhos) {

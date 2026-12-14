@@ -7,7 +7,7 @@ import Moody from '../../components/Moody.astro';
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { rota: 'moody' } }] : [];
 }
-const poses = ['puxando', 'present', 'recorte', 'apontando', 'contente', 'comemorando', 'plugUp', 'aceito'] as const;
+const poses = ['puxando', 'present', 'recorte', 'apontando', 'contente', 'comemorando', 'plugUp', 'aceito', 'apontandoContente'] as const;
 ---
 <Base title="Bancada do Moody (só em desenvolvimento)" description="Bancada de testes, não vai para o site.">
   <main style="padding: 24px">

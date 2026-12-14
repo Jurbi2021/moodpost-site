@@ -523,8 +523,6 @@ function deFora(c: Contexto): Brinquedo | null {
     return traco;
   });
 
-  svg.querySelectorAll(':scope > path')[1]?.setAttribute('data-conexao-moody', '');
-
   const tl = gsap.timeline({ paused: true });
   const sobe = (els: HTMLElement[], em: number) =>
     tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
@@ -765,7 +763,9 @@ function post(c: Contexto): Brinquedo | null {
     const depois = ponta(s + 0.01);
     obterMoody(moodySvg)?.caminhar(s * comprimento, comprimento, depois.x - antes.x, depois.y - antes.y);
   };
+  // na mão dele, a linha é dele (sai junto com ele); encaixada na porta do Post, é do canvas
   conexaoTexto.setAttribute('data-conexao-moody', '');
+  const encaixar = () => conexaoTexto.removeAttribute('data-conexao-moody');
 
   // as conexões de verdade nascem desenhadas da porta de saída para a frente (item 3), por stroke-dashoffset
   for (const p of caminhos) {
@@ -786,12 +786,16 @@ function post(c: Contexto): Brinquedo | null {
   const proxy = { s: 0 };
   tl.to(proxy, { s: 1, duration: VIAGEM, ease: freioLongo, onUpdate: () => levar(proxy.s) }, 1.7);
   // encaixou: o post ganha corpo e as prévias entram
+  tl.call(encaixar, [], 1.7 + VIAGEM);
   sobe([no], 1.7 + VIAGEM);
   sobe(previas, 2.0 + VIAGEM, 0.15);
 
   const b = pronto(tl);
   levar(0); // o estado de antes: o Moody com a mão na porta do Texto #1
-  b.finalizar = () => levar(1);
+  b.finalizar = () => {
+    levar(1);
+    encaixar();
+  };
   return b;
 }
 

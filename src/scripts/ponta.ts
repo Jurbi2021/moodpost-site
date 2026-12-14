@@ -7,12 +7,14 @@
 
 import { caminhoConexao, type Ponto } from './conexao.ts';
 import { proximo, type EstadoPonta, type Evento } from './estado-ponta.ts';
-import { freioLongo } from './curvas.ts';
+import { freioLongo, geoAllDay } from './curvas.ts';
 import { mola } from './nome-mola.ts';
 import { Moody, obterMoody } from './moody.ts';
 
 const ENCAIXE = 40; // a distância da porta do Post em que a ponta encaixa, em pixels da tela
 const IDA_MS = 600; // pelo teclado, a ponta indo até o Post
+const DESCE = 110; // depois do encaixe, os dois passos do Moody para baixo, em pixels do desenho
+const DESCE_MS = 900;
 
 export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   const q = <T extends Element>(s: string) => cena.querySelector<T>(s)!;
@@ -23,6 +25,7 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   const porta = q<HTMLElement>('[data-porta-saida]');
   const post = q<HTMLElement>('[data-post]');
   const portaPost = q<HTMLElement>('[data-post] .porta-acesa');
+  const wrapMoody = q<HTMLElement>('[data-moody-wrap]');
   const svgMoody = q<SVGSVGElement>('[data-moody-wrap] svg');
   /** onde a mão do Moody segura a ponta (o fim da linha do desenho) */
   const fim = linha.getPointAtLength(linha.getTotalLength());
@@ -79,9 +82,9 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     if (estado === 'encaixada') ponta = m.post;
     const d = caminhoConexao(m.de, ponta, m.sobra);
     if (d !== desenhado) linha.setAttribute('d', (desenhado = d));
-    const onde = estado === 'encaixada' ? mao : ponta; // o botão fica onde a ponta foi pega
-    botao.style.left = `calc(${onde.x.toFixed(2)} * var(--u))`;
-    botao.style.top = `calc(${onde.y.toFixed(2)} * var(--u))`;
+    // o botão vai com a ponta (encaixada, o foco de quem usa o teclado fica na porta do Post)
+    botao.style.left = `calc(${ponta.x.toFixed(2)} * var(--u))`;
+    botao.style.top = `calc(${ponta.y.toFixed(2)} * var(--u))`;
   }
 
   function mudar(evento: Evento) {
@@ -107,15 +110,34 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     botao.setAttribute('aria-label', 'Imagem ligada ao post');
     aviso.textContent = 'Imagem ligada ao post.';
     post.classList.add('ligado');
-    const m = moody();
-    if (m) {
-      m.alvo = null;
-      m.irPara('contente');
-    } else new Moody(svgMoody).ficarEntre('contente', 'contente', 0);
+    sairDaLinha();
     // quem usou o teclado continua com o foco no botão; ele sai da ordem do Tab quando o foco sair
     const tirar = () => (botao.tabIndex = -1);
     if (document.activeElement === botao) botao.addEventListener('blur', tirar, { once: true });
     else tirar();
+  }
+
+  /** A linha passa onde ele está: ele dá dois passos para baixo e fica contente ali (item 5). */
+  function sairDaLinha() {
+    const descer = (y: number) => (wrapMoody.style.transform = `translateY(calc(${y.toFixed(2)} * var(--u)))`);
+    const m = moody();
+    if (!m) {
+      // movimento reduzido: já aparece lá embaixo, contente, sem andar
+      descer(DESCE);
+      new Moody(svgMoody).ficarEntre('contente', 'contente', 0);
+      return;
+    }
+    m.alvo = null;
+    const t0 = performance.now();
+    const passo = (agora: number) => {
+      const f = Math.min(1, Math.max(0, agora - t0) / DESCE_MS);
+      const y = DESCE * geoAllDay(f);
+      descer(y);
+      m.caminhar(y, DESCE, 0, 1);
+      if (f < 1) requestAnimationFrame(passo);
+      else m.irPara('contente');
+    };
+    requestAnimationFrame(passo);
   }
 
   // ---- a volta (mola) e a ida pelo teclado ---------------------------------------------------------

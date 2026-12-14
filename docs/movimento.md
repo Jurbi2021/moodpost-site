@@ -123,6 +123,12 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular 
 - Menos nodes no fundo, e nenhum desfocado se o aparelho sofrer (desfoque pesa).
 - O mapa do passeio vira uma barra fina embaixo.
 
+## A lista lateral (Mídia e Texto)
+
+- Funciona como a do Vellum (pedido do Jurgen em 14/12/2026): três itens, e só o ativo fica aceso, com o corpo aberto; os outros ficam só com o título, apagados. A rolagem dentro da pista avança item a item, e cada item muda a ilustração para o estado dele (quadros 4a a 4c e 5a a 5c). Clicar num item leva a rolagem até ele. O fundo não muda: a cor continua sendo o sinal de troca de seção.
+- A troca de item: o corpo que sai fecha e o que entra abre por opacity e altura com Freio longo, 400 a 500 ms; o título muda de cor com Suave. É a única animação de altura do site, porque o texto empurra os títulos de baixo (exceção registrada em 14/12/2026).
+- Sem JavaScript e com movimento reduzido: os três corpos abertos, e a ilustração no último estado.
+
 ## O teclado
 
 - O espaço, as setas e as teclas de página rolam a página como em qualquer site, e a câmera acompanha a rolagem. Nenhuma tecla pula de seção.

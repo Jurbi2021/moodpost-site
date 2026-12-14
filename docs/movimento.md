@@ -43,7 +43,7 @@ Esta é a lista inteira. Um movimento novo entra aqui antes de entrar no código
 ### 2. O mergulho e a cor que passa
 
 - O node da parada cresce até ocupar a tela (Pico). Antes de o conteúdo da seção aparecer, o node se enche da cor de fundo da seção seguinte, e só então o conteúdo assenta, saindo de 93% para 100% do tamanho (Freio longo). É a passagem do Vellum feita com o node do Moodpost.
-- Um instante antes de crescer, o node faz uma antecipação curta (encolhe cerca de 8%, e volta).
+- O node cresce direto, sem encolher antes (a antecipação de 8% saiu em 14/12/2026, porque parecia um tranco; o começo lento do Pico já prepara o mergulho).
 
 ### 3. As conexões
 

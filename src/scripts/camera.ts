@@ -67,7 +67,6 @@ export const PARADAS: Parada[] = [
 
 // Onde cada coisa acontece dentro do mergulho (0 = começo do primeiro movimento, 1 = tela cheia na cor)
 const MERGULHO = {
-  antecipa: [0, 0.16] as const, // encolhe 8% e volta (item 2)
   cresce: [0.16, 0.8] as const, // o node cresce até a tela (item 2, Pico)
   somem: [0.16, 0.5] as const, // o resto do quadro some
   cor: [0.4, 0.8] as const, // o node se enche da cor da parada seguinte
@@ -350,7 +349,7 @@ async function iniciar() {
       tl.fromTo(e.cena, { scale: ASSENTA_DE }, { scale: 1, ease: freioLongo, duration: e.fAssenta }, 0);
     }
 
-    // a saída: antecipa, cresce, enche de cor (item 2)
+    // a saída: o node cresce direto, sem encolher antes, e se enche de cor (item 2)
     if (e.node && e.cor && prox) {
       const no = e.node;
       const at = (a: number) => e.fSaida + a * e.dm;
@@ -363,8 +362,6 @@ async function iniciar() {
         tl.to(desfocado, { opacity: 0, ease: suave, duration: dur(0, 0.3) }, at(0));
         tl.to(nitido, { opacity: 1, ease: suave, duration: dur(0, 0.3) }, at(0));
       }
-      tl.fromTo(no, { scale: 1 }, { scale: 0.92, ease: suave, duration: dur(0, 0.08), immediateRender: false }, at(0));
-      tl.to(no, { scale: 1, ease: suave, duration: dur(0.08, 0.16) }, at(0.08));
       tl.fromTo(
         no,
         { scale: 1, x: 0, y: 0 },

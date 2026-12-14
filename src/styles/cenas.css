@@ -425,7 +425,8 @@ html.js-abertura #abertura path.linha {
     opacity: 0;
   }
 }
-.ponta.fora .ponta-anel {
+.ponta.fora .ponta-anel,
+#de-fora.fora .ponta-anel {
   animation-play-state: paused;
 }
 /* só enquanto a ponta está na mão dele: pegou ou encaixou, o anel some */
@@ -494,6 +495,24 @@ html.camera .cena.mergulhando [data-no-post] {
 #de-fora[data-enviado='nao'] [data-passo='no'],
 #de-fora[data-enviado='nao'] [data-linha='plugin'] {
   visibility: hidden;
+}
+/* o convite: o anel da ponta, no canto do botão, sem cobrir o rótulo nem pegar o clique */
+#de-fora button[data-convite] {
+  position: relative;
+}
+#de-fora button .ponta-anel {
+  left: calc(100% - 3px);
+  top: calc(100% - 2px);
+  pointer-events: none;
+}
+/* com movimento reduzido, o botão fica só destacado */
+@media (prefers-reduced-motion: reduce) {
+  #de-fora button .ponta-anel {
+    display: none;
+  }
+  #de-fora button[data-convite] {
+    box-shadow: 0 0 0 2px var(--t-accent);
+  }
 }
 /* a troca de estado que precisa ser notada (Estalo); com movimento reduzido, é na hora */
 @media (prefers-reduced-motion: no-preference) {

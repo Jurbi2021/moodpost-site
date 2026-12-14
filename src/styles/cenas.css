@@ -471,12 +471,33 @@ html.camera .cena.mergulhando [data-no-post] {
   z-index: 7 !important;
 }
 
+/* Os nodes de IA: no hover, a borda passa para a cor do tipo e a porta de saída acende (item 6) */
+#criar [data-no-ia] > div,
+#criar [data-no-ia] > div > span:last-of-type {
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+#criar [data-texto-ia]:hover > div {
+  border-color: var(--c-text) !important;
+}
+#criar [data-imagem-ia]:hover > div {
+  border-color: var(--c-image) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #criar [data-texto-ia]:hover > div > span:last-of-type {
+    background-color: var(--c-text) !important;
+  }
+  #criar [data-imagem-ia]:hover > div > span:last-of-type {
+    background-color: var(--c-image) !important;
+  }
+}
+
 /* ---- A câmera (passo 5). Tudo sob html.camera: sem JavaScript ou com movimento reduzido, não existe. ---- */
 
 /* Cada seção do mergulho é a sua pista; o quadro fica preso (sticky) dentro dela, e o ScrollTrigger
    só lê o progresso. A rolagem continua a nativa. */
 html.camera #abertura,
 html.camera #de-fora,
+html.camera #criar,
 html.camera #midia,
 html.camera #texto,
 html.camera #post,
@@ -488,6 +509,7 @@ html.camera #fim {
 }
 html.camera #abertura .cena-wrap,
 html.camera #de-fora .cena-wrap,
+html.camera #criar .cena-wrap,
 html.camera #midia .cena-wrap,
 html.camera #texto .cena-wrap,
 html.camera #post .cena-wrap,
@@ -504,6 +526,7 @@ html.camera #fim .cena-wrap {
 /* o quadro cabe na altura da tela (1440 x 900 de proporção) */
 html.camera #abertura .cena,
 html.camera #de-fora .cena,
+html.camera #criar .cena,
 html.camera #midia .cena,
 html.camera #texto .cena,
 html.camera #post .cena,
@@ -570,6 +593,7 @@ html.camera .secao {
    seguinte sobe por cima da anterior sem cobri-la de uma vez */
 html.camera #abertura,
 html.camera #de-fora,
+html.camera #criar,
 html.camera #midia,
 html.camera #texto,
 html.camera #post,
@@ -580,6 +604,7 @@ html.camera #fim {
 }
 html.camera #abertura .cena-wrap,
 html.camera #de-fora .cena-wrap,
+html.camera #criar .cena-wrap,
 html.camera #midia .cena-wrap,
 html.camera #texto .cena-wrap,
 html.camera #post .cena-wrap,

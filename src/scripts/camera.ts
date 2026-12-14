@@ -45,7 +45,8 @@ export interface Parada {
 
 export const PARADAS: Parada[] = [
   { id: 'abertura', assenta: 0, permanencia: 0.5, mergulho: 1, node: '[data-no]' },
-  { id: 'de-fora', assenta: 0.4, permanencia: 1, mergulho: 1, node: '[data-no-mergulho]', moodyNoBrinquedo: true, brinquedo: deFora },
+  { id: 'de-fora', assenta: 0.4, permanencia: 1, mergulho: 1, moodyNoBrinquedo: true, brinquedo: deFora }, // sai em viagem simples
+  { id: 'criar', assenta: 0.4, permanencia: 1.4, mergulho: 1, node: '[data-no-mergulho]', brinquedo: criar }, // sem Moody
   {
     id: 'midia',
     assenta: 0.4,
@@ -642,6 +643,109 @@ function midia(c: Contexto): Brinquedo | null {
     const svg = moody.querySelector<SVGSVGElement>('svg');
     if (svg) obterMoody(svg)?.caminhar();
   };
+  return b;
+}
+
+const VAZIO = 'Escreva o pedido no painel e gere.'; // as frases do AINode.md do app
+// quando cada "Gerar" é apertado, quanto o "Gerando" fica no espaço do resultado e a digitação (segundos)
+const GERAR_TEXTO = { clique: 1.9, gerando: 2 };
+const GERAR_IMAGEM = { clique: 3.9, gerando: 3 };
+
+/**
+ * "Ou crie direto no canvas": a ideia entra, as duas conexões se desenham, e os dois nodes de IA passam
+ * pelos estados do app: vazio, "Gerando · 0:02" (o "Gerar" vira "Parar") e o resultado. No Texto IA o texto
+ * vai aparecendo; na Imagem IA a foto aparece de uma vez (Estalo). Sem Moody.
+ */
+function criar(c: Contexto): Brinquedo | null {
+  const { gsap, cena } = c;
+  const q = <T extends Element = HTMLElement>(s: string) => cena.querySelector<T>(s);
+  const titulo = [...cena.querySelectorAll<HTMLElement>('[data-texto] > h2, [data-texto] > p')];
+  const ideia = q('[data-ideia]');
+  const textoIa = q('[data-texto-ia]');
+  const imagemIa = q('[data-imagem-ia]');
+  const svg = q<SVGSVGElement>('[data-linhas]');
+  const legenda = q('[data-texto-ia] [data-resultado]');
+  const foto = q('[data-imagem-ia] [data-resultado]');
+  if (!ideia || !textoIa || !imagemIa || !svg || !legenda || !foto) return null;
+
+  // a legenda em duas partes, como no Texto: a escrita e a que falta (invisível, para o cursor não pular)
+  const no = legenda.firstChild;
+  const cursor = legenda.lastElementChild as HTMLElement | null;
+  if (!no || !cursor) return null;
+  const completo = no.textContent ?? '';
+  const digitado = document.createElement('span');
+  const resto = document.createElement('span');
+  resto.style.color = 'transparent';
+  no.replaceWith(digitado);
+  cursor.after(resto);
+
+  // o espaço do resultado em surface-2, por cima: vazio ou "Gerando", sem ícone girando, sem brilho e sem barra
+  const espaco = (dentro: HTMLElement, recuo: string, raio: string) => {
+    const el = document.createElement('span');
+    el.style.cssText = `position: absolute; inset: ${recuo}; display: flex; align-items: center; justify-content: center; padding: 0 calc(16 * var(--u)); box-sizing: border-box; text-align: center; border-radius: ${raio}; background: var(--t-surface2); color: var(--t-muted); font-size: calc(12 * var(--u)); font-variant-numeric: tabular-nums`;
+    dentro.append(el);
+    return el;
+  };
+  const noTexto = espaco(legenda, 'calc(10 * var(--u))', 'calc(8 * var(--u))');
+  const naFoto = espaco(foto, '-1px', '0'); // o quadro da foto já arredonda os cantos
+  const botao = (no: HTMLElement) => no.querySelector<HTMLElement>('[data-gerar]')!;
+  // o botão ganha o rótulo num filho (ele troca de texto) e o anel em accent, que acende por opacity
+  const botoes = [botao(textoIa), botao(imagemIa)].map((el) => {
+    const rotulo = document.createElement('span');
+    rotulo.textContent = el.textContent;
+    const anel = document.createElement('span');
+    anel.style.cssText = 'position: absolute; inset: calc(-1 * var(--u)); border-radius: inherit; border: calc(1.5 * var(--u)) solid var(--t-accent); opacity: 0';
+    el.style.position = 'relative';
+    el.replaceChildren(rotulo, anel);
+    return { rotulo, anel };
+  });
+  const gerando = (s: number) => `Gerando · 0:0${Math.floor(s)}`;
+
+  const escreve = completo.length / CPS;
+  const comecaTexto = GERAR_TEXTO.clique + GERAR_TEXTO.gerando;
+  const fimTexto = comecaTexto + escreve;
+  const comecaFoto = GERAR_IMAGEM.clique + GERAR_IMAGEM.gerando;
+  const FIM = Math.max(fimTexto, comecaFoto + 0.3);
+
+  // tudo o que é texto na tela sai do tempo `t`, para o estado ser o certo em qualquer ponto
+  const aplicar = (t: number) => {
+    const n = Math.round(Math.min(completo.length, Math.max(0, (t - comecaTexto) * CPS)));
+    digitado.textContent = completo.slice(0, n);
+    resto.textContent = completo.slice(n);
+    cursor.style.visibility = t >= comecaTexto ? '' : 'hidden';
+    noTexto.textContent = t < GERAR_TEXTO.clique ? VAZIO : gerando(Math.min(t - GERAR_TEXTO.clique, GERAR_TEXTO.gerando));
+    naFoto.textContent = t < GERAR_IMAGEM.clique ? VAZIO : gerando(Math.min(t - GERAR_IMAGEM.clique, GERAR_IMAGEM.gerando));
+    botoes[0].rotulo.textContent = t >= GERAR_TEXTO.clique && t < fimTexto ? 'Parar' : 'Gerar';
+    botoes[1].rotulo.textContent = t >= GERAR_IMAGEM.clique && t < comecaFoto ? 'Parar' : 'Gerar';
+  };
+
+  const tl = gsap.timeline({ paused: true });
+  const sobe = (els: HTMLElement[], em: number) =>
+    tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
+  sobe(titulo, 0);
+  sobe([ideia], 0.25);
+  // as conexões nascem da porta da ideia, pelo comprimento (item 3)
+  [...svg.querySelectorAll<SVGPathElement>('path')].forEach((path, i) => {
+    path.setAttribute('pathLength', '1');
+    path.style.strokeDasharray = '1';
+    tl.fromTo(path, { strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: ENTRADA.duracao, ease: freioLongo }, 0.75 + i * 0.15);
+  });
+  sobe([textoIa, imagemIa], 0.95);
+  // o "Gerar" apertado: o anel acende (Estalo) e apaga
+  [GERAR_TEXTO.clique, GERAR_IMAGEM.clique].forEach((em, i) => {
+    tl.fromTo(botoes[i].anel, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: estalo, immediateRender: false }, em);
+    tl.to(botoes[i].anel, { opacity: 0, duration: 0.3, ease: suave }, em + 0.6);
+  });
+  tl.fromTo(noTexto, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: estalo, immediateRender: false }, comecaTexto);
+  tl.fromTo(naFoto, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: estalo, immediateRender: false }, comecaFoto);
+  // o desenho da foto só existe com o resultado, para nada aparecer pelos cantos do "Gerando"
+  tl.from(foto.querySelectorAll('circle, path'), { opacity: 0, duration: 0.3, ease: estalo }, comecaFoto);
+  const relogio = { t: 0 };
+  tl.fromTo(relogio, { t: 0 }, { t: FIM, duration: FIM, ease: 'none', onUpdate: () => aplicar(relogio.t) }, 0);
+
+  const b = pronto(tl);
+  aplicar(0);
+  b.finalizar = () => aplicar(FIM);
   return b;
 }
 

@@ -145,7 +145,7 @@ A marca usa só a Archivo, com `wdth` de 62 a 125 e `wght` de 100 a 900 (o `desi
 8. ~~**Tirar os parâmetros de teste da câmera**~~ Feito em 15/12/2026: `?camera=1`, `&fps=1`, `diagnostico.ts`, a classe `camera-forcada` (no `<head>`, em `camera.ts`, em `modo.ts` e as 95 ocorrências no `cenas.css`) saíram. Conferido por comparação do estilo calculado de todos os elementos antes e depois (390 e 1440 px, com câmera e com movimento reduzido): nenhuma propriedade mudou.
 9. **O Google Analytics:** criar a propriedade do GA4 para o `moodpost.com.br` (retenção de 14 meses, Google signals e o compartilhamento de dados desligados), pôr o ID no site, conferir que nada do Google carrega antes do Aceitar, e conectar a propriedade nas Integrações do app.
 10. **A página de privacidade do site** no ar em `moodpost.com.br/privacidade`, com o texto revisado pelo Jurgen (`docs/privacidade.md`, aprovado em 15/12/2026). A do app continua em `app.moodpost.com.br/privacidade`, sem mudança.
-11. Depois: `sitemap.xml` e `robots.txt`, o título e a descrição de cada página, e o texto "em breve" no lugar do "Quero usar".
+11. `sitemap.xml` e `robots.txt` feitos em 15/12/2026 (`public/robots.txt`, e `src/pages/sitemap.xml.ts` com a página inicial e `/privacidade/`, no domínio `moodpost.com.br`; no workers.dev o `robots.txt` é o do Worker, com `Disallow: /`). O título e a descrição de cada página e as tags de compartilhamento estão no `Base.astro`. Falta, depois: o texto "em breve" no lugar do "Quero usar".
 
 Não verificado: o comportamento exato de uma Redirect Rule da raiz junto de um domínio personalizado novo na mesma zona. O ensaio num subdomínio de teste (por exemplo `teste.moodpost.com.br`) tira a dúvida sem risco para o app.
 

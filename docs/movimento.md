@@ -80,7 +80,8 @@ O mouse sempre mexe em alguma coisa, sem nunca esconder conteúdo nem mudar o lu
 - **A grade de pontos** acende num círculo de cerca de 170 px em volta do cursor e apaga devagar quando ele passa.
 - **O contorno do post** ganha corpo e acende a porta quando o cursor chega perto (Suave), como uma conexão encontrando onde encaixar.
 - **Os nodes do fundo** se deslocam de leve com o cursor (no máximo 12 px), em camadas, para dar profundidade.
-- **O nome do fim:** os nodes perto do cursor se afastam e as conexões esticam como elástico, sem soltar; quando o cursor sai, tudo volta ao lugar, como uma mola que freia sem passar do ponto.
+- **O nome do fim** (revisto em 14/12/2026, a partir da referência do Jurgen): o nome "Moodpost", como a marca escreve, com cada letra uma conexão em curvas, na cor de um tipo de porta do app, e as portas nas pontas. Os pontos das letras perto do cursor (cerca de 155 px) são puxados até ele, no máximo uns 24 px, e as curvas esticam como elástico, sem soltar; quando o cursor sai, tudo volta ao lugar, como uma mola que freia sem passar do ponto. Só a letra mais perto do cursor mostra as alças (as tangentes e os losangos, com quadrados nos pontos do meio) e um selo com o nome do tipo, que aparecem e somem por opacity (Suave, 150 a 200 ms). Uma linha tracejada, na cor da letra, liga o cursor ao ponto mais perto, como uma conexão sendo puxada, e some quando ele encosta. Não há arrastar, clique, pulso nem barra de controles.
+- **A grade no fim:** acende em volta do cursor como no resto do site e, só nesta seção, os pontos cedem de leve, no máximo uns 5 px, para longe do cursor, e os pontos perto da letra ativa acendem na cor dela. Fica só no fim porque é a única parte em que o próprio canvas é o brinquedo; se no navegador parecer de outro site, o deslocamento sai e o abraço da cor fica (decidido com o Jurgen em 14/12/2026).
 
 ### 7. O que se mexe sozinho
 
@@ -111,14 +112,14 @@ Com `prefers-reduced-motion`, o site continua inteiro, só que parado:
 - O conteúdo aparece com um fade de até 150 ms, sem deslocamento.
 - O Moody aparece na pose final de cada seção, sem trocar de pose, sem seguir o cursor e sem piscar, como no app (escolha do Jurgen no levantamento, 11/12/2026).
 - A grade, o contorno do post e os nodes do fundo não reagem ao mouse; nada muda no hover dos nodes e cards (o hover da borda saiu em 14/12/2026, porque não existia nos outros nodes).
-- O nome do fim fica montado e não desmancha.
+- O nome do fim fica montado e parado: sem puxar, sem alças, sem selo, sem a linha tracejada e sem a grade reagir.
 - Os brinquedos mostram o estado final (o texto escrito e os contadores já passados do limite).
 
 ## No celular
 
 O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular ainda serão desenhados; as regras que já valem:
 
-- Sem hover, o que era do mouse passa para a rolagem e o toque: os olhos do Moody acompanham a direção da rolagem, o contorno do post acende quando a linha chega perto dele na rolagem, e o nome do fim desmancha com o dedo e volta quando ele sai.
+- Sem hover, o que era do mouse passa para a rolagem e o toque: os olhos do Moody acompanham a direção da rolagem, o contorno do post acende quando a linha chega perto dele na rolagem, e o nome do fim se molda com o dedo e volta quando ele sai, sem prender a rolagem da página (nada de `touch-action: none` na seção).
 - A grade que acende e o deslocamento dos nodes do fundo ficam desligados.
 - Menos nodes no fundo, e nenhum desfocado se o aparelho sofrer (desfoque pesa).
 - O mapa do passeio vira uma barra fina embaixo.
@@ -152,7 +153,7 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular 
 
 - Anima só `transform` e `opacity`. Nada de animar largura, altura, posição por `top`/`left` ou sombra.
 - Outra exceção, nas conexões: elas nascem desenhadas pelo comprimento com `stroke-dashoffset`, que não é `transform`, mas custa pouco por ser uma linha só e é o único jeito de seguir uma curva que sobe e desce (decidido pelo Jurgen no passo 3, 11/12/2026).
-- Uma exceção, só no nome do fim: ele é desenhado num Canvas 2D, para as conexões esticarem como elástico. O nome também está escrito em HTML, para leitura e busca, e o desenho fica escondido do leitor de tela. O laço do desenho só roda enquanto há nó em movimento e para fora da tela (escolha do Jurgen no levantamento, 11/12/2026).
+- Uma exceção, só no nome do fim: ele é desenhado num Canvas 2D, para as conexões esticarem como elástico, com a grade da seção no mesmo desenho. As cores vêm dos tokens dos tipos de porta, e o selo usa a Archivo, como o resto do site. O nome também está escrito em HTML, para leitura e busca, e o desenho fica escondido do leitor de tela. O laço do desenho só roda enquanto há nó em movimento e para fora da tela (escolha do Jurgen no levantamento, 11/12/2026).
 - `will-change` só no que está animando naquele momento.
 - O que segue o cursor usa uma única animação reaproveitada, e não uma nova a cada movimento do mouse.
 - O que está fora da tela fica pausado.

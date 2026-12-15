@@ -1,0 +1,60 @@
+---
+// O node de post como no app (marca/PostNode.md): pílula de estado, canais em texto com um ponto na cor
+// do estado, a data, uma linha de legenda e a entrada alinhada ao cabeçalho. Nunca chips.
+// O HTML traz o estado final e, escondido por cima, o de antes (data-antes): é o que a câmera troca
+// (camera.ts, post() e publicado()). Sem JavaScript e com movimento reduzido, só o final aparece.
+interface Props {
+  x: number;
+  y: number;
+  largura: number;
+  z: number;
+  estado: 'agendado' | 'publicado';
+}
+const { x, y, largura, z, estado, ...resto } = Astro.props;
+
+const n = (v: number) => `calc(${v} * var(--u))`;
+const PILULA = {
+  rascunho: { nome: 'Rascunho', fundo: 'var(--t-surface2)', cor: 'var(--status-draft)' },
+  agendado: { nome: 'Agendado', fundo: 'var(--status-scheduled-soft)', cor: 'var(--status-scheduled-text)' },
+  publicado: { nome: 'Publicado', fundo: 'var(--c-publishedSoft)', cor: 'var(--c-publishedText)' },
+};
+const PONTO = { rascunho: 'var(--status-draft)', agendado: 'var(--status-scheduled)', publicado: 'var(--c-published)' };
+const antes = estado === 'agendado' ? 'rascunho' : 'agendado';
+const LEGENDA = { agendado: 'Agendado para 17 dez · 10:00', publicado: 'Publicado em 17 dez · 10:00' };
+const legendaAntes = estado === 'publicado' ? LEGENDA.agendado : '';
+
+const pilula = (p: keyof typeof PILULA) =>
+  `grid-area: 1 / 1; justify-self: end; height: ${n(24)}; padding: 0 ${n(10)}; border-radius: ${n(999)}; background: ${PILULA[p].fundo}; color: ${PILULA[p].cor}; display: inline-flex; align-items: center; font-size: ${n(12)}; font-weight: 450`;
+const bolinha = (cor: string) => `position: absolute; inset: 0; border-radius: ${n(999)}; background: ${cor}`;
+---
+<div data-post-card {...resto} aria-hidden="true" style={`position: absolute; left: ${n(x)}; top: ${n(y)}; width: ${n(largura)}; z-index: ${z}`}>
+  <div style={`position: relative; border-radius: ${n(16)}; background: var(--t-surface); border: ${n(1.5)} solid var(--t-borderStrong); box-shadow: var(--t-shadow)`}>
+    <div style={`display: flex; align-items: center; gap: ${n(10)}; height: ${n(46)}; padding: 0 ${n(12)} 0 ${n(14)}; border-bottom: ${n(1)} solid var(--t-border); font-size: ${n(14)}; font-weight: 500`}>
+      <span style={`width: ${n(22)}; height: ${n(22)}; border-radius: ${n(6)}; background: var(--t-primary); display: flex; align-items: center; justify-content: center`}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" style={`width: ${n(13)}; height: ${n(13)}`}><path d="M3.5 8.5l9-5-2.5 10-2.5-3.5z" stroke="var(--t-onPrimary)" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+      </span>Post #1<span style="flex: 1"></span>
+      <span style="display: grid">
+        <span data-depois="pilula" style={pilula(estado)}>{PILULA[estado].nome}</span>
+        <span data-antes="pilula" style={`${pilula(antes)}; opacity: 0`}>{PILULA[antes].nome}</span>
+      </span>
+    </div>
+    <div style={`padding: ${n(12)} ${n(14)} ${n(14)}; font-size: ${n(13.5)}`}>
+      <div style={`display: flex; flex-wrap: wrap; gap: ${n(6)} ${n(16)}`}>
+        {['Instagram', 'Threads', 'LinkedIn'].map((canal) => (
+          <span data-canal style={`display: inline-flex; align-items: center; gap: ${n(7)}`}>
+            <span style={`position: relative; width: ${n(8)}; height: ${n(8)}; flex: none`}>
+              <span data-depois="ponto" style={bolinha(PONTO[estado])}></span>
+              <span data-antes="ponto" style={`${bolinha(PONTO[antes])}; opacity: 0`}></span>
+            </span>{canal}
+          </span>
+        ))}
+      </div>
+      <div style={`margin-top: ${n(8)}; font-variant-numeric: tabular-nums`}>17 dez · 10:00</div>
+      <div style={`display: grid; margin-top: ${n(8)}; font-size: ${n(12.5)}; color: var(--t-muted)`}>
+        <span data-depois="legenda" style="grid-area: 1 / 1">{LEGENDA[estado]}</span>
+        <span data-antes="legenda" style="grid-area: 1 / 1; opacity: 0">{legendaAntes}</span>
+      </div>
+    </div>
+    <span data-porta-entrada style={`position: absolute; left: ${n(-7)}; top: ${n(16)}; width: ${n(14)}; height: ${n(14)}; border-radius: ${n(999)}; background: var(--t-bg); border: ${n(2.4)} solid var(--t-borderStrong); box-sizing: border-box`}></span>
+  </div>
+</div>

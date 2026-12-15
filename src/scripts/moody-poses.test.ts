@@ -63,9 +63,9 @@ test('o recorte e o apontando já vêm espelhados (a mão alcança o lado esquer
   }
 });
 
-test('present segura o cartão com a mão direita e plugUp leva a ponta da conexão para cima', () => {
+test('present segura o cartão com a mão direita e plugUpRight leva a ponta da conexão na diagonal', () => {
   assert.deepEqual(POSES.present.maos, [0, 0, 1, 0]);
   assert.equal(POSES.present.bracos[2][6], 96); // a mão em x = 96, na borda do cartão
-  assert.deepEqual(POSES.plugUp.maos, [0, 0, 1, 0]);
-  assert.deepEqual([POSES.plugUp.bracos[2][6], POSES.plugUp.bracos[2][7]], [61.7, -24.6]);
+  assert.deepEqual(POSES.plugUpRight.maos, [0, 0, 1, 0]);
+  assert.deepEqual([POSES.plugUpRight.bracos[2][6], POSES.plugUpRight.bracos[2][7]], [92, -12]);
 });

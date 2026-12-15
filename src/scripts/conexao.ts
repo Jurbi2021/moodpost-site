@@ -22,7 +22,26 @@ export function caminhoConexao(a: Ponto, b: Ponto, reto = 0): string {
   const vao = Math.abs(b.x - x0);
   const c1 = x0 + Math.max(ALCA_MIN, vao * ALCA_SAIDA);
   const c2 = b.x - Math.max(ALCA_MIN, vao * ALCA_CHEGADA);
-  const n = (v: number) => +v.toFixed(2);
   const inicio = r > 0 ? `M${n(a.x)} ${n(a.y)} L${n(x0)} ${n(a.y)}` : `M${n(a.x)} ${n(a.y)}`;
   return `${inicio} C${n(c1)} ${n(a.y)} ${n(c2)} ${n(b.y)} ${n(b.x)} ${n(b.y)}`;
+}
+
+const n = (v: number) => +v.toFixed(2);
+const curva = (a: Ponto, c1: Ponto, c2: Ponto, b: Ponto) =>
+  `M${n(a.x)} ${n(a.y)} C${n(c1.x)} ${n(c1.y)} ${n(c2.x)} ${n(c2.y)} ${n(b.x)} ${n(b.y)}`;
+
+/** De cima para baixo, da borda de uma caixa à de outra (o chat até o painel do Moody, no quadro 3). */
+export function caminhoVertical(a: Ponto, b: Ponto): string {
+  const vao = b.y - a.y;
+  return curva(a, { x: a.x, y: a.y + vao * 0.56 }, { x: b.x - (b.x - a.x) * 0.03, y: b.y - vao * 0.35 }, b);
+}
+
+/** Passando por `via`, deitada ali, para contornar um node no meio do caminho (quadro 3b). */
+export function caminhoComDesvio(a: Ponto, via: Ponto, b: Ponto): string {
+  const ida = via.x - a.x;
+  const volta = b.x - via.x;
+  return (
+    curva(a, { x: a.x + ida * 0.54, y: a.y }, { x: via.x - ida * 0.3, y: via.y }, via) +
+    ` C${n(via.x + volta * 0.65)} ${n(via.y)} ${n(b.x - volta * 0.46)} ${n(b.y)} ${n(b.x)} ${n(b.y)}`
+  );
 }

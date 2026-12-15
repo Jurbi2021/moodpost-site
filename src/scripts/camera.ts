@@ -11,6 +11,7 @@
 import { geoAllDay, freioLongo, pico, picoSuave, suave, estalo, passaEVolta } from './curvas.ts';
 import { obterMoody } from './moody.ts';
 import { mascarar } from './defora.ts';
+import { desenharConexoes } from './conexoes.ts';
 import { criarLista, fatia } from './lista.ts';
 import type { NomePose } from './moody-poses.ts';
 
@@ -134,6 +135,8 @@ interface Estado {
   /** põe a parada no estado final de uma vez (o brinquedo e a entrada do Moody) */
   concluir: () => void;
   prog: number; // progresso suavizado da pista (0 a 1)
+  /** toca o brinquedo, se ainda não tocou */
+  tocar: () => void;
   // medidas, em pixels da tela, com o quadro preso
   S: number;
   tx: number;
@@ -185,6 +188,7 @@ async function iniciar() {
       fSaida: (p.assenta + p.permanencia) / travel,
       dm: p.mergulho / travel,
       concluir: () => {},
+      tocar: () => {},
       prog: 0,
       S: 1,
       tx: 0,
@@ -214,6 +218,9 @@ async function iniciar() {
     }
   }
   medir();
+
+  // o salto do mapa: as paradas que ele só atravessa não contam como vistas, e a de chegada toca do começo
+  let salto: Estado | null = null;
 
   // ---- as pistas: assentar, brinquedo, saída ----------------------------------------------------------
   E.forEach((e, i) => {
@@ -246,11 +253,13 @@ async function iniciar() {
           b.tl.play();
         };
         const completar = () => {
+          if (salto) return;
           tocou = true;
           b.tl.progress(1, true);
           b.finalizar?.();
         };
         e.concluir = completar;
+        e.tocar = tocar;
         const percurso = () => e.sec.offsetHeight - e.palco.clientHeight;
         ScrollTrigger.create({
           trigger: e.sec,
@@ -270,6 +279,7 @@ async function iniciar() {
           const lista = criarLista(e.cena, (i) => irPara(e, i === 0 ? e.fAssenta : e.fAssenta + (i * (e.fSaida - e.fAssenta)) / 3));
           itens.antes();
           const ler = (self: InstanceType<ST>) => {
+            if (salto && salto !== e) return;
             if (atual < 0 && self.scroll() < self.start) return;
             const saindo = self.progress >= e.fSaida;
             const i = saindo ? lista.total - 1 : fatia(self.progress, e.fAssenta, e.fSaida, lista.total);
@@ -304,6 +314,7 @@ async function iniciar() {
         { y: 0, opacity: 1, duration: ENTRADA.duracao, ease: freioLongo, delay: 0.25, paused: true },
       );
       const jaEntrou = () => {
+        if (salto) return;
         entrou = true;
         entrada.progress(1);
       };
@@ -435,6 +446,9 @@ async function iniciar() {
   /** salta, sem rolagem animada, para uma fração da pista */
   function irPara(e: Estado, fracao: number) {
     e.concluir();
+    rolarAte(e, fracao);
+  }
+  function rolarAte(e: Estado, fracao: number) {
     scrollTo({ top: naPista(e, fracao), behavior: 'instant' });
     ScrollTrigger.update();
     // a câmera não precisa alcançar a rolagem: já chega no lugar
@@ -464,13 +478,17 @@ async function iniciar() {
       onToggle: (self) => mapa.toggleAttribute('data-visivel', self.isActive),
     });
     const ids = ['midia', 'texto', 'post'];
-    // cada link leva à parada já assentada e no estado final do brinquedo, nunca ao meio de uma passagem
+    // cada link leva ao começo da parada, já assentada (nunca ao meio de uma passagem), e o brinquedo toca
+    // se ainda não tocou
     mapa.addEventListener('click', (ev) => {
       const link = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       const alvo = link ? E.find((e) => `#${e.p.id}` === link.getAttribute('href')) : null;
       if (!link || !alvo) return;
       ev.preventDefault();
-      irParaAssentada(alvo);
+      salto = alvo;
+      rolarAte(alvo, alvo.fAssenta);
+      salto = null;
+      alvo.tocar();
       history.pushState(null, '', link.hash);
       const titulo = alvo.sec.querySelector<HTMLElement>('h2');
       titulo?.setAttribute('tabindex', '-1');
@@ -522,6 +540,14 @@ function pronto(tl: Timeline): Brinquedo {
 
 const ENTRADA = { y: 16, duracao: 0.6, intervalo: 0.075 }; // item 4: 12 a 16 px, 500 a 700 ms, 60 a 90 ms
 
+/**
+ * A conexão nasce pelo comprimento (item 3). Sem `autoRound: false`, o GSAP arredonda o dashoffset para
+ * inteiro, e como ele vai de 1 a 0 a linha apareceria de uma vez.
+ */
+function nascer(tl: Timeline, linha: SVGPathElement, em: number, duracao = ENTRADA.duracao) {
+  tl.fromTo(linha, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: duracao, ease: freioLongo, autoRound: false }, em);
+}
+
 /** "O que vem de fora": a arte, o plugin e a conversa chegam; a linha do chat nasce até o painel do Moody. */
 function deFora(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
@@ -545,7 +571,7 @@ function deFora(c: Contexto): Brinquedo | null {
   sobe([chat], 0.5);
   sobe(mensagens, 0.95);
   // a linha do chat nasce pelo comprimento (item 3)
-  tl.fromTo(mascarar(linha), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.3);
+  nascer(tl, mascarar(linha), 1.3);
   // depois de a linha chegar: o painel e o Moody entram juntos, ele já segurando a ponta
   sobe([pedido], 1.9);
   tl.from(moodySvg, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.9);
@@ -872,7 +898,9 @@ function criar(c: Contexto): Brinquedo | null {
   [...svg.querySelectorAll<SVGPathElement>('path')].forEach((path, i) => {
     path.setAttribute('pathLength', '1');
     path.style.strokeDasharray = '1';
-    tl.fromTo(path, { strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: ENTRADA.duracao, ease: freioLongo }, 0.75 + i * 0.15);
+    // antes de a linha sair, ela fica invisível: a ponta redonda deixaria um pingo na porta
+    tl.fromTo(path, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.75 + i * 0.15);
+    nascer(tl, path, 0.75 + i * 0.15);
   });
   sobe([textoIa, imagemIa], 0.95);
   // o "Gerar" apertado: o anel acende (Estalo) e apaga
@@ -893,50 +921,57 @@ function criar(c: Contexto): Brinquedo | null {
   return b;
 }
 
+/** A troca do estado de um node de post (NoPost.astro): o de antes sai e o de depois entra (Estalo). */
+function trocarEstado(tl: Timeline, partes: Element[], em: number) {
+  const de = (qual: 'antes' | 'depois') => partes.flatMap((el) => [...el.querySelectorAll<HTMLElement>(`[data-${qual}]`)]);
+  tl.fromTo(de('antes'), { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, em);
+  tl.fromTo(de('depois'), { opacity: 0 }, { opacity: 1, ease: estalo, duration: 0.3 }, em);
+}
+
+/** onde a mão do Moody está no desenho do Post (quadro 6): é dali que o deslocamento dele é contado */
+const MAO_POST = { x: 460, y: 583.2 };
+
 /**
- * O Post: a conexão da imagem se desenha sozinha até a porta; depois o Moody entra e leva a ponta da conexão
- * do Texto da porta do Texto #1 até a porta do Post, com a linha nascendo junto com a mão. Quando encaixa,
- * o Post ganha corpo e as prévias de cada rede entram.
+ * O Post: o node entra como Rascunho; a conexão da imagem se desenha até a entrada; o Moody entra e leva a
+ * ponta da conexão do Texto #1 até lá, com a linha nascendo junto com a mão. Quando encaixa, o post vira
+ * Agendado e as prévias de cada rede entram.
  */
 function post(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
   const q = (s: string) => cena.querySelector<HTMLElement>(s);
   const texto = [...cena.querySelectorAll<HTMLElement>('[data-texto] > h2, [data-texto] > p')];
-  const entradas = [...cena.querySelectorAll<HTMLElement>('[data-entrada], [data-porta]')]; // as portas de entrada ficam desde o começo
+  const fontes = [...cena.querySelectorAll<HTMLElement>('[data-entrada]')];
   const no = q('[data-no-post]');
   const previas = [...cena.querySelectorAll<HTMLElement>('[data-previa]')];
-  const linhas = cena.querySelector<SVGSVGElement>('[data-linhas]');
   const moodyWrap = q('[data-moody-wrap]');
   const moodySvg = moodyWrap?.querySelector<SVGSVGElement>('svg');
-  const caminhos = [...(linhas?.querySelectorAll<SVGPathElement>('path') ?? [])];
-  if (!no || !linhas || !moodyWrap || !moodySvg || previas.length === 0 || caminhos.length !== 2) return null;
-  const [imagem, conexaoTexto] = caminhos;
+  const imagem = cena.querySelector<SVGPathElement>('path[data-linha="imagem"]');
+  const conexaoTexto = cena.querySelector<SVGPathElement>('path[data-linha="texto"]');
+  if (!no || !moodyWrap || !moodySvg || !imagem || !conexaoTexto || previas.length === 0) return null;
 
-  // o caminho da ponta da conexão do Texto, em pontos (antes de o pathLength normalizar o desenho)
-  const comprimento = conexaoTexto.getTotalLength();
-  const PONTOS = 160;
-  const trilha = Array.from({ length: PONTOS + 1 }, (_, i) => conexaoTexto.getPointAtLength((comprimento * i) / PONTOS));
-  const fim = trilha[PONTOS];
-  const ponta = (s: number) => {
-    const k = Math.min(PONTOS, Math.max(0, s * PONTOS));
-    const i = Math.min(PONTOS - 1, Math.floor(k));
-    const f = k - i;
-    return { x: trilha[i].x + (trilha[i + 1].x - trilha[i].x) * f, y: trilha[i].y + (trilha[i + 1].y - trilha[i].y) * f };
-  };
-  // o Moody anda com a mão na ponta: a mão fica na porta no fim, então o deslocamento é a ponta menos a porta
-  const levar = (s: number) => {
-    const p = ponta(s);
-    gsap.set(moodyWrap, { x: (p.x - fim.x) * c.u(), y: (p.y - fim.y) * c.u() });
-    const antes = ponta(s - 0.01);
-    const depois = ponta(s + 0.01);
+  // a ponta anda pela linha medida nas portas; a régua é uma cópia dela, fora da tela e sem pathLength
+  const regua = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  let s = 0;
+  const levar = (ate: number) => {
+    s = ate;
+    regua.setAttribute('d', conexaoTexto.getAttribute('d')!);
+    const comprimento = regua.getTotalLength();
+    const em = (f: number) => regua.getPointAtLength(comprimento * Math.min(1, Math.max(0, f)));
+    const p = em(s);
+    // em unidades do desenho, para continuar certo se a tela mudar de tamanho
+    moodyWrap.style.translate = `calc(${(p.x - MAO_POST.x).toFixed(2)} * var(--u)) calc(${(p.y - MAO_POST.y).toFixed(2)} * var(--u))`;
+    const antes = em(s - 0.01);
+    const depois = em(s + 0.01);
     obterMoody(moodySvg)?.caminhar(s * comprimento, comprimento, depois.x - antes.x, depois.y - antes.y);
   };
+  desenharConexoes('post');
+  conexaoTexto.addEventListener('redesenhada', () => levar(s));
   // na mão dele, a linha é dele (sai junto com ele); encaixada na porta do Post, é do canvas
   conexaoTexto.setAttribute('data-conexao-moody', '');
   const encaixar = () => conexaoTexto.removeAttribute('data-conexao-moody');
 
   // as conexões de verdade nascem desenhadas da porta de saída para a frente (item 3), por stroke-dashoffset
-  for (const p of caminhos) {
+  for (const p of [imagem, conexaoTexto]) {
     p.setAttribute('pathLength', '1');
     p.setAttribute('stroke-dasharray', '1');
   }
@@ -945,18 +980,20 @@ function post(c: Contexto): Brinquedo | null {
   const sobe = (els: HTMLElement[], em: number, intervalo = ENTRADA.intervalo) =>
     tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: intervalo }, em);
   sobe(texto, 0);
-  sobe(entradas, 0.25);
-  tl.fromTo(imagem, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: ENTRADA.duracao, ease: freioLongo }, 0.9);
-  // o Moody entra, já com a mão na porta do Texto #1, e leva a ponta até a porta do Post
-  tl.from(moodySvg, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.5);
+  sobe(fontes, 0.25);
+  sobe([no], 0.7); // a porta de entrada é filha dele: só existe junto
+  nascer(tl, imagem, 1.3);
+  // o Moody entra, já com a mão na porta do Texto #1, e leva a ponta até a entrada do Post
+  tl.from(moodySvg, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.7);
+  const SAI = 1.9;
   const VIAGEM = 1.4;
-  tl.fromTo(conexaoTexto, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: VIAGEM, ease: freioLongo }, 1.7);
+  nascer(tl, conexaoTexto, SAI, VIAGEM);
   const proxy = { s: 0 };
-  tl.to(proxy, { s: 1, duration: VIAGEM, ease: freioLongo, onUpdate: () => levar(proxy.s) }, 1.7);
-  // encaixou: o post ganha corpo e as prévias entram
-  tl.call(encaixar, [], 1.7 + VIAGEM);
-  sobe([no], 1.7 + VIAGEM);
-  sobe(previas, 2.0 + VIAGEM, 0.15);
+  tl.to(proxy, { s: 1, duration: VIAGEM, ease: freioLongo, onUpdate: () => levar(proxy.s) }, SAI);
+  // encaixou: o post vira Agendado e as prévias entram
+  tl.call(encaixar, [], SAI + VIAGEM);
+  trocarEstado(tl, [no], SAI + VIAGEM);
+  sobe(previas, SAI + VIAGEM + 0.3, 0.15);
 
   const b = pronto(tl);
   levar(0); // o estado de antes: o Moody com a mão na porta do Texto #1
@@ -967,36 +1004,21 @@ function post(c: Contexto): Brinquedo | null {
   return b;
 }
 
-/** O Publicado: os canais ficam verdes um a um, o card do calendário acende e o Moody comemora. */
+/** O Publicado: os canais ficam verdes um a um, o post vira Publicado e o Moody comemora. */
 function publicado(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
   const filhos = [...cena.children] as HTMLElement[];
   const titulo = filhos.find((el) => el.hasAttribute('data-texto'));
   const calendario = filhos.find((el) => el.textContent?.includes('Dezembro 2026'));
-  const cartao = filhos.find((el) => el !== calendario && el.firstElementChild?.textContent?.startsWith('Post #1'));
+  const cartao = filhos.find((el) => el.hasAttribute('data-post-card'));
   const moodyWrap = filhos.find((el) => el.hasAttribute('data-moody-wrap'));
+  if (!titulo || !calendario || !cartao || !moodyWrap) return null;
   const dia = [...calendario.querySelectorAll<HTMLElement>('span')].find((el) => el.textContent === 'Linha Kids')?.parentElement;
   const pontos = dia ? ([...dia.querySelectorAll<HTMLElement>('span span')].filter((el) => el.children.length === 0 && el.style.borderRadius) as HTMLElement[]) : [];
-  const canais = [...(cartao?.children[1]?.children ?? [])] as HTMLElement[];
-  const moodySvg = moodyWrap?.querySelector<SVGSVGElement>('svg');
-  if (!titulo || !calendario || !cartao || !dia || pontos.length !== 3 || canais.length !== 3 || !moodySvg) return null;
+  const canais = [...cartao.querySelectorAll<HTMLElement>('[data-canal]')];
+  const moodySvg = moodyWrap.querySelector<SVGSVGElement>('svg');
+  if (!dia || pontos.length !== 3 || canais.length !== 3 || !moodySvg) return null;
   const moody = obterMoody(moodySvg);
-
-  // cada canal chega ao estado final (verde, com o visto) e, por cima, fica o estado de antes (Estalo ao trocar)
-  const antes = canais.map((canal) => {
-    canal.style.position = 'relative';
-    const a = canal.cloneNode(true) as HTMLElement;
-    a.setAttribute('aria-hidden', 'true');
-    a.style.cssText += '; position: absolute; inset: 0; box-sizing: border-box; background: var(--t-surface); color: var(--t-muted); border: calc(1 * var(--u)) solid var(--t-borderStrong)';
-    const visto = a.querySelector('svg');
-    if (visto) {
-      const bolinha = document.createElement('span');
-      bolinha.style.cssText = 'width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 999px; background: var(--t-muted); flex: none';
-      visto.replaceWith(bolinha);
-    }
-    canal.append(a);
-    return a;
-  });
 
   const tl = gsap.timeline({ paused: true });
   const sobe = (els: HTMLElement[], em: number) =>
@@ -1005,15 +1027,16 @@ function publicado(c: Contexto): Brinquedo | null {
   sobe([cartao], 0.25);
   sobe([calendario], 0.5);
   sobe([dia], 1.0);
-  // cada canal sai (Estalo), e o ponto do card no calendário acende junto
+  // cada canal sai (Estalo): o ponto dele fica verde, e o ponto do card no calendário acende junto
   const T = 1.7;
   const PASSO = 0.5;
-  antes.forEach((a, i) => {
-    tl.fromTo(a, { opacity: 1 }, { opacity: 0, ease: estalo, duration: 0.3 }, T + i * PASSO);
+  canais.forEach((canal, i) => {
+    trocarEstado(tl, [canal], T + i * PASSO);
     tl.fromTo(pontos[i], { opacity: 0.25 }, { opacity: 1, ease: estalo, duration: 0.3 }, T + i * PASSO);
   });
-  // o Moody comemora quando o último canal fica verde: troca de pose e um pulo pequeno (Passa e volta, 3%)
+  // com o último, o post vira Publicado e o Moody comemora: troca de pose e um pulo pequeno (Passa e volta, 3%)
   const C = T + 2 * PASSO + 0.3;
+  trocarEstado(tl, [...cartao.querySelectorAll('[data-antes]:not([data-antes="ponto"])')].map((el) => el.parentElement!), C);
   tl.call(() => moody?.irPara('comemorando'), [], C);
   tl.fromTo(moodyWrap, { y: 0 }, { y: () => -16 * c.u(), ease: passaEVolta, duration: 0.5 }, C);
   tl.to(moodyWrap, { y: 0, ease: suave, duration: 0.4 }, C + 0.5);

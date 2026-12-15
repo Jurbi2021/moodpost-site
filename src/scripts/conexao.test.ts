@@ -1,7 +1,7 @@
 // node --test src/scripts/conexao.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { caminhoConexao } from './conexao.ts';
+import { caminhoComDesvio, caminhoConexao, caminhoVertical } from './conexao.ts';
 import { proximo } from './estado-ponta.ts';
 
 test('no repouso, a curva é a do desenho', () => {
@@ -25,4 +25,14 @@ test('os estados da ponta', () => {
   assert.equal(proximo('segurando', 'soltar-na-porta'), 'encaixada');
   assert.equal(proximo(proximo('esperando', 'ligar'), 'chegou'), 'encaixada');
   for (const e of ['pegar', 'soltar-fora', 'ligar', 'chegou'] as const) assert.equal(proximo('encaixada', e), 'encaixada');
+});
+
+test('as curvas novas saem de um ponto e chegam ao outro', () => {
+  const vertical = caminhoVertical({ x: 1150, y: 336 }, { x: 1265, y: 450 });
+  assert.ok(vertical.startsWith('M1150 336 C1150 '));
+  assert.ok(vertical.endsWith(' 1265 450'));
+  const desvio = caminhoComDesvio({ x: 487, y: 495 }, { x: 880, y: 640 }, { x: 973, y: 456 });
+  assert.ok(desvio.startsWith('M487 495 C'));
+  assert.ok(desvio.includes(' 880 640 C'), 'passa pelo ponto do desvio');
+  assert.ok(desvio.endsWith(' 973 456'));
 });

@@ -64,8 +64,8 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     const a = portaPost.getBoundingClientRect();
     const pt = (x: number, y: number) => ({ x: (x - r.left) / u, y: (y - r.top) / u });
     return {
-      de: pt(p.right, p.top + p.height / 2),
-      post: pt(a.left, a.top + a.height / 2),
+      de: pt(p.left + p.width / 2, p.top + p.height / 2),
+      post: pt(a.left + a.width / 2, a.top + a.height / 2),
       centroPost: { x: a.left + a.width / 2, y: a.top + a.height / 2 },
       sobra: Math.max(0, (palco.clientWidth - cena.clientWidth) / 2 / u),
       pt,

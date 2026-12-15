@@ -43,10 +43,12 @@ const temIconeApple = existsSync('public/apple-touch-icon.png');
     {imagemOg && <meta property="og:image" content={imagemOg} />}
     {imagemOg && <meta property="og:image:width" content="1200" />}
     {imagemOg && <meta property="og:image:height" content="630" />}
+    {imagemOg && <meta property="og:image:alt" content="Moodpost: planeje e agende seus posts num canvas." />}
     <meta name="twitter:card" content={imagemOg ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {imagemOg && <meta name="twitter:image" content={imagemOg} />}
+    {imagemOg && <meta name="twitter:image:alt" content="Moodpost: planeje e agende seus posts num canvas." />}
     <!-- A abertura toca uma vez ao carregar e a câmera usa a pista longa de cada seção. As classes
          nascem aqui, antes da primeira pintura, para a página não pular quando o script chegar; se o
          script não chegar, elas caem sozinhas (3 s a abertura, 5 s a câmera). -->

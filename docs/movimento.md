@@ -178,6 +178,10 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - **O evento `secao_vista`** (`secao_id`: abertura, de-fora, criar, midia, texto, post, publicado, numeros, fim) sai na primeira vez que cada seção assenta, só para quem aceitou. Quem aceita no meio da página recebe a seção que está na tela, e nenhuma das que viu antes de aceitar. Um salto do mapa só conta a seção de chegada. Sem câmera (movimento reduzido), conta ao cruzar a faixa do meio da tela.
 - A página `/privacidade` lê o texto de `docs/privacidade.md` no build (a nota do rascunho, antes do primeiro `---`, não vai para a página).
 
+## Recarregar e voltar (15/12/2026)
+
+- Com a câmera, o navegador não restaura a rolagem (`scrollRestoration` manual): ela chegaria antes de as pistas estarem medidas. Ao sair, a página guarda a seção em que a pessoa estava; ao recarregar ou voltar no histórico, a câmera leva ao começo dessa seção, já assentada e com o brinquedo pronto, como no girar do celular. Visita nova começa no topo, ou na seção do `#hash` da URL (um link compartilhado). A conta está em `src/scripts/restauro.ts`. Sem câmera (movimento reduzido), vale a restauração nativa.
+
 ## O mapa do passeio
 
 - Clicar num item do mapa leva ao começo da seção, e não ao estado final: se o brinquedo dela ainda não tocou, ele toca, como para quem chega rolando. Se já tocou, a seção aparece pronta (14/12/2026).

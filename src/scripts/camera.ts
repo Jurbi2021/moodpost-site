@@ -9,6 +9,7 @@
 // Sem movimento reduzido e sem JavaScript, nada disto existe: a página é a do passo 4.
 
 import { secaoVista } from './cookies.ts';
+import { secaoParaRestaurar } from './restauro.ts';
 import { geoAllDay, freioLongo, pico, picoSuave, suave, estalo, passaEVolta } from './curvas.ts';
 import { obterMoody } from './moody.ts';
 import { mascarar } from './defora.ts';
@@ -162,6 +163,23 @@ function restaurarSecao(topo: (id: string) => number | null) {
   const y = topo(id);
   if (y !== null) scrollTo({ top: y, behavior: 'instant' });
 }
+/**
+ * Com a câmera, a rolagem é nossa: o navegador não a restaura (ela chegaria antes de as pistas estarem medidas).
+ * Ao sair, guarda a seção em que a pessoa estava; ao carregar, recarregando ou voltando no histórico, o fim de
+ * `iniciar` leva ao começo dela, já assentada. Uma visita nova começa no topo, ou no `#hash` de uma seção.
+ */
+function prepararRestauro() {
+  history.scrollRestoration = 'manual';
+  const ids = [...document.querySelectorAll<HTMLElement>('main > .secao, .passeio-mapa > .secao')].map((el) => el.id);
+  const tipo = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+  const id = secaoParaRestaurar(tipo, sessionStorage.getItem(CHAVE_SECAO), location.hash, ids);
+  if (id) sessionStorage.setItem(CHAVE_SECAO, id);
+  else sessionStorage.removeItem(CHAVE_SECAO);
+  addEventListener('pagehide', () => {
+    // o girar do celular já guardou a seção dele: não sobrescreve
+    if (!sessionStorage.getItem(CHAVE_SECAO)) sessionStorage.setItem(CHAVE_SECAO, secaoAtual());
+  });
+}
 // sem câmera (modo aberto) a seção é só um bloco da página
 if (modo === 'aberto') {
   // as seções abertas, uma embaixo da outra: a seção vale como vista ao cruzar a faixa do meio da tela
@@ -177,6 +195,7 @@ if (modo === 'aberto') {
 }
 
 if (modo === 'largo' || modo === 'celular') {
+  prepararRestauro();
   iniciar().catch((e) => {
     console.error(e);
     // se algo falhar, a página volta a ser a do passo 4

@@ -6,12 +6,20 @@
 // O laço só roda enquanto algo se mexe, e para fora da tela e com a aba escondida.
 import { puxao, puxaoAlca, grade, mola, OMEGA, OMEGA_IDA, RAIO_GRADE, ABRACO } from './nome-mola.ts';
 import { suave } from './curvas.ts';
+import { composicaoCelular } from './modo.ts';
+
+// No celular o nome é o mesmo desenho do desktop, a 29,74% do tamanho (o SVG é só escalado). O traço, as
+// portas e as bordas vêm maiores em unidades do desenho, para ficarem com a espessura do quadro do celular
+// (3 px de traço e portas de 4,5 px); a grade não reage e o selo sobe para perto das letras.
+const CEL = composicaoCelular();
+const K_CEL = 0.2974;
+const R_PORTA = CEL ? 4.5 / 7 / K_CEL : 1;
 
 const PASSO_GRADE = 28;
-const LETRA_PERTO = 100; // a distância até a curva em que a letra fica ativa
+const LETRA_PERTO = CEL ? 150 : 100; // a distância até a curva em que a letra fica ativa
 const PONTA_ALCANCE = 135; // a linha tracejada: de onde ela aparece
 const PONTA_ENCOSTA = 14; // e onde ela some, encostada
-const SELO_BASE = 157; // a base do selo, em unidades do desenho
+const SELO_BASE = CEL ? 104 : 157; // a base do selo, em unidades do desenho
 const FADE = 0.18; // alças e selo, em segundos
 
 interface Ponto {
@@ -75,7 +83,7 @@ function iniciar(svg: SVGSVGElement) {
       const y = el.cy.baseVal.value;
       return {
         ponto: ancoras.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)),
-        r: el.r.baseVal.value,
+        r: el.r.baseVal.value * R_PORTA,
         largura: parseFloat(getComputedStyle(el).strokeWidth),
       };
     });
@@ -137,7 +145,7 @@ function iniciar(svg: SVGSVGElement) {
     u = rs.width / escala / svg.viewBox.baseVal.width;
     const esquerda = (rs.left - rc.left) / escala;
     const topo = (rs.top - rc.top) / escala;
-    temGrade = getComputedStyle(cena, '::before').display !== 'none';
+    temGrade = !CEL && getComputedStyle(cena, '::before').display !== 'none';
     if (temGrade) {
       const sx = Math.max(0, (palco.clientWidth / u - 1440) / 2) + 80;
       const sy = Math.max(0, (palco.clientHeight / u - 900) / 2) + 80;
@@ -264,8 +272,9 @@ function iniciar(svg: SVGSVGElement) {
       const meio = (aqui!.x + ponta.x) / 2;
       ctx!.globalAlpha = (1 - ponta.d / PONTA_ALCANCE) * 0.74;
       ctx!.strokeStyle = ponta.cor;
-      ctx!.lineWidth = 1.6;
-      ctx!.setLineDash([4, 5]);
+      const mm = Math.max(1, 0.5 / u);
+      ctx!.lineWidth = 1.6 * mm;
+      ctx!.setLineDash([4 * mm, 5 * mm]);
       ctx!.beginPath();
       ctx!.moveTo(aqui!.x, aqui!.y);
       ctx!.bezierCurveTo(meio, aqui!.y, meio, ponta.y, ponta.x, ponta.y);

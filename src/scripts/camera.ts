@@ -457,7 +457,7 @@ async function iniciar() {
 
   // o Tab chegou a um botão ou link de uma parada antes de ela assentar, ou já de saída: a página vai até
   // lá, para o foco ficar à vista. Só pelo teclado (um clique não mexe na rolagem).
-  for (const e of [...E.filter((x) => ['de-fora', 'midia', 'texto'].includes(x.p.id)), E[E.length - 1]]) {
+  for (const e of [...E.filter((x) => ['de-fora', 'midia', 'texto', 'numeros'].includes(x.p.id)), E[E.length - 1]]) {
     e.sec.addEventListener('focusin', (ev) => {
       if (!(ev.target as Element).matches(':focus-visible')) return;
       requestAnimationFrame(() => {
@@ -1046,20 +1046,20 @@ function publicado(c: Contexto): Brinquedo | null {
   return b;
 }
 
-/** Os Números: os três cartões entram prontos, e os dois vereditos aparecem (Estalo). Nada sobe contando. */
+/** Os Números: os quatro cards entram prontos, e o selo aparece (Estalo). Nada sobe contando. */
 function numeros(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
   const [texto, ...cartoes] = [...cena.querySelectorAll<HTMLElement>(':scope > [data-texto]')];
-  if (!texto || cartoes.length !== 3) return null;
-  const vereditos = cartoes.slice(1).map((el) => el.lastElementChild as HTMLElement);
+  if (!texto || cartoes.length !== 4) return null;
+  // o lugar do selo em cada card de pergunta (vazio no que ainda não dá para afirmar)
+  const selos = [...cena.querySelectorAll<HTMLElement>('[data-selo]')];
 
   const tl = gsap.timeline({ paused: true });
   const sobe = (els: HTMLElement[], em: number) =>
     tl.from(els, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
   sobe([...texto.querySelectorAll<HTMLElement>('h2, p')], 0);
   sobe(cartoes, 0.25);
-  // primeiro o que dá para afirmar, depois o que ainda não
-  vereditos.forEach((el, i) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: estalo }, 1.2 + i * 0.5));
+  tl.fromTo(selos, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: estalo }, 1.2);
   return pronto(tl);
 }
 

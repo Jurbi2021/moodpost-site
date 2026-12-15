@@ -1,13 +1,74 @@
 ---
-// Portado de design/telas/trailer.dc.html (quadro 8), com o texto do desenho aprovado. Editar à mão daqui em diante.
+// Portado de design/telas/trailer.dc.html (quadro 8). Os textos das perguntas vêm de perguntas.ts.
+import { NA_TELA, SELOS, pergunta } from '../../scripts/perguntas.ts';
+
+const BARRAS = [
+  { nome: 'Vídeo', cor: 'video', largura: 100, total: 920 },
+  { nome: 'Carrossel', cor: 'carousel', largura: 59, total: 540 },
+  { nome: 'Reels', cor: 'video', largura: 45, total: 410 },
+  { nome: 'Texto', cor: 'text', largura: 13, total: 120 },
+];
+// no desenho, um card em cima do outro, à direita
+const TOPOS = [360, 570];
 ---
 <section id="numeros" class="secao" style="--fundo: var(--t-bg)" aria-labelledby="titulo-numeros">
   <div class="cena-wrap">
     <div class="cena">
-    <div data-texto style="position: absolute; left: calc(96 * var(--u)); top: calc(140 * var(--u)); width: calc(520 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--u)); text-align: left; z-index: 8"><h2 id="titulo-numeros" style="margin: 0; font-size: calc(44 * var(--u)); font-weight: 450; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.04">E os números voltam.</h2><p style="margin: 0; font-size: calc(17 * var(--u)); line-height: 1.55; color: var(--t-muted); max-width: calc(460 * var(--u))">Cada rede devolve os resultados, e o Moodpost separa o que já é consistente do que ainda não dá para afirmar.</p></div>
-    <div data-texto style="position: absolute; left: calc(720 * var(--u)); top: calc(150 * var(--u)); width: calc(560 * var(--u)); z-index: 5; border-radius: calc(18 * var(--u)); background: var(--t-surface); border: calc(1 * var(--u)) solid var(--t-border); box-shadow: var(--t-shadowLg); overflow: hidden; padding: calc(22 * var(--u)); box-sizing: border-box"><div style="display: flex; align-items: center; gap: calc(10 * var(--u))"><span style="font-size: calc(13 * var(--u)); font-weight: 500">Objetivo de dezembro</span><span style="flex: 1"></span><span style="font-size: calc(11 * var(--u)); padding: calc(2 * var(--u)) calc(7 * var(--u)); border-radius: calc(999 * var(--u)); border: calc(1 * var(--u)) solid var(--t-borderStrong); color: var(--t-muted)">Exemplo</span></div><div style="display: flex; align-items: baseline; gap: calc(10 * var(--u)); margin-top: calc(14 * var(--u))"><span style="font-size: calc(36 * var(--u)); font-weight: 500; font-variant-numeric: tabular-nums">9</span><span style="font-size: calc(15 * var(--u)); color: var(--t-muted)">de 12 posts</span></div><div style="position: relative; height: calc(12 * var(--u)); margin-top: calc(12 * var(--u)); border-radius: calc(999 * var(--u)); background: var(--t-surface2); overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 75%; background: var(--t-accent)"></span><span style="position: absolute; left: 75%; top: 0; bottom: 0; width: 13%; background: repeating-linear-gradient(135deg, var(--t-accent) 0 calc(4 * var(--u)), transparent calc(4 * var(--u)) calc(8 * var(--u))); opacity: .55"></span></div><div style="margin-top: calc(10 * var(--u)); font-size: calc(12.5 * var(--u)); color: var(--t-muted)">No ritmo, você fecha o mês com 11.</div></div>
-    <div data-texto style="position: absolute; left: calc(720 * var(--u)); top: calc(380 * var(--u)); width: calc(560 * var(--u)); z-index: 5; border-radius: calc(18 * var(--u)); background: var(--t-surface); border: calc(1 * var(--u)) solid var(--t-border); box-shadow: var(--t-shadowLg); overflow: hidden; padding: calc(22 * var(--u)); box-sizing: border-box"><div style="display: flex; align-items: center; gap: calc(10 * var(--u))"><span style="font-size: calc(15 * var(--u)); font-weight: 500">Carrossel rende mais que foto?</span><span style="flex: 1"></span><span style="font-size: calc(11 * var(--u)); padding: calc(2 * var(--u)) calc(7 * var(--u)); border-radius: calc(999 * var(--u)); border: calc(1 * var(--u)) solid var(--t-borderStrong); color: var(--t-muted)">Exemplo</span></div><div style="margin-top: calc(10 * var(--u)); font-size: calc(13.5 * var(--u)); line-height: 1.5">Sim. Os carrosséis tiveram 1,8 vez mais salvamentos, e a diferença se repete em todas as semanas.</div><div style="margin-top: calc(12 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); font-size: calc(12 * var(--u)); color: var(--c-publishedText)"><span style="width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(999 * var(--u)); background: var(--c-published)"></span>Diferença consistente</div></div>
-    <div data-texto style="position: absolute; left: calc(720 * var(--u)); top: calc(600 * var(--u)); width: calc(560 * var(--u)); z-index: 5; border-radius: calc(18 * var(--u)); background: var(--t-surface); border: calc(1 * var(--u)) solid var(--t-border); box-shadow: var(--t-shadowLg); overflow: hidden; padding: calc(22 * var(--u)); box-sizing: border-box"><div style="display: flex; align-items: center; gap: calc(10 * var(--u))"><span style="font-size: calc(15 * var(--u)); font-weight: 500">Vídeo ou foto, no Threads?</span><span style="flex: 1"></span><span style="font-size: calc(11 * var(--u)); padding: calc(2 * var(--u)) calc(7 * var(--u)); border-radius: calc(999 * var(--u)); border: calc(1 * var(--u)) solid var(--t-borderStrong); color: var(--t-muted)">Exemplo</span></div><div style="margin-top: calc(10 * var(--u)); font-size: calc(13.5 * var(--u)); line-height: 1.5">Ainda não dá para afirmar. São poucos posts, e a diferença muda de uma semana para outra.</div><div style="margin-top: calc(12 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); font-size: calc(12 * var(--u)); color: var(--t-muted)"><span style="width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(999 * var(--u)); border: calc(1.5 * var(--u)) solid var(--t-muted); box-sizing: border-box"></span>Ainda não dá para afirmar</div></div>
+      <div data-texto style="position: absolute; left: calc(96 * var(--u)); top: calc(140 * var(--u)); width: calc(520 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--u)); text-align: left; z-index: 8"><h2 id="titulo-numeros" style="margin: 0; font-size: calc(44 * var(--u)); font-weight: 450; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.04">E os números voltam.</h2><p style="margin: 0; font-size: calc(17 * var(--u)); line-height: 1.55; color: var(--t-muted); max-width: calc(460 * var(--u))">Cada rede devolve os resultados, e o Moodpost separa o que já é consistente do que ainda não dá para afirmar.</p></div>
+
+      <!-- o Explorar: os seletores são só o desenho, sem ação -->
+      <div data-texto class="numeros-card explorar" style="position: absolute; left: calc(96 * var(--u)); top: calc(360 * var(--u)); width: calc(540 * var(--u))">
+        <div class="explorar-frase">
+          Mostrar <span class="seletor">as visualizações<svg aria-hidden="true" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" /></svg></span>
+          por <span class="seletor">tipo de post<svg aria-hidden="true" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" /></svg></span>
+          <span class="folga"></span><span class="exemplo">Exemplo</span>
+        </div>
+        <div class="explorar-canais"><span class="seletor">em todos os canais<svg aria-hidden="true" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" /></svg></span></div>
+        <div class="explorar-legenda">Visualizações da publicação do meio de cada grupo</div>
+        {BARRAS.map((b) => (
+          <div class="barra" style={`--cor: var(--c-${b.cor}); --largura: ${b.largura}%`}>
+            <span class="barra-nome"><i></i>{b.nome}</span>
+            <span class="barra-trilho" aria-hidden="true"><span></span></span>
+            <span class="barra-total">{b.total} visualizações</span>
+          </div>
+        ))}
+      </div>
+
+      <!-- o objetivo do mês, como o card do app -->
+      <div data-texto class="numeros-card objetivo" style="position: absolute; left: calc(720 * var(--u)); top: calc(150 * var(--u)); width: calc(560 * var(--u))">
+        <div class="card-topo"><span class="objetivo-titulo">Objetivo de dezembro</span><span class="folga"></span><span class="exemplo">Exemplo</span></div>
+        <div class="objetivo-metrica">Posts publicados, todos os canais<span class="folga"></span><span class="objetivo-feito"><b>9</b> de 12</span></div>
+        <div class="objetivo-barra" aria-hidden="true"><span></span><span></span></div>
+        <div class="objetivo-ritmo">No ritmo de hoje, dezembro fecha em 11. Falta 1 além do ritmo.</div>
+      </div>
+
+      {NA_TELA.map((id, i) => {
+        const p = pergunta(id);
+        const selo = p.nivel ? SELOS[p.nivel] : null;
+        return (
+          <div data-texto style={`position: absolute; left: calc(720 * var(--u)); top: calc(${TOPOS[i]} * var(--u)); width: calc(560 * var(--u))`}>
+            <div class="pergunta" data-pergunta={p.id} data-abre={i > 0 ? 'cima' : 'baixo'}>
+              <div class="numeros-card">
+                <div class="card-topo">
+                  <span class="pergunta-titulo" data-titulo-pergunta data-troca>{p.titulo}</span>
+                  <span class="folga"></span>
+                  <button type="button" class="botao-card" data-trocar hidden>Trocar</button>
+                  <span class="exemplo">Exemplo</span>
+                </div>
+                <div data-anuncio aria-live="polite" aria-atomic="true">
+                  <div class="pergunta-resposta" data-resposta data-troca>{p.resposta}</div>
+                  <div data-selo>
+                    <span class="selo" data-nivel data-troca hidden={!selo}>
+                      <span class="bolinhas" aria-hidden="true">{[0, 1, 2].map((n) => <i data-acesa={selo && n < selo.acesas ? '' : undefined}></i>)}</span>
+                      <span data-selo-texto>{selo?.texto}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   </div>
 </section>

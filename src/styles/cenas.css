@@ -735,3 +735,297 @@ html.camera .secao[data-sobrepoe] {
 html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   visibility: hidden;
 }
+
+/* ---- Os números (quadro 8) ---- */
+.numeros-card {
+  box-sizing: border-box;
+  padding: calc(22 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: var(--t-surface);
+  border: calc(1 * var(--u)) solid var(--t-border);
+  box-shadow: var(--t-shadowLg);
+  overflow: hidden;
+  z-index: 5;
+}
+.numeros-card .folga {
+  flex: 1;
+}
+.numeros-card .card-topo {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+.numeros-card .exemplo {
+  font-size: calc(11 * var(--u));
+  padding: calc(2 * var(--u)) calc(7 * var(--u));
+  border-radius: 999px;
+  border: calc(1 * var(--u)) solid var(--t-borderStrong);
+  color: var(--t-muted);
+}
+.explorar-frase {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+.explorar .seletor {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  border-radius: calc(8 * var(--u));
+  border: calc(1 * var(--u)) solid var(--t-borderStrong);
+  font-size: calc(12.5 * var(--u));
+}
+.explorar .seletor svg {
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  fill: none;
+  stroke: var(--t-muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.explorar-canais {
+  margin-top: calc(6 * var(--u));
+}
+.explorar-legenda {
+  margin: calc(14 * var(--u)) 0 calc(8 * var(--u));
+  font-size: calc(12 * var(--u));
+  color: var(--t-muted);
+}
+.explorar .barra {
+  display: grid;
+  grid-template-columns: calc(84 * var(--u)) 1fr calc(120 * var(--u));
+  align-items: center;
+  gap: calc(12 * var(--u));
+  height: calc(30 * var(--u));
+  font-size: calc(13 * var(--u));
+}
+.barra-nome {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+.barra-nome i {
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  border-radius: 999px;
+  background: var(--cor);
+}
+.barra-trilho {
+  height: calc(8 * var(--u));
+  border-radius: 999px;
+  background: var(--t-surface2);
+  overflow: hidden;
+}
+.barra-trilho span {
+  display: block;
+  height: 100%;
+  width: var(--largura);
+  border-radius: 999px;
+  background: var(--cor);
+}
+.barra-total {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-muted);
+}
+.objetivo-titulo {
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+}
+.objetivo-metrica {
+  display: flex;
+  align-items: baseline;
+  gap: calc(10 * var(--u));
+  margin-top: calc(8 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--t-muted);
+}
+.objetivo-feito {
+  color: var(--t-text);
+}
+.objetivo-feito b {
+  font-size: calc(17 * var(--u));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.objetivo-barra {
+  position: relative;
+  height: calc(10 * var(--u));
+  margin-top: calc(10 * var(--u));
+  border-radius: 999px;
+  background: var(--t-surface2);
+  overflow: hidden;
+}
+/* o feito, sólido, e a previsão, listrada */
+.objetivo-barra span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 75%;
+  background: var(--t-accent);
+}
+.objetivo-barra span + span {
+  left: 75%;
+  width: 17%;
+  background: repeating-linear-gradient(135deg, var(--t-accent) 0 calc(4 * var(--u)), transparent calc(4 * var(--u)) calc(8 * var(--u)));
+  opacity: 0.55;
+}
+.objetivo-ritmo {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  color: var(--t-muted);
+}
+.pergunta {
+  position: relative;
+}
+.pergunta-titulo {
+  font-size: calc(15 * var(--u));
+  font-weight: 500;
+}
+.pergunta-resposta {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(13.5 * var(--u));
+  line-height: 1.5;
+}
+/* o selo de três bolinhas do app, neutro */
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  height: calc(24 * var(--u));
+  margin-top: calc(12 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border-radius: 999px;
+  background: var(--t-surface2);
+  color: var(--t-text);
+  font-size: calc(12 * var(--u));
+}
+.selo[hidden] {
+  display: none;
+}
+.bolinhas {
+  display: inline-flex;
+  gap: calc(3 * var(--u));
+}
+.bolinhas i {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 999px;
+  background: var(--t-muted);
+}
+.bolinhas i[data-acesa] {
+  background: var(--t-text);
+}
+.botao-card {
+  flex: none;
+  height: calc(28 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  border-radius: calc(8 * var(--u));
+  border: calc(1 * var(--u)) solid var(--t-borderStrong);
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  font-size: calc(12 * var(--u));
+  cursor: pointer;
+}
+.botao-card[hidden] {
+  display: none;
+}
+/* o Trocar aparece com o mouse ou o foco no card; continua alcançável pelo Tab. A margem negativa
+   guarda a altura do topo do card, para ele não crescer por causa do botão */
+.card-topo [data-trocar] {
+  height: calc(26 * var(--u));
+  margin: calc(-4 * var(--u)) 0;
+  opacity: 0;
+  transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pergunta:hover [data-trocar],
+.pergunta:focus-within [data-trocar],
+.pergunta[data-aberta] [data-trocar] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .card-topo [data-trocar] {
+    opacity: 1;
+  }
+}
+.numeros-card.catalogo {
+  position: absolute;
+  left: calc(80 * var(--u));
+  top: calc(70 * var(--u));
+  width: calc(470 * var(--u));
+  max-width: 100%;
+  padding: 0;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 180ms;
+}
+/* no card de baixo a lista abre para cima, para não sair do quadro */
+.pergunta[data-abre='cima'] .catalogo {
+  top: auto;
+  bottom: calc(100% - 12 * var(--u));
+}
+.pergunta[data-aberta] .catalogo {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.catalogo-cabeca {
+  padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(10 * var(--u));
+}
+.catalogo-nome {
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+}
+.catalogo-linha {
+  margin-top: calc(3 * var(--u));
+  font-size: calc(12 * var(--u));
+  color: var(--t-muted);
+}
+.catalogo-item {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: calc(12 * var(--u)) calc(16 * var(--u));
+  border-top: calc(1 * var(--u)) solid var(--t-border);
+}
+.catalogo-texto {
+  flex: 1;
+}
+.catalogo-titulo {
+  font-size: calc(13.5 * var(--u));
+  font-weight: 450;
+}
+/* a pergunta e a resposta trocadas entram com Estalo */
+[data-troca][data-entrou] {
+  animation: troca-entra 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes troca-entra {
+  from {
+    opacity: 0;
+  }
+}
+@container (max-width: 1199px) {
+  /* em tela estreita a lista cobre o card inteiro, a partir do topo */
+  html:not(.camera-forcada) .pergunta .numeros-card.catalogo {
+    left: 0;
+    top: 0;
+    bottom: auto;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-topo [data-trocar],
+  .numeros-card.catalogo {
+    transition: none;
+  }
+  [data-troca][data-entrou] {
+    animation: none;
+  }
+}

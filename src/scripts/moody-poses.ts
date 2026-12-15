@@ -3,7 +3,7 @@
 // poder interpolar) é a de marca/Moody.md. O componente Moody.astro (no servidor) e o motor
 // moody.ts (no navegador) leem este arquivo: os dados são um só.
 
-export type NomePose = 'puxando' | 'present' | 'recorte' | 'apontando' | 'contente' | 'comemorando' | 'plugUp' | 'solto' | 'aceito' | 'apontandoContente';
+export type NomePose = 'puxando' | 'present' | 'recorte' | 'apontando' | 'contente' | 'comemorando' | 'plugUpRight' | 'solto' | 'aceito' | 'apontandoContente';
 
 /** x0 y0, x1 y1, x2 y2, x3 y3: a curva `M x0 y0 C x1 y1 x2 y2 x3 y3`. */
 export type Braco = readonly [number, number, number, number, number, number, number, number];
@@ -33,8 +33,8 @@ const RE_NORMAL: Braco = [62.5, 24, 71, 24, 74, 9, 84, 8];
 const RB_NORMAL: Braco = [62.5, 24, 71, 24, 74, 39, 84, 40];
 const RE_ESTICADO: Braco = [62.5, 24, 72, 24, 82, 22, 96, 20];
 const RE_RECORTE: Braco = [62.5, 24, 72, 24, 80, 30, 94, 34];
-// o braço direito para cima, levando a ponta da conexão até a porta (quadro 6)
-const RE_PLUG: Braco = [62.5, 24, 64, 12, 55, -10, 61.7, -24.6];
+// o braço direito na diagonal, levando a ponta da conexão até a entrada do Post (quadro 6)
+const RE_PLUG: Braco = [62.5, 24, 72, 18, 80, 4, 92, -12];
 
 // o rosto Aceito (marca/Moody.md): os dois braços de cima sobem e os de baixo se juntam a eles
 const E_ACEITO: Braco = [33.5, 24, 24, 24, 18, 14, 16, 3];
@@ -106,8 +106,8 @@ export const POSES: Record<NomePose, Pose> = {
     boca_d: [0.5, 0],
     espelho: 0,
   },
-  // Quadro 6: liga o Texto ao Post, com o braço direito esticado para cima, segurando a ponta da conexão na porta
-  plugUp: {
+  // Quadro 6: liga o Texto ao Post, com o braço direito na diagonal, segurando a ponta da conexão na porta
+  plugUpRight: {
     bracos: [LE_NORMAL, LB_NORMAL, RE_PLUG, RB_NORMAL],
     maos: [0, 0, 1, 0],
     olhos: 'pontos',

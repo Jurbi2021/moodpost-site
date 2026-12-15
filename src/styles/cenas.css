@@ -32,6 +32,7 @@
   --c-carousel: var(--type-carousel);
   --c-carouselSoft: var(--type-carousel-soft);
   --c-link: var(--type-link);
+  --c-pdf: var(--type-pdf);
   --c-published: var(--status-published);
   --c-publishedSoft: rgba(79, 212, 131, 0.14);
   --c-publishedText: var(--status-published-text);
@@ -110,7 +111,7 @@
   html:not(.camera-forcada) .cena::before {
     display: none;
   }
-  html:not(.camera-forcada) .cena > :not([data-texto]):not(.nome-canvas) {
+  html:not(.camera-forcada) .cena > :not([data-texto]):not(.nome-canvas):not(.nome-selo) {
     display: none;
   }
   html:not(.camera-forcada) .cena > [data-texto] {
@@ -307,6 +308,37 @@ html.js-abertura #abertura path.linha {
 }
 .nome-fim.no-canvas {
   visibility: hidden;
+}
+/* o selo do tipo, em cima da letra mais perto do cursor */
+.nome-selo {
+  position: absolute;
+  z-index: 7;
+  transform: translate(-50%, -100%);
+  height: calc(26 * var(--u));
+  padding: 0 calc(11 * var(--u)) 0 calc(9 * var(--u));
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  border: calc(1 * var(--u)) solid var(--t-border);
+  border-radius: 999px;
+  background: var(--t-chrome);
+  color: var(--t-text);
+  font-size: calc(12 * var(--u));
+  font-weight: 450;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nome-selo.ligado {
+  opacity: 1;
+}
+.nome-selo i {
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  border-radius: 999px;
+  background: var(--cor);
 }
 
 .camada {

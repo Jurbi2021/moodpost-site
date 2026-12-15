@@ -14,4 +14,4 @@ O `trailer-celular.dc.html` tem as treze telas do celular em 390 × 844, na orde
 
 A pasta `arte/` tem a arte da Linha Kids em 9:16 (`linha-kids-9x16.jpg`), que os dois desenhos usam; ver "A arte da Linha Kids" no `docs/movimento.md`.
 
-A imagem de compartilhamento (`public/og.png`, 1200 × 630) e o ícone do iPhone (`public/apple-touch-icon.png`, 180 × 180) foram desenhados pelo planejamento em 15/12/2026: o nome em curvas do fim, a frase da abertura e o endereço, sobre a grade escura; o ícone é o símbolo da marca sobre o fundo escuro.
+A imagem de compartilhamento (`public/og.png`, 1200 × 630) e o ícone do iPhone (`public/apple-touch-icon.png`, 180 × 180) foram desenhados pelo planejamento em 15/12/2026: a marca oficial (o símbolo e o nome "Moodpost" em `wordmark`), o slogan em `tagline` e o "Em breve", sobre a grade escura; o ícone é o símbolo da marca sobre o fundo escuro. O nome em curvas do fim é uma peça do site e não entra em peças da marca.

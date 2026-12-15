@@ -28,3 +28,5 @@ Quando os dois divergem, vale o `trailer.dc.html`: as cores do degradê da cabe�
 ## O node de post (14/12/2026)
 
 O `PostNode.md` foi copiado do app (`design/components/PostNode.md`, no commit 991f3a7) para o site mostrar o node de post como ele é: os canais em texto com um ponto na cor do estado (e não em chips), a data, a pílula de estado (Rascunho, Agendado, Publicado) e a linha de legenda, com a entrada alinhada ao cabeçalho. O Post e o Publicado do trailer usam esse mesmo componente.
+
+O slogan em `design-system-do-app.md` e no `tokens.json` foi atualizado do app (commit `cafdd62`, 15/12/2026): "Planeje e agende seus posts num canvas.", no lugar de "Do moodboard ao post.".

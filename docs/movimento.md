@@ -138,6 +138,11 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular 
 
 - Clicar num item do mapa leva ao começo da seção, e não ao estado final: se o brinquedo dela ainda não tocou, ele toca, como para quem chega rolando. Se já tocou, a seção aparece pronta (14/12/2026).
 
+## Os números (quadro 8)
+
+- O Trocar da pergunta (14/12/2026), como no app: aparece com o mouse ou o foco num card de pergunta; clicar abre a lista "Trocar a pergunta" por opacity (Suave, 150 a 200 ms), e Usar troca a pergunta e a resposta do card, que entram com Estalo. A lista fecha com Esc ou clique fora, e o foco volta ao Trocar. Opcional: quem só rola não vê nada mudar. Com movimento reduzido, as trocas acontecem na hora.
+- As barras do Explorar entram prontas, como os números; fazê-las crescer não está na lista.
+
 ## O teclado
 
 - O espaço, as setas e as teclas de página rolam a página como em qualquer site, e a câmera acompanha a rolagem. Nenhuma tecla pula de seção.

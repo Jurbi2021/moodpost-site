@@ -49,7 +49,8 @@ const { title, description } = Astro.props;
     />
   </head>
   <body>
-    <slot />
+    <!-- primeiro no DOM, para o Tab chegar nele antes da página (visualmente ele é fixo, embaixo) -->
     <AvisoCookies />
+    <slot />
   </body>
 </html>

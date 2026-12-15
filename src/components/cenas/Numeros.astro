@@ -11,10 +11,10 @@ const BARRAS = [
 // no desenho, um card em cima do outro, à direita
 const TOPOS = [360, 570];
 ---
-<section id="numeros" class="secao" style="--fundo: var(--t-bg)" aria-labelledby="titulo-numeros">
+<section id="numeros" class="secao" data-celular style="--fundo: var(--t-bg)" aria-labelledby="titulo-numeros">
   <div class="cena-wrap">
     <div class="cena">
-      <div data-texto style="position: absolute; left: calc(96 * var(--u)); top: calc(140 * var(--u)); width: calc(520 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--u)); text-align: left; z-index: 8"><h2 id="titulo-numeros" style="margin: 0; font-size: calc(44 * var(--u)); font-weight: 450; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.04">E os números voltam.</h2><p style="margin: 0; font-size: calc(17 * var(--u)); line-height: 1.55; color: var(--t-muted); max-width: calc(460 * var(--u))">Cada rede devolve os resultados, e o Moodpost separa o que já é consistente do que ainda não dá para afirmar.</p></div>
+      <div data-texto style="position: absolute; left: calc(var(--tx-l, 96) * var(--u)); top: calc(var(--tx-y, 140) * var(--u)); width: calc(var(--tx-w, 520) * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--tx-gap, 14) * var(--u)); text-align: left; z-index: 8"><h2 id="titulo-numeros" style="margin: 0; font-size: calc(var(--h2-s, 44) * var(--u)); font-weight: 450; font-stretch: var(--h2-stretch, 125%); letter-spacing: -0.02em; line-height: var(--h2-lh, 1.04)">E os números voltam.</h2><p style="margin: 0; font-size: calc(var(--p-s, 17) * var(--u)); line-height: var(--p-lh, 1.55); color: var(--t-muted); max-width: calc(var(--p-mw, 460) * var(--u))">Cada rede devolve os resultados, e o Moodpost separa o que já é consistente do que ainda não dá para afirmar.</p></div>
 
       <!-- o Explorar: os seletores são só o desenho, sem ação -->
       <div data-texto class="numeros-card explorar" style="position: absolute; left: calc(96 * var(--u)); top: calc(360 * var(--u)); width: calc(540 * var(--u))">
@@ -46,7 +46,7 @@ const TOPOS = [360, 570];
         const p = pergunta(id);
         const selo = p.nivel ? SELOS[p.nivel] : null;
         return (
-          <div data-texto style={`position: absolute; left: calc(720 * var(--u)); top: calc(${TOPOS[i]} * var(--u)); width: calc(560 * var(--u))`}>
+          <div data-texto class="numeros-item" style={`position: absolute; left: calc(720 * var(--u)); top: calc(${TOPOS[i]} * var(--u)); width: calc(560 * var(--u))`}>
             <div class="pergunta" data-pergunta={p.id} data-abre={i > 0 ? 'cima' : 'baixo'}>
               <div class="numeros-card">
                 <div class="card-topo">

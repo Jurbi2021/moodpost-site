@@ -1573,8 +1573,8 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --np-x: 180;
     --np-y: 392;
     --np-w: 196;
-    --mo-x: 57;
-    --mo-y: 429;
+    --mo-x: 226;
+    --mo-y: 640;
     --moody-w: 123;
     --moody-h: 70;
   }
@@ -1610,5 +1610,169 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
 @media (max-width: 639px) {
   html:not(.camera-forcada) :is(#post, #publicado) .cena {
     --h2-stretch: 100%;
+  }
+}
+
+/* os Números (tela 10) e o Fim (telas 11 e 12) no celular */
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) #numeros .cena {
+    --tx-l: 24;
+    --tx-y: 72;
+    --tx-w: 342;
+    --tx-gap: 10;
+    --h2-s: 28;
+    --h2-lh: 1.06;
+    --p-s: 15;
+    --p-lh: 1.5;
+    --p-mw: 342;
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--u));
+    padding: calc(210 * var(--u)) calc(24 * var(--u)) 0;
+  }
+  /* os quatro cards em coluna: o objetivo, as duas perguntas e o Explorar */
+  html:not(.camera-forcada) #numeros .cena > .numeros-card,
+  html:not(.camera-forcada) #numeros .cena > .numeros-item {
+    position: static !important;
+    width: auto !important;
+    flex: none;
+  }
+  html:not(.camera-forcada) #numeros .objetivo {
+    order: 1;
+  }
+  html:not(.camera-forcada) #numeros .numeros-item {
+    order: 2;
+  }
+  html:not(.camera-forcada) #numeros .explorar {
+    order: 3;
+  }
+  html:not(.camera-forcada) #numeros .numeros-card {
+    padding: calc(12 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(14 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .numeros-card .card-topo {
+    gap: calc(8 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .numeros-card .exemplo {
+    height: calc(20 * var(--u));
+    padding: 0 calc(7 * var(--u));
+    display: inline-flex;
+    align-items: center;
+    font-size: calc(10.5 * var(--u));
+    border-radius: calc(6 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .objetivo-titulo {
+    font-size: calc(13 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .objetivo-metrica {
+    margin-top: calc(6 * var(--u));
+    font-size: calc(12 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .objetivo-feito b {
+    font-size: calc(16 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .objetivo-barra {
+    height: calc(8 * var(--u));
+    margin-top: calc(8 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .objetivo-ritmo {
+    margin-top: calc(8 * var(--u));
+    font-size: calc(12 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .pergunta-titulo {
+    font-size: calc(14 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .pergunta-resposta {
+    margin-top: calc(6 * var(--u));
+    font-size: calc(13 * var(--u));
+    line-height: 1.45;
+  }
+  html:not(.camera-forcada) #numeros .selo {
+    height: calc(22 * var(--u));
+    margin-top: calc(10 * var(--u));
+    font-size: calc(11.5 * var(--u));
+  }
+  /* sem hover: o Trocar fica sempre à vista, e a lista abre por cima do card, desde o topo */
+  html:not(.camera-forcada) #numeros .card-topo [data-trocar] {
+    opacity: 1;
+    height: calc(24 * var(--u));
+    padding: 0 calc(9 * var(--u));
+    font-size: calc(11.5 * var(--u));
+    border-radius: calc(7 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .pergunta .numeros-card.catalogo {
+    padding: 0;
+    left: 0;
+    top: 0;
+    bottom: auto;
+    width: 100%;
+    max-width: none;
+  }
+  /* o Explorar enxuto: a frase e as barras */
+  html:not(.camera-forcada) #numeros .explorar-frase {
+    gap: calc(6 * var(--u));
+    font-size: calc(12 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .explorar .seletor {
+    height: calc(24 * var(--u));
+    padding: 0 calc(8 * var(--u));
+    font-size: calc(12 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .explorar-canais,
+  html:not(.camera-forcada) #numeros .explorar-legenda {
+    display: none;
+  }
+  html:not(.camera-forcada) #numeros .explorar .barras-topo,
+  html:not(.camera-forcada) #numeros .explorar .barra {
+    grid-template-columns: calc(70 * var(--u)) 1fr calc(104 * var(--u));
+    gap: calc(8 * var(--u));
+    height: calc(22 * var(--u));
+    font-size: calc(12 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .explorar .barra:first-of-type {
+    margin-top: calc(10 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .barra-trilho {
+    height: calc(6 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .barra-nome {
+    gap: calc(8 * var(--u));
+  }
+  html:not(.camera-forcada) #numeros .barra-nome i {
+    width: calc(7 * var(--u));
+    height: calc(7 * var(--u));
+  }
+
+  /* o Fim: o nome numa linha só, menor (29,74%), e o fecho embaixo, alinhado à esquerda */
+  html:not(.camera-forcada) #fim .cena {
+    --nm-k: 0.2974;
+    --nm-x: -19;
+    --nm-y: 177.9;
+    --fm-h: 400;
+    --fm-al: flex-start;
+    --fm-ta: left;
+    --fm-px: 24;
+    --fm-gap: 14;
+    --fm-h2: 32;
+    --fm-h2lh: 1.04;
+    --fm-p1: 16;
+    --fm-p1lh: 1.5;
+    --fm-pst: 100%;
+  }
+  /* o traço e as portas com a espessura do celular enquanto o SVG é o que aparece (sem JavaScript) */
+  html:not(.camera-forcada) #fim .nome-fim path {
+    stroke-width: 10.09;
+  }
+  html:not(.camera-forcada) #fim .nome-fim circle {
+    stroke-width: 6.4;
+    r: 15.1px;
+  }
+}
+@media (max-width: 639px) {
+  html:not(.camera-forcada) #numeros .cena {
+    --h2-stretch: 100%;
+  }
+  html:not(.camera-forcada) #fim .cena {
+    --fm-stretch: 100%;
   }
 }

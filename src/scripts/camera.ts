@@ -1139,7 +1139,9 @@ function trocarEstado(tl: Timeline, partes: Element[], em: number) {
 }
 
 /** onde a mão do Moody está no desenho do Post (quadro 6): é dali que o deslocamento dele é contado */
-const MAO_POST = composicaoCelular() ? { x: 180, y: 415 } : { x: 460, y: 583.2 }; // no celular, a porta do Post fica em (180, 415)
+const MAO_POST = composicaoCelular() ? { x: 349, y: 626 } : { x: 460, y: 583.2 };
+/** a porta do Post no celular (tela 8): depois do encaixe o Moody anda dali até o canto de baixo, onde a mão dele fica em MAO_POST */
+const PORTA_POST_CEL = { x: 180, y: 415 };
 
 /**
  * O Post: o node entra como Rascunho; a conexão da imagem se desenha até a entrada; o Moody entra e leva a
@@ -1162,6 +1164,8 @@ function post(c: Contexto): Brinquedo | null {
   // a ponta anda pela linha medida nas portas; a régua é uma cópia dela, fora da tela e sem pathLength
   const regua = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   let s = 0;
+  // no celular, depois do encaixe o Moody anda da porta até o canto de baixo (`volta` vai de 0, na porta, a 1, no canto)
+  let volta = 0;
   const levar = (ate: number) => {
     s = ate;
     regua.setAttribute('d', conexaoTexto.getAttribute('d')!);
@@ -1169,10 +1173,11 @@ function post(c: Contexto): Brinquedo | null {
     const em = (f: number) => regua.getPointAtLength(comprimento * Math.min(1, Math.max(0, f)));
     const p = em(s);
     // em unidades do desenho, para continuar certo se a tela mudar de tamanho
-    moodyWrap.style.translate = `calc(${(p.x - MAO_POST.x).toFixed(2)} * var(--u)) calc(${(p.y - MAO_POST.y).toFixed(2)} * var(--u))`;
+    const resta = 1 - volta;
+    moodyWrap.style.translate = `calc(${((p.x - MAO_POST.x) * resta).toFixed(2)} * var(--u)) calc(${((p.y - MAO_POST.y) * resta).toFixed(2)} * var(--u))`;
     const antes = em(s - 0.01);
     const depois = em(s + 0.01);
-    obterMoody(moodySvg)?.caminhar(s * comprimento, comprimento, depois.x - antes.x, depois.y - antes.y);
+    if (volta === 0) obterMoody(moodySvg)?.caminhar(s * comprimento, comprimento, depois.x - antes.x, depois.y - antes.y);
   };
   desenharConexoes('post');
   conexaoTexto.addEventListener('redesenhada', () => levar(s));
@@ -1204,12 +1209,43 @@ function post(c: Contexto): Brinquedo | null {
   tl.call(encaixar, [], SAI + VIAGEM);
   trocarEstado(tl, [no], SAI + VIAGEM);
   sobe(previas, SAI + VIAGEM + 0.3, 0.15);
+  // só no celular (tela 8): solta a ponta e anda até o canto de baixo, com o mesmo andar do resto do site
+  const dx = PORTA_POST_CEL.x - MAO_POST.x;
+  const dy = PORTA_POST_CEL.y - MAO_POST.y;
+  const trecho = Math.hypot(dx, dy);
+  const ANDA = SAI + VIAGEM + 0.5;
+  if (composicaoCelular()) {
+    const m = () => obterMoody(moodySvg);
+    tl.call(() => m()?.irPara('solto', { ms: 400 }), [], ANDA);
+    const volto = { f: 0 };
+    tl.to(
+      volto,
+      {
+        f: 1,
+        duration: 1,
+        ease: geoAllDay,
+        onUpdate: () => {
+          volta = volto.f;
+          levar(s);
+          // andando de volta: a direção é do canto para a porta, invertida
+          m()?.caminhar(volta * trecho, trecho, -dx, -dy);
+        },
+        onComplete: () => {
+          m()?.caminhar();
+          m()?.irPara('contente');
+        },
+      },
+      ANDA,
+    );
+  }
 
   const b = pronto(tl);
   levar(0); // o estado de antes: o Moody com a mão na porta do Texto #1
   b.finalizar = () => {
+    if (composicaoCelular()) volta = 1;
     levar(1);
     encaixar();
+    if (composicaoCelular()) obterMoody(moodySvg)?.ficarEntre('contente', 'contente', 0);
   };
   return b;
 }

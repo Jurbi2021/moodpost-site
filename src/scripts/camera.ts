@@ -8,6 +8,7 @@
 // tempo com `scrub: 0.5` (a câmera alcança a rolagem em meio segundo).
 // Sem movimento reduzido e sem JavaScript, nada disto existe: a página é a do passo 4.
 
+import { secaoVista } from './cookies.ts';
 import { geoAllDay, freioLongo, pico, picoSuave, suave, estalo, passaEVolta } from './curvas.ts';
 import { obterMoody } from './moody.ts';
 import { mascarar } from './defora.ts';
@@ -164,6 +165,14 @@ function restaurarSecao(topo: (id: string) => number | null) {
 }
 // sem câmera (modo aberto) a seção é só um bloco da página
 if (modo === 'aberto') {
+  // as seções abertas, uma embaixo da outra: a seção vale como vista ao cruzar a faixa do meio da tela
+  const faixa = new IntersectionObserver(
+    (lista) => {
+      for (const l of lista) if (l.isIntersecting) secaoVista(l.target.id);
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  for (const sec of document.querySelectorAll<HTMLElement>('main .secao[id]')) faixa.observe(sec);
   history.scrollRestoration = 'manual';
   addEventListener('load', () => restaurarSecao((id) => document.getElementById(id)?.offsetTop ?? null));
 }
@@ -414,6 +423,14 @@ async function iniciar() {
         },
       });
     }
+    // a parada assentou: o evento `secao_vista` (só para quem aceitou os cookies). Um salto do mapa só conta a
+    // parada de chegada, e não as que ele atravessa.
+    ScrollTrigger.create({
+      trigger: e.sec,
+      start: () => `top+=${e.fAssenta * percursoDe()} top`,
+      onEnter: () => (!salto || salto === e) && secaoVista(e.p.id),
+      onEnterBack: () => (!salto || salto === e) && secaoVista(e.p.id),
+    });
     if (prox) {
       const apaga = e.p.moodySaiJunto ? null : e.wrap; // o Publicado leva o Moody junto, na viagem
       // a conexão que ele segura sai e volta junto com ele, na mesma opacidade (item 5)

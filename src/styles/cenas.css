@@ -1843,3 +1843,27 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     box-sizing: border-box;
   }
 }
+
+/* O link do fecho que abre o aviso de cookies de novo (só existe com o ID do GA4 no build) */
+.link-cookies {
+  margin: calc(-4 * var(--u)) 0 0;
+  font-size: calc(14 * var(--u));
+}
+.link-cookies button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--t-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .link-cookies button:hover {
+    color: var(--t-text);
+  }
+}

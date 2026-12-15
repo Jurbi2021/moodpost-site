@@ -1,0 +1,112 @@
+---
+// A política de privacidade do site (quadros 2 e 5 de design/telas/cookies.dc.html). O texto vem de
+// docs/privacidade.md, lido no build: a revisão do Jurgen entra editando o .md, sem mexer aqui.
+// O `noindex` vem do Base e vale enquanto o site estiver no endereço de teste.
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import { corpoDaPagina, paraHtml } from '../scripts/markdown-simples.ts';
+import { idValido } from '../scripts/cookies-regras.ts';
+import fonte from '../../docs/privacidade.md?raw';
+
+const { titulo, html } = paraHtml(corpoDaPagina(fonte));
+const comCookies = idValido(import.meta.env.PUBLIC_GA_ID);
+---
+<Base title={`${titulo}, Moodpost`} description="Como o site do Moodpost trata os seus dados: o que ele coleta, os cookies e como mudar a sua escolha.">
+  <Cabecalho href="/" />
+  <main class="privacidade">
+    <article class="texto" set:html={html} />
+    {comCookies && (
+      <p class="mudar"><button type="button" data-abrir-cookies>Privacidade e cookies</button></p>
+    )}
+  </main>
+</Base>
+
+<style is:global>
+  body:has(.privacidade) {
+    background-image: radial-gradient(var(--canvas-dot) 1.6px, transparent 1.6px);
+    background-size: 28px 28px;
+  }
+  .privacidade {
+    box-sizing: border-box;
+    width: min(680px, 100%);
+    margin: 0 auto;
+    padding: 120px 24px 96px;
+  }
+  .privacidade h1 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 450;
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+  .privacidade .atualizacao {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .privacidade h2 {
+    margin: 28px 0 8px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .privacidade p,
+  .privacidade li {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .privacidade p {
+    margin: 0 0 10px;
+    color: var(--text-muted);
+  }
+  .privacidade h1 + .atualizacao + p {
+    margin-top: 18px;
+    color: var(--text);
+  }
+  .privacidade ul {
+    margin: 0 0 10px;
+    padding-left: 22px;
+    color: var(--text-muted);
+  }
+  .privacidade li {
+    margin-bottom: 6px;
+  }
+  .privacidade strong {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .privacidade a {
+    color: var(--text);
+  }
+  .privacidade code {
+    font-size: 0.9em;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .privacidade .mudar {
+    margin: 32px 0 0;
+  }
+  .privacidade .mudar button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  @media (max-width: 1199px) {
+    .privacidade {
+      padding: 100px 20px 96px;
+    }
+    .privacidade h1 {
+      font-size: 30px;
+    }
+  }
+</style>

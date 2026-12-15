@@ -173,6 +173,10 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - Entra por opacity (Suave) depois que a abertura assenta, e sai do mesmo jeito na escolha. Com movimento reduzido, aparece e some na hora. Sem JavaScript, o aviso não aparece, porque sem JavaScript o Google Analytics também não carrega.
 - O fecho do fim ganha o link "Privacidade e cookies", que abre o aviso de novo. Recusar depois de aceitar para o Google Analytics e apaga os cookies dele.
 - Quadros em `design/telas/cookies.dc.html`.
+- **Como está feito (15/12/2026):** o ID da propriedade fica em `.env.production` (`PUBLIC_GA_ID`, commitado: o ID de um GA4 não é segredo e aparece no HTML). Sem ele o aviso, o link do fim e o script do Google não entram na página. A escolha fica no `localStorage` (`moodpost-cookies`). O Aceitar é o único ponto que baixa o `gtag.js` (`src/scripts/cookies.ts`); o Recusar liga `ga-disable-<ID>` e apaga `_ga` e `_ga_<ID>` em todos os domínios possíveis. O aviso espera a abertura assentar.
+- **Tráfego de teste:** fora de `moodpost.com.br` e `www.moodpost.com.br` (workers.dev, localhost, preview) o `config` vai com `debug_mode: true`, e esses acessos caem no filtro de tráfego de desenvolvedor do GA4. O filtro é ativado pelo Jurgen na propriedade.
+- **O evento `secao_vista`** (`secao_id`: abertura, de-fora, criar, midia, texto, post, publicado, numeros, fim) sai na primeira vez que cada seção assenta, só para quem aceitou. Quem aceita no meio da página recebe a seção que está na tela, e nenhuma das que viu antes de aceitar. Um salto do mapa só conta a seção de chegada. Sem câmera (movimento reduzido), conta ao cruzar a faixa do meio da tela.
+- A página `/privacidade` lê o texto de `docs/privacidade.md` no build (a nota do rascunho, antes do primeiro `---`, não vai para a página).
 
 ## O mapa do passeio
 

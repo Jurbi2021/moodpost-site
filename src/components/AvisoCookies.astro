@@ -1,0 +1,127 @@
+---
+// O aviso de cookies (quadros 1 e 3 de design/telas/cookies.dc.html). Só existe se o build tem o ID do GA4:
+// sem ele, nada do aviso nem do Google vai para a página. Nasce escondido: sem JavaScript ele não aparece,
+// e sem JavaScript o Google Analytics também não carrega.
+import { idValido } from '../scripts/cookies-regras.ts';
+const id = import.meta.env.PUBLIC_GA_ID;
+---
+{
+  idValido(id) && (
+    <>
+      <div class="aviso-cookies" data-aviso-cookies data-ga-id={id} role="region" aria-label="Aviso de cookies" tabindex="-1" hidden>
+        <p>
+          Usamos cookies do Google Analytics para saber quantas pessoas visitam o site e de onde vêm. Eles só carregam se
+          você aceitar. <a href="/privacidade">Política de privacidade</a>
+        </p>
+        <div class="aviso-botoes">
+          <button type="button" data-cookies-recusar>Recusar</button>
+          <button type="button" data-cookies-aceitar>Aceitar</button>
+        </div>
+      </div>
+      <script>
+        import '../scripts/cookies.ts';
+      </script>
+    </>
+  )
+}
+
+<style is:global>
+  /* Uma faixa embaixo, no centro. Entra e sai só por opacity (Suave); com movimento reduzido, na hora. */
+  .aviso-cookies {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 40;
+    width: 720px;
+    max-width: calc(100vw - 24px);
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-radius: 16px;
+    background: var(--chrome);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 30px 80px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .aviso-cookies[hidden] {
+    display: none;
+  }
+  .aviso-cookies.visivel {
+    opacity: 1;
+  }
+  .aviso-cookies:focus {
+    outline: none;
+  }
+  .aviso-cookies:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .aviso-cookies p {
+    margin: 0;
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .aviso-cookies p a {
+    color: var(--text);
+  }
+  .aviso-botoes {
+    display: flex;
+    gap: 8px;
+  }
+  .aviso-botoes button {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 450;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    .aviso-botoes button:hover {
+      background: var(--surface-2);
+    }
+  }
+  @media (max-width: 1199px) {
+    /* em coluna, com a largura da tela menos 12 px de cada lado; os botões lado a lado */
+    .aviso-cookies {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: auto;
+      max-width: none;
+      transform: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .aviso-cookies p {
+      font-size: 13px;
+    }
+    .aviso-botoes button {
+      flex: 1;
+      height: 40px;
+    }
+    /* nas seções com a barra do mapa (38 px, a 12 px da borda), o aviso fica logo acima dela */
+    html:has(.mapa[data-visivel]) .aviso-cookies {
+      bottom: 62px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aviso-cookies {
+      transition: none;
+    }
+  }
+</style>

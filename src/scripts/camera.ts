@@ -1139,7 +1139,7 @@ function trocarEstado(tl: Timeline, partes: Element[], em: number) {
 }
 
 /** onde a mão do Moody está no desenho do Post (quadro 6): é dali que o deslocamento dele é contado */
-const MAO_POST = { x: 460, y: 583.2 };
+const MAO_POST = composicaoCelular() ? { x: 180, y: 415 } : { x: 460, y: 583.2 }; // no celular, a porta do Post fica em (180, 415)
 
 /**
  * O Post: o node entra como Rascunho; a conexão da imagem se desenha até a entrada; o Moody entra e leva a

@@ -1395,7 +1395,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   html:not(.camera-forcada) #criar [data-imagem-ia] {
     --uc: calc(0.76 * var(--u));
   }
-  html:not(.camera-forcada) :is(#de-fora, #criar) .linhas-largo {
+  html:not(.camera-forcada) :is(#de-fora, #criar, #post) .linhas-largo {
     display: none;
   }
   /* sem a câmera (movimento reduzido, sem JavaScript, celular deitado) os dois momentos ficam empilhados */
@@ -1409,11 +1409,11 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     --h2-stretch: 100%;
   }
 }
-:is(#de-fora, #criar) .linhas-cel {
+:is(#de-fora, #criar, #post) .linhas-cel {
   display: none;
 }
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) :is(#de-fora, #criar) .linhas-cel {
+  html:not(.camera-forcada) :is(#de-fora, #criar, #post) .linhas-cel {
     display: block;
   }
 }
@@ -1547,5 +1547,68 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 6;
     overflow: hidden;
+  }
+}
+
+/* o Post (tela 8) e o Publicado (tela 9) no celular */
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) :is(#post, #publicado) .cena {
+    --tx-l: 24;
+    --tx-y: 76;
+    --tx-w: 342;
+    --tx-gap: 10;
+    --h2-s: 30;
+    --h2-lh: 1.06;
+    --p-s: 15;
+    --p-lh: 1.5;
+    --p-mw: 342;
+  }
+  html:not(.camera-forcada) #post .cena {
+    --e1-x: 14;
+    --e1-y: 300;
+    --e2-x: 14;
+    --e2-y: 480;
+    --en-w: 148;
+    --en-img: 93;
+    --np-x: 180;
+    --np-y: 392;
+    --np-w: 196;
+    --mo-x: 57;
+    --mo-y: 429;
+    --moody-w: 123;
+    --moody-h: 70;
+  }
+  html:not(.camera-forcada) #publicado .cena {
+    --pb-x: 40;
+    --pb-y: 248;
+    --pb-w: 310;
+    --mo-x: 246;
+    --mo-y: 410;
+    --moody-w: 116;
+    --moody-h: 66;
+    --cl-x: 24;
+    --cl-y: 500;
+    --cl-w: 342;
+    --cl-hy: 10;
+    --cl-hx: 14;
+    --cd-h: 150;
+    --cd-p: 10;
+    --cd-g: 8;
+  }
+  /* sem as prévias das redes no celular (15/12/2026) */
+  html:not(.camera-forcada) #post [data-previa] {
+    display: none;
+  }
+  /* o calendário mostra só qua, qui e sex */
+  html:not(.camera-forcada) #publicado :is([data-dia='seg'], [data-dia='ter'], [data-dia='sab'], [data-dia='dom']) {
+    display: none !important;
+  }
+  html:not(.camera-forcada) #publicado [data-dia='qua'] {
+    border-left: 0;
+  }
+}
+@media (max-width: 639px) {
+  html:not(.camera-forcada) :is(#post, #publicado) .cena {
+    --h2-stretch: 100%;
   }
 }

@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/cenas.css';
@@ -11,6 +12,16 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, noindex = false } = Astro.props;
+
+// O endereço de verdade da página (o canonical e o og:url apontam sempre para o domínio, mesmo vistos no
+// workers.dev). A 404 não tem canonical.
+const endereco = new URL(Astro.url.pathname, Astro.site).href;
+
+// A imagem de compartilhamento (1200 × 630) e o ícone do iPhone (180 × 180) vêm do planejamento. O lugar está
+// pronto: basta pôr `og.png` (ou `og.jpg`) e `apple-touch-icon.png` em `public/`, e as tags entram sozinhas.
+const arquivoOg = ['og.png', 'og.jpg'].find((f) => existsSync(`public/${f}`));
+const imagemOg = arquivoOg ? new URL(`/${arquivoOg}`, Astro.site).href : null;
+const temIconeApple = existsSync('public/apple-touch-icon.png');
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -22,6 +33,20 @@ const { title, description, noindex = false } = Astro.props;
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0C0C0E" />
     {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={endereco} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Moodpost" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={endereco} />}
+    {imagemOg && <meta property="og:image" content={imagemOg} />}
+    {imagemOg && <meta property="og:image:width" content="1200" />}
+    {imagemOg && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={imagemOg ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imagemOg && <meta name="twitter:image" content={imagemOg} />}
     <!-- A abertura toca uma vez ao carregar e a câmera usa a pista longa de cada seção. As classes
          nascem aqui, antes da primeira pintura, para a página não pular quando o script chegar; se o
          script não chegar, elas caem sozinhas (3 s a abertura, 5 s a câmera). -->
@@ -39,6 +64,7 @@ const { title, description, noindex = false } = Astro.props;
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {temIconeApple && <link rel="apple-touch-icon" href="/apple-touch-icon.png" />}
     <link
       rel="preload"
       href="/fonts/archivo-latin-wdth100-125-wght300-500.woff2"

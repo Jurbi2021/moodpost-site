@@ -117,12 +117,18 @@ Com `prefers-reduced-motion`, o site continua inteiro, só que parado:
 
 ## No celular
 
-O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros do celular ainda serão desenhados; as regras que já valem:
+O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `design/telas/trailer-celular.dc.html` (doze telas em 390 × 844, desenhadas em 15/12/2026, a aprovar pelo Jurgen). As regras:
 
 - Sem hover, o que era do mouse passa para a rolagem e o toque: os olhos do Moody acompanham a direção da rolagem, o contorno do post acende quando a linha chega perto dele na rolagem, e o nome do fim se molda com o dedo e volta quando ele sai, sem prender a rolagem da página (nada de `touch-action: none` na seção).
 - A grade que acende e o deslocamento dos nodes do fundo ficam desligados.
 - Menos nodes no fundo, e nenhum desfocado se o aparelho sofrer (desfoque pesa).
-- O mapa do passeio vira uma barra fina embaixo.
+- O mapa do passeio vira uma barra fina embaixo, com os três passos (Mídia, Texto e Post). Tocar nela abre o mapa como uma lista, por cima da seção, com o item atual marcado; tocar num item leva a ele, e Fechar volta. A lista abre e fecha por opacity (Suave).
+- Cada seção tem o texto em cima e o canvas embaixo. As linhas continuam presas às portas, como no app, e os nodes que não cabem entram pela borda esquerda.
+- Na abertura, a rolagem leva a linha até o post: o contorno acende e o anel pulsa na porta, como no desktop. Tocar no anel faz o encaixe, como o botão "Ligar a imagem ao post".
+- Na Mídia e no Texto, a lista lateral vira uma lista embaixo do canvas, com o item ativo aberto e o corpo pela mesma exceção de altura do desktop. A rolagem avança item a item, e tocar num item leva a ele.
+- No Post, as três prévias ficam lado a lado, em tamanho menor, embaixo do post.
+- Nos números, os cards ficam em coluna, o Trocar fica sempre à vista, e a lista do Trocar abre por cima do card, desde o topo.
+- No fim, o nome fica numa linha só, menor, com as alças e o selo proporcionais ao tamanho; a grade não reage.
 
 ## A lista lateral (Mídia e Texto)
 

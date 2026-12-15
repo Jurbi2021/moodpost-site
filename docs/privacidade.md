@@ -8,7 +8,7 @@ Antes de publicar: trocar a data da última atualização pela do dia, e conferi
 
 ## Política de privacidade do site
 
-Última atualização: [data do dia de pôr no ar].
+Última atualização: 15/12/2026.
 
 Esta política vale para o site moodpost.com.br. O app Moodpost, em app.moodpost.com.br, tem a política própria, em app.moodpost.com.br/privacidade.
 

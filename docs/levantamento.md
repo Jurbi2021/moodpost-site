@@ -144,7 +144,7 @@ A marca usa só a Archivo, com `wdth` de 62 a 125 e `wght` de 100 a 900 (o `desi
 7. **Tirar o `noindex`** da página (ele vale só para o endereço de teste, e não pode ir ao ar no domínio).
 8. **Tirar os parâmetros de teste da câmera** (`?camera=1`, que força a câmera em qualquer largura, e `&fps=1`, o contador de quadros): o `src/scripts/diagnostico.ts`, o teste de `camera-forcada` no `<head>` de `Base.astro` e em `camera.ts`, e as regras `html:not(.camera-forcada)` do `cenas.css`. Entraram no passo 5 e ficam até o passo do celular (mudança do Jurgen em 11/12/2026, para ele testar cada parada nova no celular); continuam na lista do dia de pôr no ar.
 9. **O Google Analytics:** criar a propriedade do GA4 para o `moodpost.com.br` (retenção de 14 meses, Google signals e o compartilhamento de dados desligados), pôr o ID no site, conferir que nada do Google carrega antes do Aceitar, e conectar a propriedade nas Integrações do app.
-10. **A página de privacidade do site** no ar em `moodpost.com.br/privacidade`, com o texto revisado pelo Jurgen (`docs/privacidade.md`) e a data de atualização do dia. A do app continua em `app.moodpost.com.br/privacidade`, sem mudança.
+10. **A página de privacidade do site** no ar em `moodpost.com.br/privacidade`, com o texto revisado pelo Jurgen (`docs/privacidade.md`, aprovado em 15/12/2026). A do app continua em `app.moodpost.com.br/privacidade`, sem mudança.
 11. Depois: `sitemap.xml` e `robots.txt`, o título e a descrição de cada página, e o texto "em breve" no lugar do "Quero usar".
 
 Não verificado: o comportamento exato de uma Redirect Rule da raiz junto de um domínio personalizado novo na mesma zona. O ensaio num subdomínio de teste (por exemplo `teste.moodpost.com.br`) tira a dúvida sem risco para o app.

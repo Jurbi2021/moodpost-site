@@ -1123,8 +1123,8 @@ function criar(c: Contexto): Brinquedo | null {
   });
   tl.fromTo(noTexto, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: estalo, immediateRender: false }, comecaTexto);
   tl.fromTo(naFoto, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: estalo, immediateRender: false }, comecaFoto);
-  // o desenho da foto só existe com o resultado, para nada aparecer pelos cantos do "Gerando"
-  tl.from(foto.querySelectorAll('circle, path'), { opacity: 0, duration: 0.3, ease: estalo }, comecaFoto);
+  // a arte da foto só existe com o resultado, para nada aparecer pelos cantos do "Gerando"
+  tl.from(foto.querySelectorAll('picture'), { opacity: 0, duration: 0.3, ease: estalo }, comecaFoto);
   const relogio = { t: 0 };
   tl.fromTo(relogio, { t: 0 }, { t: FIM, duration: FIM, ease: 'none', onUpdate: () => aplicar(relogio.t) }, 0);
 

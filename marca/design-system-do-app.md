@@ -117,5 +117,5 @@ Movimento só existe quando ajuda a pessoa a entender o que aconteceu: de onde a
 
 - A marca é um quadrado arredondado com uma paisagem simples e um ponto em `accent`. Use `design/assets/moodpost-mark-on-dark.svg` sobre fundos escuros e `moodpost-mark-on-light.svg` sobre fundos claros.
 - Ao lado da marca, o nome "Moodpost" em `heading` no cabeçalho, ou em `wordmark` expandido em peças maiores.
-- O slogan é "Do moodboard ao post.", em `tagline`.
+- O slogan é "Planeje e agende seus posts num canvas.", em `tagline` (trocado pelo Jurgen em 15/12/2026; antes, "Do moodboard ao post.").
 - O favicon é a marca num SVG só, que troca as cores entre as duas versões com `prefers-color-scheme` dentro do próprio arquivo.

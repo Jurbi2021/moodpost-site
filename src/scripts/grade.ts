@@ -1,5 +1,5 @@
 // A grade que acende em volta do cursor (docs/movimento.md, item 6), em todas as seções com o fundo
-// de pontos. Uma janela de 170 px de raio segue o cursor com atraso; a grade clara fica parada dentro
+// de pontos (no fim, quem faz a grade é nome.ts). Uma janela de 170 px de raio segue o cursor com atraso; a grade clara fica parada dentro
 // dela (a janela e a grade andam em sentidos contrários), então só se move `transform`. A cor dos
 // pontos acesos vem de `--luz-cor` da seção. Só com mouse, e sem movimento reduzido.
 // Um laço de requestAnimationFrame para todas as seções, que só roda enquanto o cursor está numa.
@@ -22,7 +22,7 @@ interface Palco {
 
 function iniciar() {
   const palcos: Palco[] = [];
-  for (const cena of document.querySelectorAll<HTMLElement>('.secao .cena')) {
+  for (const cena of document.querySelectorAll<HTMLElement>('.secao:not(#fim) .cena')) {
     const luz = document.createElement('div');
     luz.className = 'luz';
     luz.setAttribute('aria-hidden', 'true');

@@ -137,6 +137,9 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - Celular deitado (mais largo que alto, com menos de 600 px de altura) e movimento reduzido ficam no modo aberto: as seções uma embaixo da outra, cada uma com o quadro do celular já no estado final. Em pé, nunca cai no modo aberto por falta de altura (as barras do navegador comem altura).
 - A conta está em `src/scripts/modo.ts` (e repetida no script inline do `<head>`, `Base.astro`). Se a janela muda de modo, a página recarrega.
 - Sem JavaScript, o quadro da abertura mostra a linha parada na mão do Moody (tela 1), sem o anel.
+- "O que vem de fora" no celular: o texto fica parado em cima, e dois grupos (`data-m`) dividem o canvas. A rolagem, por uma janela da pista entre o assentar e a saída, tira o primeiro (a arte e o plugin) por opacity e põe o segundo (a conversa, o painel do Moody e o Moody), com a linha do chat nascendo pelo comprimento. O convite ao clique acompanha o momento: o Enviar no primeiro, o Aceitar no segundo. Sem a câmera (movimento reduzido, sem JavaScript, celular deitado) os dois momentos ficam empilhados, um embaixo do outro. O chat tem uma frase mais curta no celular (a do desenho).
+- O Criar no celular: a ideia à esquerda e os dois nodes de IA empilhados à direita, a 76% do tamanho, com ligações de alças curtas (14 px).
+- Os nodes e as linhas de cada seção do celular são medidos na tela como no desktop (`conexoes.ts`); cada composição tem o seu conjunto de linhas (`linhas-largo` e `linhas-cel`), e o que não vale é tirado no carregamento.
 
 ## A lista lateral (Mídia e Texto)
 

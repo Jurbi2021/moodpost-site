@@ -5,6 +5,10 @@
 // o tamanho muda.
 
 import { caminhoComDesvio, caminhoConexao, caminhoVertical, type Ponto } from './conexao.ts';
+import { composicaoCelular, desenhoAtual } from './modo.ts';
+
+const celular = composicaoCelular();
+const DES = desenhoAtual();
 
 interface Caixa {
   x: number;
@@ -27,7 +31,8 @@ const entrada = (bloco: string) => `${bloco} [data-porta-entrada]`;
 const portas = (m: Medir, de: string, para: string): string | null => {
   const a = m(de);
   const b = m(para);
-  return a && b ? caminhoConexao(meio(a), meio(b)) : null;
+  // no celular os nodes ficam a poucos pixels um do outro: as alças são curtas
+  return a && b ? caminhoConexao(meio(a), meio(b), 0, celular ? 14 : undefined) : null;
 };
 
 const DESVIO = { lado: 10, baixo: 125 }; // a folga da linha em volta do Texto IA
@@ -41,6 +46,8 @@ const CENAS: Record<string, Ligacoes> = {
   criar: {
     'texto-ia': (m) => portas(m, saida('ideia'), '[data-porta-entrada="texto-ia"]'),
     'imagem-ia': (m) => {
+      // no celular os dois nodes de IA ficam empilhados, e a linha é direta
+      if (celular) return portas(m, saida('ideia'), '[data-porta-entrada="imagem-ia"]');
       const a = m(saida('ideia'));
       const b = m('[data-porta-entrada="imagem-ia"]');
       const no = m('[data-texto-ia]');
@@ -58,6 +65,7 @@ const CENAS: Record<string, Ligacoes> = {
     plugin: (m) => {
       const a = m('[data-passo="plugin"]');
       const b = m('[data-passo="no"]');
+      if (a && b && celular) return caminhoVertical(borda(a, 0.5, 1), borda(b, 0.5, 0)); // o node entra embaixo do plugin
       return a && b ? caminhoConexao(borda(a, 1, 0.5), borda(b, 0, 0.5)) : null;
     },
   },
@@ -72,12 +80,14 @@ export const desenharConexoes = (id: string) => desenhos.get(id)?.();
 for (const [id, ligacoes] of Object.entries(CENAS)) {
   const cena = document.querySelector<HTMLElement>(`#${id} .cena`);
   if (!cena) continue;
+  // cada composição tem o seu conjunto de linhas (a outra só serve a quem está sem JavaScript)
+  cena.querySelector(celular ? '.linhas-largo' : '.linhas-cel')?.remove();
 
   const desenhar = () => {
     // no mergulho o node cresce, e a linha (que já está saindo) fica onde estava
     if (cena.classList.contains('mergulhando')) return;
     const r = cena.getBoundingClientRect();
-    const u = r.width / 1440;
+    const u = r.width / DES.w;
     if (!u) return;
     const medir: Medir = (seletor) => {
       const c = cena.querySelector(seletor)?.getBoundingClientRect();

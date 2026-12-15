@@ -216,6 +216,8 @@ function paradasDoModo(): Parada[] {
 /** O que muda de tempo no celular, onde a câmera desce na vertical (alturas de tela de rolagem). */
 const CELULAR: Record<string, Partial<Parada>> = {
   abertura: { permanencia: 1.2 }, // a rolagem leva a ponta do Moody até perto do Post
+  'de-fora': { permanencia: 2 }, // os dois momentos: o Figma, depois o MCP
+  criar: { permanencia: 1.4 },
 };
 
 async function iniciar() {
@@ -701,6 +703,7 @@ function aberturaCelular(c: Contexto): Brinquedo | null {
 
 /** "O que vem de fora": a arte, o plugin e a conversa chegam; a linha do chat nasce até o painel do Moody. */
 function deFora(c: Contexto): Brinquedo | null {
+  if (composicaoCelular()) return deForaCelular(c);
   const { gsap, cena } = c;
   const q = (s: string) => cena.querySelector<HTMLElement>(s);
   const passo = (n: string) => q(`[data-passo="${n}"]`);
@@ -726,6 +729,59 @@ function deFora(c: Contexto): Brinquedo | null {
   // depois de a linha chegar: o painel e o Moody entram juntos, ele já segurando a ponta
   sobe([pedido], 1.9);
   tl.from(moodySvg, { y: () => ENTRADA.y * c.u(), opacity: 0, duration: ENTRADA.duracao, ease: freioLongo }, 1.9);
+  return pronto(tl);
+}
+
+/**
+ * "O que vem de fora" no celular (telas 3 e 4): dois momentos no mesmo quadro. O texto fica parado em cima, e
+ * só o canvas troca: primeiro a arte e o plugin (o Enviar pulsando), depois, ao rolar, a conversa com a
+ * sua IA e o painel do Moody (o Aceitar pulsando). A troca anda com a rolagem (scrub), por opacity.
+ */
+function deForaCelular(c: Contexto): Brinquedo | null {
+  const { gsap, cena, sec } = c;
+  const q = (s: string) => cena.querySelector<HTMLElement>(s);
+  const passo = (n: string) => q(`[data-passo="${n}"]`);
+  const texto = [...cena.querySelectorAll<HTMLElement>('[data-texto] > h2, [data-texto] > p')];
+  const m1 = q('[data-m="1"]');
+  const m2 = q('[data-m="2"]');
+  const figma = passo('figma');
+  const plugin = passo('plugin');
+  const chat = passo('chat');
+  const pedido = passo('pedido');
+  const linha = cena.querySelector<SVGPathElement>('[data-linha="chat"]');
+  const moodySvg = q('[data-moody-wrap] svg');
+  if (!m1 || !m2 || !figma || !plugin || !chat || !pedido || !linha || !moodySvg) return null;
+  const mensagens = [...chat.querySelectorAll<HTMLElement>('span')].filter((s) => s.style.alignSelf);
+  const y = () => ENTRADA.y * c.u();
+
+  // 1. ao chegar, por tempo: o texto e o primeiro momento entram
+  const tl = gsap.timeline({ paused: true });
+  const sobe = (els: HTMLElement[], em: number) =>
+    tl.from(els, { y, opacity: 0, duration: ENTRADA.duracao, ease: freioLongo, stagger: ENTRADA.intervalo }, em);
+  sobe(texto, 0);
+  sobe([figma, plugin], 0.25);
+
+  // 2. ao rolar: o primeiro momento sai e o segundo entra (uma janela da pista, entre o fim do assentar e a saída)
+  sec.dataset.momento = '1';
+  const de = c.fimDoAssentar + 0.35 * (c.inicioDaSaida - c.fimDoAssentar);
+  const ate = c.fimDoAssentar + 0.7 * (c.inicioDaSaida - c.fimDoAssentar);
+  const troca = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: sec, start: () => c.ponto(de), end: () => c.ponto(ate), scrub: 0.5, invalidateOnRefresh: true },
+    onUpdate: () => {
+      const m = troca.progress() >= 0.5 ? '2' : '1';
+      if (sec.dataset.momento === m) return;
+      sec.dataset.momento = m;
+      sec.dispatchEvent(new Event('momento')); // o convite ao clique passa do Enviar para o Aceitar (defora.ts)
+    },
+  });
+  troca.to(m1, { autoAlpha: 0, duration: 0.25 }, 0);
+  troca.fromTo(m2, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, 0.2);
+  troca.from(chat, { y, opacity: 0, duration: 0.25, ease: freioLongo }, 0.2);
+  troca.from(mensagens, { y, opacity: 0, duration: 0.2, ease: freioLongo, stagger: 0.06 }, 0.4);
+  nascer(troca, mascarar(linha), 0.6, 0.25);
+  troca.from(pedido, { y, opacity: 0, duration: 0.25, ease: freioLongo }, 0.85);
+  troca.from(moodySvg, { y, opacity: 0, duration: 0.25, ease: freioLongo }, 0.85);
   return pronto(tl);
 }
 

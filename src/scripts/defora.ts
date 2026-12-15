@@ -5,6 +5,7 @@
 // hora e o Moody fica parado na pose de apresentar.
 
 import { Moody, obterMoody } from './moody.ts';
+import { desenhoAtual } from './modo.ts';
 
 const FREIO_LONGO = 'cubic-bezier(0.35, 0, 0, 1)';
 const ENTRA_MS = 600;
@@ -61,12 +62,16 @@ function iniciar(sec: HTMLElement) {
   anel.setAttribute('aria-hidden', 'true');
   let respondido = false;
   const convidar = () => {
-    const alvo = enviar.dataset.estado !== 'enviado' ? enviar : respondido ? null : aceitar;
+    // no celular, com a câmera, a seção tem dois momentos (o Figma, depois o MCP): o convite é do que está à vista
+    const m = sec.dataset.momento;
+    const alvo =
+      m === '2' ? (respondido ? null : aceitar) : m === '1' ? (enviar.dataset.estado !== 'enviado' ? enviar : null) : enviar.dataset.estado !== 'enviado' ? enviar : respondido ? null : aceitar;
     for (const b of [enviar, aceitar]) b.toggleAttribute('data-convite', b === alvo);
     if (!alvo) anel.remove();
     else if (anel.parentElement !== alvo) alvo.append(anel);
   };
   new IntersectionObserver(([e]) => sec.classList.toggle('fora', !e.isIntersecting)).observe(q('.cena'));
+  sec.addEventListener('momento', convidar); // camera.ts avisa quando a rolagem troca de momento
 
   const bloco = (qual: 'pedido' | 'aceito' | 'recusado') => {
     for (const el of sec.querySelectorAll<HTMLElement>('[data-bloco]')) el.hidden = el.dataset.bloco !== qual;
@@ -104,7 +109,7 @@ function iniciar(sec: HTMLElement) {
     const como = { easing: FREIO_LONGO, duration: ENTRA_MS, fill: 'backwards' } as const;
     traco.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { ...como, delay: BOTAO_MS });
     traco.style.strokeDashoffset = '0';
-    const u = sec.querySelector<HTMLElement>('.cena')!.offsetWidth / 1440;
+    const u = sec.querySelector<HTMLElement>('.cena')!.offsetWidth / desenhoAtual().w;
     imagem.animate(
       [
         { opacity: 0, transform: `translateY(${16 * u}px)` },

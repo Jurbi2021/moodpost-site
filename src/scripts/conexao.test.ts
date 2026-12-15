@@ -36,3 +36,7 @@ test('as curvas novas saem de um ponto e chegam ao outro', () => {
   assert.ok(desvio.includes(' 880 640 C'), 'passa pelo ponto do desvio');
   assert.ok(desvio.endsWith(' 973 456'));
 });
+
+test('no celular, com alças curtas, bate com o desenho (tela 5)', () => {
+  assert.equal(caminhoConexao({ x: 148, y: 532 }, { x: 170, y: 373 }, 0, 14), 'M148 532 C162 532 156 373 170 373');
+});

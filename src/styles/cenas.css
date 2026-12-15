@@ -1345,3 +1345,102 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     color: var(--text-muted);
   }
 }
+
+/* o que vem de fora (telas 3 e 4) e o Criar (tela 5) no celular */
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) :is(#de-fora, #criar) .cena {
+    --tx-l: 24;
+    --tx-y: 76;
+    --tx-w: 342;
+    --tx-gap: 10;
+    --h2-s: 30;
+    --h2-lh: 1.06;
+    --p-s: 15;
+    --p-lh: 1.5;
+    --p-mw: 342;
+  }
+  html:not(.camera-forcada) #de-fora .cena {
+    --fg-x: 24;
+    --fg-y: 318;
+    --fg-w: 168;
+    --pl-x: 206;
+    --pl-y: 338;
+    --pl-w: 160;
+    --no-x: 206;
+    --no-y: 580;
+    --no-w: 160;
+    --ch-x: 24;
+    --ch-y: 300;
+    --ch-w: 290;
+    --pe-x: 140;
+    --pe-y: 500;
+    --pe-w: 226;
+    --mo-x: 14;
+    --mo-y: 590;
+    --moody-w: 134;
+    --moody-h: 76;
+  }
+  html:not(.camera-forcada) #criar .cena {
+    --id-x: 12;
+    --id-y: 452;
+    --id-w: 136;
+    --ta-x: 170;
+    --ta-y: 292;
+    --ia-x: 170;
+    --ia-y: 474;
+  }
+  /* os dois nodes de IA, menores (como no desenho, tela 5) */
+  html:not(.camera-forcada) #criar [data-texto-ia],
+  html:not(.camera-forcada) #criar [data-imagem-ia] {
+    transform: scale(0.76);
+    transform-origin: 0 0;
+  }
+  html:not(.camera-forcada) :is(#de-fora, #criar) .linhas-largo {
+    display: none;
+  }
+  /* sem a câmera (movimento reduzido, sem JavaScript, celular deitado) os dois momentos ficam empilhados */
+  html:not(.camera) #de-fora .cena {
+    --off2: 420;
+    height: calc(1130 * var(--u));
+  }
+}
+@media (max-width: 639px) {
+  html:not(.camera-forcada) :is(#de-fora, #criar) .cena {
+    --h2-stretch: 100%;
+  }
+}
+:is(#de-fora, #criar) .linhas-cel {
+  display: none;
+}
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) :is(#de-fora, #criar) .linhas-cel {
+    display: block;
+  }
+}
+
+/* os dois momentos do "O que vem de fora": cada um é um grupo; a câmera do celular troca um pelo outro */
+#de-fora [data-m] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#de-fora [data-m] > * {
+  pointer-events: auto;
+}
+html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* o texto do chat tem uma versão curta no celular (tela 4) */
+[data-so-celular] {
+  display: none;
+}
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) [data-so-largo] {
+    display: none;
+  }
+  html:not(.camera-forcada) [data-so-celular] {
+    display: inline;
+  }
+}

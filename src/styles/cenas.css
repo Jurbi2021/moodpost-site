@@ -1400,8 +1400,8 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   }
   /* sem a câmera (movimento reduzido, sem JavaScript, celular deitado) os dois momentos ficam empilhados */
   html:not(.camera) #de-fora .cena {
-    --off2: 420;
-    height: calc(1130 * var(--u));
+    --off2: 470;
+    height: calc(1180 * var(--u));
   }
 }
 @media (max-width: 639px) {

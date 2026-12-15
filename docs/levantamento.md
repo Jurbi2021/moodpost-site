@@ -240,4 +240,6 @@ Todo passo é testado no Chrome e no Firefox, além do que o passo pedir. O Fire
 
 ## Pendências para antes do dia de pôr no ar
 
+- **O celular (15/12/2026):** o passo do celular está feito em seis partes (modo, abertura e mapa; o que vem de fora e o Criar; Mídia e Texto; Post e Publicado; Números e Fim; desempenho e acabamento). Falta o teste no Samsung (Samsung Internet) e no iPhone, a conferência do sem JavaScript no aparelho, e decidir sobre o contador de quadros (`?fps=1`, `diagnostico.ts`), que ainda é temporário. Se o dedo no nome do fim parecer fraco, a força sobe para uns 14 px só no celular (hoje o deslocamento máximo é de uns 7 px, por causa da escala de 29,74%).
+
 - **A rolagem restaurada num ponto diferente quando a página é recarregada no meio de uma pista** (passo 5, 11/12/2026). O navegador restaura a posição de rolagem antes de a câmera medir as pistas (o `camera` nasce no `<head>`, mas o GSAP chega depois), então o recarregamento no meio do mergulho pode cair num ponto diferente do que a pessoa estava. A resolver antes do dia de pôr no ar: medir depois de as fontes e o GSAP chegarem e só então restaurar a posição, ou decidir que a página sempre recomeça do topo.

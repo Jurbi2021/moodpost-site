@@ -28,15 +28,13 @@ const { title, description } = Astro.props;
       (function () {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var h = document.documentElement;
-        var forcada = /[?&]camera=1(&|$)/.test(location.search);
         // o modo (a mesma conta de src/scripts/modo.ts): largo, celular ou aberto (sem câmera)
-        var celular = innerWidth < 1200 && !forcada;
+        var celular = innerWidth < 1200;
         if (celular && innerHeight < 600 && innerWidth > innerHeight) return;
         h.classList.add('js-abertura', 'camera');
         if (celular) h.classList.add('celular');
-        if (forcada) h.classList.add('camera-forcada');
         setTimeout(function () { h.classList.remove('js-abertura'); }, 3000);
-        setTimeout(function () { if (!window.__cameraPronta) h.classList.remove('camera', 'camera-forcada'); }, 5000);
+        setTimeout(function () { if (!window.__cameraPronta) h.classList.remove('camera'); }, 5000);
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

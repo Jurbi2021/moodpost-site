@@ -32,10 +32,10 @@ export function larguraDoDesenho(larguraDaJanela: number = innerWidth): number {
 
 /**
  * Qual composição vale (a mesma que o CSS escolhe por `@media (max-width: 1199px)`): a do celular abaixo
- * de 1200 px. O `?camera=1` força a do desktop numa janela estreita (teste).
+ * de 1200 px.
  */
 export function composicaoCelular(): boolean {
-  return innerWidth < LARGURA_LARGO && !/[?&]camera=1(&|$)/.test(location.search);
+  return innerWidth < LARGURA_LARGO;
 }
 
 /** O tamanho do desenho (em pixels do desenho) da composição que está valendo. */

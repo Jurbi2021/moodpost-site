@@ -99,7 +99,7 @@
 /* Telas estreitas das seções que ainda não têm o quadro do celular (sem `data-celular`): só o texto,
    em coluna. As ilustrações são decorativas e ficam de fora. */
 @container (max-width: 1199px) {
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena {
+  html .secao:not([data-celular]) .cena {
     --u: 1px;
     width: 100%;
     height: auto;
@@ -108,13 +108,13 @@
     gap: 28px;
     padding: 120px 24px 96px;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena::before {
+  html .secao:not([data-celular]) .cena::before {
     display: none;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena > :not([data-texto]):not(.nome-canvas):not(.nome-selo) {
+  html .secao:not([data-celular]) .cena > :not([data-texto]):not(.nome-canvas):not(.nome-selo) {
     display: none;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena > [data-texto] {
+  html .secao:not([data-celular]) .cena > [data-texto] {
     position: static !important;
     width: auto !important;
     max-width: 640px;
@@ -126,21 +126,21 @@
     text-align: left !important;
     align-items: flex-start !important;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena h1 {
+  html .secao:not([data-celular]) .cena h1 {
     font-size: clamp(34px, 9vw, 56px) !important;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena h2 {
+  html .secao:not([data-celular]) .cena h2 {
     font-size: clamp(28px, 7vw, 40px) !important;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena h3 {
+  html .secao:not([data-celular]) .cena h3 {
     margin: 0;
     font-size: clamp(28px, 7vw, 40px) !important;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena p {
+  html .secao:not([data-celular]) .cena p {
     font-size: 17px !important;
     max-width: none !important;
   }
-  html:not(.camera-forcada) .secao:not([data-celular]) .cena > .nome-fim {
+  html .secao:not([data-celular]) .cena > .nome-fim {
     display: block;
     width: 100% !important;
     height: auto !important;
@@ -1064,7 +1064,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
 }
 @container (max-width: 1199px) {
   /* em tela estreita a lista cobre o card inteiro, a partir do topo */
-  html:not(.camera-forcada) .pergunta .numeros-card.catalogo {
+  html .pergunta .numeros-card.catalogo {
     left: 0;
     top: 0;
     bottom: auto;
@@ -1123,7 +1123,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     height: 6px;
   }
 
-  html:not(.camera-forcada) [data-celular] .cena {
+  html [data-celular] .cena {
     --u: calc(min(100cqw, 480px) / 390);
     --sx: calc((100cqw - 390 * var(--u)) / 2);
     --sy: 0px;
@@ -1131,7 +1131,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     height: calc(844 * var(--u));
   }
   /* com a câmera, o quadro cabe na altura da tela (390 × 844 de proporção) */
-  html.camera.celular:not(.camera-forcada)
+  html.camera.celular
     :is(#abertura, #de-fora, #criar, #midia, #texto, #post, #publicado, #numeros, #fim)[data-celular]
     .cena {
     --u: calc(min(100cqw, 480px, 100svh * 390 / 844) / 390);
@@ -1139,11 +1139,11 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     --sy: calc((100svh - 844 * var(--u)) / 2);
   }
   /* as seções que ainda não têm o quadro do celular ficam como antes da câmera: um bloco de texto */
-  html.camera.celular:not(.camera-forcada)
+  html.camera.celular
     :is(#abertura, #de-fora, #criar, #midia, #texto, #post, #publicado, #numeros, #fim):not([data-celular]) {
     height: auto;
   }
-  html.camera.celular:not(.camera-forcada)
+  html.camera.celular
     :is(#abertura, #de-fora, #criar, #midia, #texto, #post, #publicado, #numeros, #fim):not([data-celular])
     .cena-wrap {
     position: static;
@@ -1151,7 +1151,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     display: block;
     overflow: clip;
   }
-  html.camera.celular:not(.camera-forcada)
+  html.camera.celular
     :is(#abertura, #de-fora, #criar, #midia, #texto, #post, #publicado, #numeros, #fim):not([data-celular])
     .cena {
     --u: 1px;
@@ -1159,7 +1159,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   }
 
   /* a abertura (telas 1 e 2) */
-  html:not(.camera-forcada) #abertura .cena {
+  html #abertura .cena {
     --tx-l: 24;
     --tx-y: 84;
     --tx-gap: 12;
@@ -1183,34 +1183,34 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     --moody-h: 96;
   }
   /* poucos nodes no fundo, e nenhum desfocado (o desfoque pesa) */
-  html:not(.camera-forcada) #abertura [data-fundo='1'],
-  html:not(.camera-forcada) #abertura [data-fundo='3'],
-  html:not(.camera-forcada) #abertura [data-fundo='5'] {
+  html #abertura [data-fundo='1'],
+  html #abertura [data-fundo='3'],
+  html #abertura [data-fundo='5'] {
     display: none;
   }
-  html:not(.camera-forcada) #abertura [data-fundo] {
+  html #abertura [data-fundo] {
     filter: none !important;
   }
-  html:not(.camera-forcada) #abertura [data-fundo='2'] {
+  html #abertura [data-fundo='2'] {
     --x: 262;
     --y: 336;
     --w: 170;
     --o: 0.13;
   }
-  html:not(.camera-forcada) #abertura [data-fundo='4'] {
+  html #abertura [data-fundo='4'] {
     --x: 232;
     --y: 742;
     --w: 150;
     --o: 0.12;
   }
-  html:not(.camera-forcada) #abertura .linha-largo,
-  html:not(.camera-forcada) #abertura [data-linha-extra] {
+  html #abertura .linha-largo,
+  html #abertura [data-linha-extra] {
     display: none;
   }
 }
 @media (max-width: 639px) {
   /* os títulos na largura normal, como o design system do app (`--stretch-ui`) */
-  html:not(.camera-forcada) #abertura .cena {
+  html #abertura .cena {
     --h1-stretch: 100%;
   }
 }
@@ -1218,7 +1218,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   display: none;
 }
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) #abertura .linha-cel {
+  html #abertura .linha-cel {
     display: inline;
   }
 }
@@ -1348,7 +1348,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
 
 /* o que vem de fora (telas 3 e 4) e o Criar (tela 5) no celular */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) :is(#de-fora, #criar) .cena {
+  html :is(#de-fora, #criar) .cena {
     --tx-l: 24;
     --tx-y: 76;
     --tx-w: 342;
@@ -1359,7 +1359,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     --p-lh: 1.5;
     --p-mw: 342;
   }
-  html:not(.camera-forcada) #de-fora .cena {
+  html #de-fora .cena {
     --no-img: 100;
     --fg-x: 24;
     --fg-y: 318;
@@ -1381,7 +1381,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     --moody-w: 134;
     --moody-h: 76;
   }
-  html:not(.camera-forcada) #criar .cena {
+  html #criar .cena {
     --id-x: 12;
     --id-y: 452;
     --id-w: 136;
@@ -1392,11 +1392,11 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   }
   /* os dois nodes de IA, a 76% do tamanho (tela 5): a unidade local `--uc` encolhe tudo o que há dentro,
      e o tamanho de verdade (offsetWidth) já é o menor, para o mergulho medir certo */
-  html:not(.camera-forcada) #criar [data-texto-ia],
-  html:not(.camera-forcada) #criar [data-imagem-ia] {
+  html #criar [data-texto-ia],
+  html #criar [data-imagem-ia] {
     --uc: calc(0.76 * var(--u));
   }
-  html:not(.camera-forcada) :is(#de-fora, #criar, #post) .linhas-largo {
+  html :is(#de-fora, #criar, #post) .linhas-largo {
     display: none;
   }
   /* sem a câmera (movimento reduzido, sem JavaScript, celular deitado) os dois momentos ficam empilhados */
@@ -1406,7 +1406,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   }
 }
 @media (max-width: 639px) {
-  html:not(.camera-forcada) :is(#de-fora, #criar) .cena {
+  html :is(#de-fora, #criar) .cena {
     --h2-stretch: 100%;
   }
 }
@@ -1414,7 +1414,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   display: none;
 }
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) :is(#de-fora, #criar, #post) .linhas-cel {
+  html :is(#de-fora, #criar, #post) .linhas-cel {
     display: block;
   }
 }
@@ -1428,7 +1428,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
 #de-fora [data-m] > * {
   pointer-events: auto;
 }
-html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
+html.camera.celular #de-fora [data-m='2'] {
   opacity: 0;
   visibility: hidden;
 }
@@ -1438,17 +1438,17 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
   display: none;
 }
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) [data-so-largo] {
+  html [data-so-largo] {
     display: none;
   }
-  html:not(.camera-forcada) [data-so-celular] {
+  html [data-so-celular] {
     display: inline;
   }
 }
 
 /* a Mídia (tela 6) e o Texto (tela 7) no celular: a ilustração em cima e a lista embaixo */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) :is(#midia, #texto) .cena {
+  html :is(#midia, #texto) .cena {
     --li-x: 24;
     --li-y: 420;
     --li-w: 342;
@@ -1462,7 +1462,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --rw-gap: 8;
     --rw-dot: 7;
   }
-  html:not(.camera-forcada) #midia .cena {
+  html #midia .cena {
     --fo-x: 32;
     --fo-y: 78;
     --fo-w: 168;
@@ -1492,7 +1492,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --moody-w: 113;
     --moody-h: 64;
   }
-  html:not(.camera-forcada) #texto .cena {
+  html #texto .cena {
     --tc-x: 24;
     --tc-y: 74;
     --tc-w: 300;
@@ -1517,19 +1517,19 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --moody-h: 58;
   }
   /* o node que espia no canto não é desfocado no celular (o desfoque pesa) */
-  html:not(.camera-forcada) #midia [data-proximo] {
+  html #midia [data-proximo] {
     filter: none !important;
   }
   /* o Texto #3 chega por cima do cartão, sem cobrir as linhas dos contadores */
-  html:not(.camera-forcada) #texto [data-texto3] {
+  html #texto [data-texto3] {
     z-index: 6;
   }
-  html:not(.camera-forcada) #texto [data-camada-lista='texto3'] {
+  html #texto [data-camada-lista='texto3'] {
     z-index: 6;
   }
 }
 @media (max-width: 639px) {
-  html:not(.camera-forcada) :is(#midia, #texto) .cena {
+  html :is(#midia, #texto) .cena {
     --ti-stretch: 100%;
   }
 }
@@ -1537,12 +1537,12 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
 /* o cartão das redes (Mídia, item 2): o texto do app inteiro, sem cortar. O estado do Instagram ("Fora da
    proporção") passa para uma segunda linha quando não cabe, e a linha do Instagram tem a altura das duas */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) #midia [data-cartao] > div {
+  html #midia [data-cartao] > div {
     flex-wrap: wrap;
   }
   /* as linhas crescem com o texto (em em, para acompanhar o texto ampliado do navegador): a do Instagram
      guarda duas linhas, para o "Fora da proporção" caber embaixo do nome */
-  html:not(.camera-forcada) #midia [data-cartao] > div[style*='border-top'] {
+  html #midia [data-cartao] > div[style*='border-top'] {
     height: auto !important;
     min-height: 2.8em;
     padding-top: 0.5em;
@@ -1550,11 +1550,11 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     row-gap: 0.15em;
     align-content: center;
   }
-  html:not(.camera-forcada) #midia [data-cartao] > div[data-rede-ig][style*='border-top'] {
+  html #midia [data-cartao] > div[data-rede-ig][style*='border-top'] {
     min-height: 4.6em;
   }
   /* a cópia "antes" do Instagram (o estado Fora da proporção, por cima) ocupa a linha inteira */
-  html:not(.camera-forcada) #midia [data-cartao] [data-rede-ig] > div {
+  html #midia [data-cartao] [data-rede-ig] > div {
     height: auto !important;
     flex-wrap: wrap;
     align-content: center;
@@ -1564,7 +1564,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     box-sizing: border-box;
   }
   /* o estado (Pronto, Fora da proporção) vai para a segunda linha quando não cabe e alinha com o nome; com o texto muito ampliado ele quebra nos espaços, e nunca é cortado */
-  html:not(.camera-forcada) #midia [data-cartao] [data-rede-ig] span:last-child {
+  html #midia [data-cartao] [data-rede-ig] span:last-child {
     margin-left: calc(15 * var(--u));
     max-width: 100%;
   }
@@ -1573,7 +1573,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
 /* o texto do cartão do Texto no celular fica em seis linhas, com reticências (tela 7): o cartão não cresce
    enquanto o texto é digitado */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) #texto label {
+  html #texto label {
     display: -webkit-box !important;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 6;
@@ -1583,7 +1583,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
 
 /* o Post (tela 8) e o Publicado (tela 9) no celular */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) :is(#post, #publicado) .cena {
+  html :is(#post, #publicado) .cena {
     --tx-l: 24;
     --tx-y: 76;
     --tx-w: 342;
@@ -1594,7 +1594,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --p-lh: 1.5;
     --p-mw: 342;
   }
-  html:not(.camera-forcada) #post .cena {
+  html #post .cena {
     --e1-x: 14;
     --e1-y: 300;
     --e2-x: 14;
@@ -1609,7 +1609,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --moody-w: 123;
     --moody-h: 70;
   }
-  html:not(.camera-forcada) #publicado .cena {
+  html #publicado .cena {
     --pb-x: 40;
     --pb-y: 248;
     --pb-w: 310;
@@ -1627,26 +1627,26 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --cd-g: 8;
   }
   /* sem as prévias das redes no celular (15/12/2026) */
-  html:not(.camera-forcada) #post [data-previa] {
+  html #post [data-previa] {
     display: none;
   }
   /* o calendário mostra só qua, qui e sex */
-  html:not(.camera-forcada) #publicado :is([data-dia='seg'], [data-dia='ter'], [data-dia='sab'], [data-dia='dom']) {
+  html #publicado :is([data-dia='seg'], [data-dia='ter'], [data-dia='sab'], [data-dia='dom']) {
     display: none !important;
   }
-  html:not(.camera-forcada) #publicado [data-dia='qua'] {
+  html #publicado [data-dia='qua'] {
     border-left: 0;
   }
 }
 @media (max-width: 639px) {
-  html:not(.camera-forcada) :is(#post, #publicado) .cena {
+  html :is(#post, #publicado) .cena {
     --h2-stretch: 100%;
   }
 }
 
 /* os Números (tela 10) e o Fim (telas 11 e 12) no celular */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) #numeros .cena {
+  html #numeros .cena {
     --tx-l: 24;
     --tx-y: 72;
     --tx-w: 342;
@@ -1662,29 +1662,29 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     padding: calc(210 * var(--u)) calc(24 * var(--u)) 0;
   }
   /* os quatro cards em coluna: o objetivo, as duas perguntas e o Explorar */
-  html:not(.camera-forcada) #numeros .cena > .numeros-card,
-  html:not(.camera-forcada) #numeros .cena > .numeros-item {
+  html #numeros .cena > .numeros-card,
+  html #numeros .cena > .numeros-item {
     position: static !important;
     width: auto !important;
     flex: none;
   }
-  html:not(.camera-forcada) #numeros .objetivo {
+  html #numeros .objetivo {
     order: 1;
   }
-  html:not(.camera-forcada) #numeros .numeros-item {
+  html #numeros .numeros-item {
     order: 2;
   }
-  html:not(.camera-forcada) #numeros .explorar {
+  html #numeros .explorar {
     order: 3;
   }
-  html:not(.camera-forcada) #numeros .numeros-card {
+  html #numeros .numeros-card {
     padding: calc(12 * var(--u)) calc(14 * var(--u));
     border-radius: calc(14 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .numeros-card .card-topo {
+  html #numeros .numeros-card .card-topo {
     gap: calc(8 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .numeros-card .exemplo {
+  html #numeros .numeros-card .exemplo {
     height: calc(20 * var(--u));
     padding: 0 calc(7 * var(--u));
     display: inline-flex;
@@ -1692,46 +1692,46 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     font-size: calc(10.5 * var(--u));
     border-radius: calc(6 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .objetivo-titulo {
+  html #numeros .objetivo-titulo {
     font-size: calc(13 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .objetivo-metrica {
+  html #numeros .objetivo-metrica {
     margin-top: calc(6 * var(--u));
     font-size: calc(12 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .objetivo-feito b {
+  html #numeros .objetivo-feito b {
     font-size: calc(16 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .objetivo-barra {
+  html #numeros .objetivo-barra {
     height: calc(8 * var(--u));
     margin-top: calc(8 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .objetivo-ritmo {
+  html #numeros .objetivo-ritmo {
     margin-top: calc(8 * var(--u));
     font-size: calc(12 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .pergunta-titulo {
+  html #numeros .pergunta-titulo {
     font-size: calc(14 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .pergunta-resposta {
+  html #numeros .pergunta-resposta {
     margin-top: calc(6 * var(--u));
     font-size: calc(13 * var(--u));
     line-height: 1.45;
   }
-  html:not(.camera-forcada) #numeros .selo {
+  html #numeros .selo {
     height: calc(22 * var(--u));
     margin-top: calc(10 * var(--u));
     font-size: calc(11.5 * var(--u));
   }
   /* sem hover: o Trocar fica sempre à vista, e a lista abre por cima do card, desde o topo */
-  html:not(.camera-forcada) #numeros .card-topo [data-trocar] {
+  html #numeros .card-topo [data-trocar] {
     opacity: 1;
     height: calc(24 * var(--u));
     padding: 0 calc(9 * var(--u));
     font-size: calc(11.5 * var(--u));
     border-radius: calc(7 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .pergunta .numeros-card.catalogo {
+  html #numeros .pergunta .numeros-card.catalogo {
     padding: 0;
     left: 0;
     top: 0;
@@ -1740,42 +1740,42 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     max-width: none;
   }
   /* o Explorar enxuto: a frase e as barras */
-  html:not(.camera-forcada) #numeros .explorar-frase {
+  html #numeros .explorar-frase {
     gap: calc(6 * var(--u));
     font-size: calc(12 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .explorar .seletor {
+  html #numeros .explorar .seletor {
     height: calc(24 * var(--u));
     padding: 0 calc(8 * var(--u));
     font-size: calc(12 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .explorar-canais,
-  html:not(.camera-forcada) #numeros .explorar-legenda {
+  html #numeros .explorar-canais,
+  html #numeros .explorar-legenda {
     display: none;
   }
-  html:not(.camera-forcada) #numeros .explorar .barras-topo,
-  html:not(.camera-forcada) #numeros .explorar .barra {
+  html #numeros .explorar .barras-topo,
+  html #numeros .explorar .barra {
     grid-template-columns: calc(70 * var(--u)) 1fr calc(104 * var(--u));
     gap: calc(8 * var(--u));
     height: calc(22 * var(--u));
     font-size: calc(12 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .explorar .barra:first-of-type {
+  html #numeros .explorar .barra:first-of-type {
     margin-top: calc(10 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .barra-trilho {
+  html #numeros .barra-trilho {
     height: calc(6 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .barra-nome {
+  html #numeros .barra-nome {
     gap: calc(8 * var(--u));
   }
-  html:not(.camera-forcada) #numeros .barra-nome i {
+  html #numeros .barra-nome i {
     width: calc(7 * var(--u));
     height: calc(7 * var(--u));
   }
 
   /* o Fim: o nome numa linha só, menor (29,74%), e o fecho embaixo, alinhado à esquerda */
-  html:not(.camera-forcada) #fim .cena {
+  html #fim .cena {
     --nm-k: 0.2974;
     --nm-x: -19;
     --nm-y: 177.9;
@@ -1791,19 +1791,19 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --fm-pst: 100%;
   }
   /* o traço e as portas com a espessura do celular enquanto o SVG é o que aparece (sem JavaScript) */
-  html:not(.camera-forcada) #fim .nome-fim path {
+  html #fim .nome-fim path {
     stroke-width: 10.09;
   }
-  html:not(.camera-forcada) #fim .nome-fim circle {
+  html #fim .nome-fim circle {
     stroke-width: 6.4;
     r: 15.1px;
   }
 }
 @media (max-width: 639px) {
-  html:not(.camera-forcada) #numeros .cena {
+  html #numeros .cena {
     --h2-stretch: 100%;
   }
-  html:not(.camera-forcada) #fim .cena {
+  html #fim .cena {
     --fm-stretch: 100%;
   }
 }
@@ -1811,10 +1811,10 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
 /* texto ampliado (o Samsung Internet aumenta o texto com a fonte do sistema): o que tem largura fixa cresce com
    o conteúdo, e o cabeçalho do node do Post quebra a linha em vez de sair do node */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) #numeros .explorar .barra {
+  html #numeros .explorar .barra {
     grid-template-columns: minmax(calc(70 * var(--u)), max-content) 1fr max-content;
   }
-  html:not(.camera-forcada) :is(#post, #publicado) [data-post-card] > div > div:first-child {
+  html :is(#post, #publicado) [data-post-card] > div > div:first-child {
     height: auto;
     min-height: calc(46 * var(--u));
     flex-wrap: wrap;
@@ -1827,7 +1827,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
 /* as linhas dos contadores do Texto crescem com o texto (texto ampliado), e as cópias de cima (âmbar e verde)
    acompanham a altura da linha */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) #texto [data-cartao] label ~ div {
+  html #texto [data-cartao] label ~ div {
     height: auto !important;
     min-height: 2.8em;
     flex-wrap: wrap;
@@ -1835,7 +1835,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     padding-bottom: 0.35em;
     row-gap: 0.1em;
   }
-  html:not(.camera-forcada) #texto [data-cartao] label ~ div > div {
+  html #texto [data-cartao] label ~ div > div {
     height: auto !important;
     flex-wrap: wrap;
     padding-top: 0.35em !important;

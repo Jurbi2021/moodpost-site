@@ -108,7 +108,6 @@ export interface Itens {
   mostrar: (i: number, animar: boolean) => void;
 }
 
-const forcada = new URLSearchParams(location.search).get('camera') === '1';
 const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const celular = composicaoCelular();
 const modo = modoAtual();
@@ -140,7 +139,7 @@ const modo = modoAtual();
     clearTimeout(tempo);
     tempo = window.setTimeout(() => {
       tempo = 0;
-      if (forcada || modoAtual() === modo) return;
+      if (modoAtual() === modo) return;
       // recarrega no modo certo; no celular, guarda a seção em que a pessoa estava, para voltar ao começo dela
       if (composicaoCelular()) sessionStorage.setItem(CHAVE_SECAO, secaoAoGirar);
       location.reload();
@@ -177,11 +176,11 @@ if (modo === 'aberto') {
   addEventListener('load', () => restaurarSecao((id) => document.getElementById(id)?.offsetTop ?? null));
 }
 
-if (modo === 'largo' || (modo === 'celular' && !forcada) || (forcada && !reduzido)) {
+if (modo === 'largo' || modo === 'celular') {
   iniciar().catch((e) => {
     console.error(e);
     // se algo falhar, a página volta a ser a do passo 4
-    document.documentElement.classList.remove('camera', 'camera-forcada');
+    document.documentElement.classList.remove('camera');
   });
 }
 
@@ -631,9 +630,6 @@ async function iniciar() {
     ScrollTrigger.update();
   }
   (window as unknown as { __cameraPronta?: boolean }).__cameraPronta = true;
-
-  // o contador de quadros, só com ?fps=1 (temporário: fica até o passo do celular)
-  if (new URLSearchParams(location.search).get('fps') === '1') (await import('./diagnostico.ts')).iniciar();
 }
 
 /**

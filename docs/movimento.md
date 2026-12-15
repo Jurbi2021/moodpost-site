@@ -160,7 +160,7 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 
 ## A arte da Linha Kids (15/12/2026)
 
-- Uma arte só percorre o passeio: `design/telas/arte/linha-kids-9x16.jpg` (9:16, feita pelo Jurgen com IA, marca inventada, sem pessoa real). Ela é o frame que vem do Figma, a Imagem da abertura e do Post, a foto da Mídia e a prévia do Instagram. O nó de Imagem IA do "Crie direto" continua com a imagem desenhada, porque é outra imagem, gerada ali.
+- Uma arte só percorre o passeio: `design/telas/arte/linha-kids-9x16.jpg` (9:16, feita pelo Jurgen com IA, marca inventada, sem pessoa real). Revisto em 15/12/2026, depois do teste do Jurgen: a arte aparece pela primeira vez como o resultado da Imagem IA do "Crie direto" (gerada com o Gemini, o mesmo provedor do app), e daí segue pela foto da Mídia, pela Imagem do Post e pela prévia do Instagram. Antes disso, na abertura (a Imagem #1) e no "O que vem de fora" (o frame do Figma e a Imagem que chega depois do Enviar), volta o desenho de antes. Na Imagem IA, a arte entra por cover em center 22%, para mostrar o título e os rostos.
 - O título, o selo, o botão e a nota do frete ficam dentro da faixa central 4:5 (de 15% a 85% da altura): o recorte da Mídia fecha no centro e não perde nada, e é por isso que a rede fica pronta. Nos nodes, a arte aparece por `cover`, no centro.
 - Arquivo leve: AVIF ou WebP no tamanho em que aparece (no máximo 2× a largura da tela), carregado quando a seção chega perto. O original fica só no repositório de desenho.
 

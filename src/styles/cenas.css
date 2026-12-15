@@ -290,7 +290,7 @@
     padding: 0 8px;
     gap: 5px;
     border-radius: 7px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .mapa .icone {
     width: 14px;
@@ -1400,8 +1400,8 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
   }
   /* sem a câmera (movimento reduzido, sem JavaScript, celular deitado) os dois momentos ficam empilhados */
   html:not(.camera) #de-fora .cena {
-    --off2: 420;
-    height: calc(1130 * var(--u));
+    --off2: 470;
+    height: calc(1180 * var(--u));
   }
 }
 @media (max-width: 639px) {
@@ -1473,12 +1473,12 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --ca-w: 160;
     --rw-hy: 8;
     --rw-px: 10;
-    --rw-hf: 11;
+    --rw-hf: 12;
     --rw-h: 34;
-    --rw-fs: 11.5;
+    --rw-fs: 12;
     --aj-t: 8;
     --aj-b: 10;
-    --aj-fs: 11.5;
+    --aj-fs: 12;
     --px-x: 346;
     --px-y: 330;
     --px-w: 150;
@@ -1530,12 +1530,39 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
   }
 }
 
+/* o cartão das redes (Mídia, item 2): o texto do app inteiro, sem cortar. O estado do Instagram ("Fora da
+   proporção") passa para uma segunda linha quando não cabe, e a linha do Instagram tem a altura das duas */
 @media (max-width: 1199px) {
-  html:not(.camera-forcada) #midia [data-cartao] div {
-    white-space: nowrap;
+  html:not(.camera-forcada) #midia [data-cartao] > div {
+    flex-wrap: wrap;
   }
-  html:not(.camera-forcada) #midia [data-cartao] > div:first-child {
-    white-space: normal;
+  /* as linhas crescem com o texto (em em, para acompanhar o texto ampliado do navegador): a do Instagram
+     guarda duas linhas, para o "Fora da proporção" caber embaixo do nome */
+  html:not(.camera-forcada) #midia [data-cartao] > div[style*='border-top'] {
+    height: auto !important;
+    min-height: 2.8em;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+    row-gap: 0.15em;
+    align-content: center;
+  }
+  html:not(.camera-forcada) #midia [data-cartao] > div[data-rede-ig][style*='border-top'] {
+    min-height: 4.6em;
+  }
+  /* a cópia "antes" do Instagram (o estado Fora da proporção, por cima) ocupa a linha inteira */
+  html:not(.camera-forcada) #midia [data-cartao] [data-rede-ig] > div {
+    height: auto !important;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0.15em;
+    padding-top: 0.5em !important;
+    padding-bottom: 0.5em !important;
+    box-sizing: border-box;
+  }
+  /* o estado (Pronto, Fora da proporção) vai para a segunda linha quando não cabe e alinha com o nome; com o texto muito ampliado ele quebra nos espaços, e nunca é cortado */
+  html:not(.camera-forcada) #midia [data-cartao] [data-rede-ig] span:last-child {
+    margin-left: calc(15 * var(--u));
+    max-width: 100%;
   }
 }
 
@@ -1774,5 +1801,41 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
   }
   html:not(.camera-forcada) #fim .cena {
     --fm-stretch: 100%;
+  }
+}
+
+/* texto ampliado (o Samsung Internet aumenta o texto com a fonte do sistema): o que tem largura fixa cresce com
+   o conteúdo, e o cabeçalho do node do Post quebra a linha em vez de sair do node */
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) #numeros .explorar .barra {
+    grid-template-columns: minmax(calc(70 * var(--u)), max-content) 1fr max-content;
+  }
+  html:not(.camera-forcada) :is(#post, #publicado) [data-post-card] > div > div:first-child {
+    height: auto;
+    min-height: calc(46 * var(--u));
+    flex-wrap: wrap;
+    padding-top: calc(6 * var(--u));
+    padding-bottom: calc(6 * var(--u));
+    row-gap: calc(4 * var(--u));
+  }
+}
+
+/* as linhas dos contadores do Texto crescem com o texto (texto ampliado), e as cópias de cima (âmbar e verde)
+   acompanham a altura da linha */
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) #texto [data-cartao] label ~ div {
+    height: auto !important;
+    min-height: 2.8em;
+    flex-wrap: wrap;
+    padding-top: 0.35em;
+    padding-bottom: 0.35em;
+    row-gap: 0.1em;
+  }
+  html:not(.camera-forcada) #texto [data-cartao] label ~ div > div {
+    height: auto !important;
+    flex-wrap: wrap;
+    padding-top: 0.35em !important;
+    padding-bottom: 0.35em !important;
+    box-sizing: border-box;
   }
 }

@@ -187,4 +187,16 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - O que segue o cursor usa uma única animação reaproveitada, e não uma nova a cada movimento do mouse.
 - O que está fora da tela fica pausado.
 - A meta é 60 quadros por segundo num celular intermediário; o que não chegar lá é simplificado, e não mantido.
+### O texto no celular (teste no Samsung, 15/12/2026)
+
+- Nenhum texto do celular fica abaixo de 12 px (`src/scripts/texto-minimo.ts`; os tamanhos do desenho que eram menores, como 11,5 e 10,5, passam a 12, e abaixo de 390 px de largura o `--u` não rebaixa o texto). O texto do app fica inteiro: o cartão das redes da Mídia tem o título curto do desenho ("Imagem #1 nas redes"), o estado do Instagram ("Fora da proporção") vai para uma segunda linha em vez de ser cortado, e as linhas dos cartões crescem com o texto (alturas em `em`).
+- As bolinhas de estado não encolhem (`flex: none`): com o texto apertado a do Instagram sumia, e ficavam só a verde do Threads e do LinkedIn.
+- Conferido com o texto ampliado em 130% (os tamanhos de fonte multiplicados), em 360 e 390 px: nenhum texto cortado dentro dos cartões nas telas finais; o que ainda aperta com o texto bem grande em 360 px é a linha do Instagram na Mídia, em que o "Fora da proporção" quebra em duas linhas.
+
+### No celular (medido em 15/12/2026, parte 6)
+
+- **Sem desfoque:** no celular nenhum elemento tem `filter` (conferido pelo estilo calculado em todos os elementos da página). Os nodes do fundo da abertura são dois e a Mídia deixa o node que espia sem desfoque.
+- **O que foi medido:** Chrome (Chromium, via Playwright) emulando 390 × 844 com toque, CPU 4× e 8× mais lenta (`Emulation.setCPUThrottlingRate`), rolando a página inteira a 900 px/s, com a versão de produção (`npm run build` e `astro preview`). Em todas as nove seções o intervalo entre quadros ficou em 16,7 ms (p50 e p95), sem nenhum quadro acima de 20 ms e sem tarefa longa (mais de 50 ms). O custo da thread principal (layout, pintura e JavaScript) fica em cerca de 2 ms por quadro com a CPU 4× mais lenta. O maior custo é a rasterização, que aparece no Criar (a digitação e o "Gerando"), na Mídia e no "O que vem de fora".
+- **O que isto não prova:** a medição roda num Mac, com rasterização em software e sem GPU de celular, e a throttling só desacelera a thread principal. O número que vale é o do Samsung (Samsung Internet) do Jurgen: o contador de quadros liga com `?fps=1` no endereço (mostra quadros por segundo, o pior quadro e quantos passaram de 20 ms).
+- **Se o aparelho não chegar a 60 quadros**, o que se simplifica primeiro: o mergulho do node (vira uma passagem de cor por opacity), depois a digitação do Criar e do Texto.
 - As ferramentas estão decididas em `docs/levantamento.md`: GSAP e ScrollTrigger, com a versão fixada, e a rolagem nativa sempre (nada de Lenis, ScrollSmoother ou `normalizeScroll`).

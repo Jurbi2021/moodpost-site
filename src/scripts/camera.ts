@@ -1062,7 +1062,7 @@ function criar(c: Contexto): Brinquedo | null {
   // o espaço do resultado em surface-2, por cima: vazio ou "Gerando", sem ícone girando, sem brilho e sem barra
   const espaco = (dentro: HTMLElement, recuo: string, raio: string) => {
     const el = document.createElement('span');
-    el.style.cssText = `position: absolute; inset: ${recuo}; display: flex; align-items: center; justify-content: center; padding: 0 calc(16 * var(--uc, var(--u))); box-sizing: border-box; text-align: center; border-radius: ${raio}; background: var(--t-surface2); color: var(--t-muted); font-size: calc(12 * var(--uc, var(--u))); font-variant-numeric: tabular-nums`;
+    el.style.cssText = `position: absolute; inset: ${recuo}; display: flex; align-items: center; justify-content: center; padding: 0 calc(16 * var(--uc, var(--u))); box-sizing: border-box; text-align: center; border-radius: ${raio}; background: var(--t-surface2); color: var(--t-muted); font-size: max(12px, calc(12 * var(--uc, var(--u)))); font-variant-numeric: tabular-nums`;
     dentro.append(el);
     return el;
   };

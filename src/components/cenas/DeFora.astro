@@ -8,7 +8,8 @@ import { caminhoConexao, caminhoVertical } from '../../scripts/conexao.ts';
 const reservaChat = caminhoVertical({ x: 1150, y: 336 }, { x: 1265, y: 450 });
 const reservaPlugin = caminhoConexao({ x: 556, y: 560 }, { x: 760, y: 520 });
 // no celular (quadro de 390 de largura) as linhas saem de cima para baixo
-const reservaChatCel = caminhoVertical({ x: 169, y: 448 }, { x: 253, y: 500 });
+// (esta reserva é só para quem está sem JavaScript, no leiaute aberto, em que o segundo momento fica 470 abaixo do primeiro)
+const reservaChatCel = caminhoVertical({ x: 169, y: 448 + 470 }, { x: 253, y: 500 + 470 });
 const reservaPluginCel = caminhoVertical({ x: 286, y: 512 }, { x: 286, y: 580 });
 ---
 <section id="de-fora" class="secao" data-celular style="--fundo: var(--t-bg)" aria-labelledby="titulo-de-fora">

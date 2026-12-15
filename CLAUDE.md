@@ -26,11 +26,13 @@ As regras de movimento do app (as oito animações) **não valem aqui**. O site 
 
 ## Estado e ordem de trabalho
 
-A ordem combinada:
+**O site está no ar em `https://moodpost.com.br` desde 15/12/2026.** O domínio está ligado ao Worker `moodpost-site` como Custom Domain (feito pelo Jurgen no painel da Cloudflare), o `www` redireciona com 301 para `moodpost.com.br`, e o `moodpost-site.moodpost-site.workers.dev` segue existindo só como endereço de teste, com `noindex` posto pelo Worker (`src/worker.ts`). O Google Analytics 4 está no site (`.env.production`), só depois do Aceitar. A política de privacidade do site está em `/privacidade`, lida de `docs/privacidade.md`. **Como o Worker é o mesmo, `npm run deploy` publica direto no domínio:** só faça deploy com o "ok" do Jurgen. O que falta é de painel e de aparelho (lista em `docs/levantamento.md`, seção 8 e "Pendências depois do dia de pôr no ar"): o teste no Samsung e no iPhone, as conferências do GA4 e o Search Console. Domínio, DNS, rotas e regras da conta são do Jurgen: não mexa neles.
+
+A ordem combinada (os passos de construção de 1 a 4 estão feitos; o trabalho agora é manter e melhorar o que está no ar):
 
 1. Os desenhos do passeio, feitos no canvas de telas do planejamento e aprovados pelo Jurgen. A direção da abertura e das primeiras paradas foi aprovada em 11/12/2026 ("A direção aprovada", em `docs/ideias.md`); o roteiro completo, com o post, os números e o fim, foi aprovado no mesmo dia. A cópia do desenho aprovado está em `design/telas/trailer.dc.html` (leia o `design/telas/README.md`).
 2. As regras de movimento do site (`docs/movimento.md`), aprovadas pelo Jurgen em 11/12/2026. Elas valem como regra: nenhum movimento entra no código fora da lista delas.
-3. O levantamento técnico, em `docs/levantamento.md`, com as escolhas do Jurgen em 11/12/2026: Astro estático sem framework de interface, GSAP e ScrollTrigger com a versão fixada, o nome do fim em Canvas 2D, a Archivo hospedada no próprio site, a publicação no Cloudflare Workers com arquivos estáticos, só o tema escuro e nenhuma medição de visitas por enquanto (revisto em 15/12/2026: o Google Analytics 4 com o aviso de cookies).
+3. O levantamento técnico, em `docs/levantamento.md`, com as escolhas do Jurgen em 11/12/2026: Astro estático sem framework de interface, GSAP e ScrollTrigger com a versão fixada, o nome do fim em Canvas 2D, a Archivo hospedada no próprio site, a publicação no Cloudflare Workers com arquivos estáticos, só o tema escuro e nenhuma medição de visitas por enquanto (revisto em 15/12/2026: o Google Analytics 4 com o aviso de cookies; esse mesmo dia, o site foi ao ar).
 4. Os passos de construção, na ordem do fim de `docs/levantamento.md`, um por vez.
 
 Em cada passo: `git pull`, plano primeiro, espere o "ok" do Jurgen, implemente, teste e faça um commit ao fim.

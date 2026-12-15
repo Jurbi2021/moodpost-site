@@ -1360,6 +1360,7 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     --p-mw: 342;
   }
   html:not(.camera-forcada) #de-fora .cena {
+    --no-img: 100;
     --fg-x: 24;
     --fg-y: 318;
     --fg-w: 168;
@@ -1465,9 +1466,12 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --fo-x: 32;
     --fo-y: 78;
     --fo-w: 168;
-    --so-y: 288;
-    --so-h: 89;
+    --st-y: 78;
+    --st-h: 44;
+    --re-y: 122;
     --re-h: 210;
+    --so-y: 332;
+    --so-h: 45;
     --ca-x: 206;
     --ca-y: 112;
     --ca-w: 160;
@@ -1484,7 +1488,7 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
     --px-w: 150;
     --px-sx: 0px;
     --mo-x: 182;
-    --mo-y: 284;
+    --mo-y: 328;
     --moody-w: 113;
     --moody-h: 64;
   }

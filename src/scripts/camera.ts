@@ -820,7 +820,8 @@ function midia(c: Contexto): Brinquedo | null {
   const { gsap, cena } = c;
   const q = <T extends Element = HTMLElement>(s: string) => cena.querySelector<T>(s);
   const frame = q('[data-recorte]');
-  const baixo = q('[data-recorte-sombra]'); // a sombra de baixo (158 px), que cresce com o canto que sobe
+  const baixo = q('[data-recorte-sombra]'); // a sombra de baixo (79 px; no celular, 45), que cresce com o canto que sobe
+  const topo = q('[data-recorte-sombra-topo]'); // a de cima (79 px; no celular, 44), que cresce com o canto que desce
   const tracejado = q('[data-tracejado]');
   const cartao = q('[data-cartao]');
   const linhaIg = q('[data-rede-ig]');
@@ -828,9 +829,10 @@ function midia(c: Contexto): Brinquedo | null {
   const recortado = q('[data-recortado]');
   const moody = q('[data-moody-wrap]');
   const svg = moody?.querySelector<SVGSVGElement>('svg');
-  if (!frame || !baixo || !tracejado || !cartao || !linhaIg || !ajuste || !recortado || !moody || !svg) return null;
+  if (!frame || !baixo || !topo || !tracejado || !cartao || !linhaIg || !ajuste || !recortado || !moody || !svg) return null;
   const u = () => c.u();
   baixo.style.transformOrigin = '50% 100%';
+  topo.style.transformOrigin = '50% 0%';
 
   // o Instagram ainda "Fora da proporção" e o botão "Ajustar formato", por cima do estado final
   linhaIg.style.position = 'relative';
@@ -849,23 +851,24 @@ function midia(c: Contexto): Brinquedo | null {
     'position: absolute; left: calc(var(--rw-px, 14) * var(--u)); top: calc(var(--aj-t, 10) * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); border: calc(1 * var(--u)) solid var(--t-borderStrong); box-sizing: border-box; display: inline-flex; align-items: center; font-size: calc(var(--aj-fs, 12.5) * var(--u)); font-weight: 450';
   ajuste.append(botao);
 
-  // a moldura começa na foto inteira (533 px, 9:16) e o canto de baixo sobe 158 px até o 4:5 (375 px); a borda de cima não se mexe
+  // a moldura começa na foto inteira (533 px, 9:16) e fecha no centro até o 4:5 (375 px): a borda de cima desce 79 e a de baixo sobe 79
+  // (no celular, 299 até 210, 44 e 45)
   // (no celular a foto tem 299 px de altura e o 4:5, 210)
   const FOTO_ALTA = composicaoCelular() ? 299 : 533;
   const RECORTE = composicaoCelular() ? 210 : 375;
-  const SOBE = FOTO_ALTA - RECORTE;
+  const SOBE = composicaoCelular() ? 45 : 79; // o quanto o canto de baixo sobe (o Moody sobe junto)
   const K = FOTO_ALTA / RECORTE;
   const etiquetas = [...frame.children] as HTMLElement[]; // as quatro alças e o "4:5"
   const rotulo = etiquetas[etiquetas.length - 1];
   const alcas = etiquetas.slice(0, 4);
-  frame.style.transformOrigin = '50% 0%';
+  frame.style.transformOrigin = '50% 50%';
 
   // o que aparece em cada item (a opacidade de cada peça)
-  const pecas = [tracejado, cartao, baixo, frame, svg, igAntes, botao, recortado, rotulo];
+  const pecas = [tracejado, cartao, baixo, topo, frame, svg, igAntes, botao, recortado, rotulo];
   const VISTAS = [
-    [0, 0, 0, 0, 0, 1, 1, 0, 0],
-    [1, 1, 0, 0, 0, 1, 1, 0, 0],
-    [0, 1, 1, 1, 1, 0, 0, 1, 1],
+    [0, 0, 0, 0, 0, 0, 1, 1, 0, 0],
+    [1, 1, 0, 0, 0, 0, 1, 1, 0, 0],
+    [0, 1, 1, 1, 1, 1, 0, 0, 1, 1],
   ];
   let acao: Timeline | null = null;
   /** o estado pronto de um item; com `dura`, a troca é só por opacity */
@@ -873,7 +876,7 @@ function midia(c: Contexto): Brinquedo | null {
     acao?.kill();
     acao = null;
     pecas.forEach((el, k) => gsap.to(el, { opacity: VISTAS[i][k], duration: dura, ease: suave, overwrite: true }));
-    gsap.set([frame, baixo, ...alcas], { scaleY: 1 });
+    gsap.set([frame, baixo, topo, ...alcas], { scaleY: 1 });
     gsap.set(cartao, { y: 0 });
     gsap.set(moody, { y: 0 });
     obterMoody(svg)?.caminhar();
@@ -897,15 +900,15 @@ function midia(c: Contexto): Brinquedo | null {
     const D = 1.2; // quanto dura o puxão (158 px, no ritmo de quem lê)
     gsap.set(frame, { scaleY: K });
     gsap.set(alcas, { scaleY: 1 / K });
-    gsap.set(baixo, { scaleY: 0 });
+    gsap.set([baixo, topo], { scaleY: 0 });
     gsap.set(moody, { y: SOBE * u() });
     t.to(tracejado, { opacity: 0, duration: 0.2, ease: suave }, 0);
-    t.to([frame, baixo], { opacity: 1, duration: 0.3, ease: suave }, 0.1);
+    t.to([frame, baixo, topo], { opacity: 1, duration: 0.3, ease: suave }, 0.1);
     t.to(svg, { opacity: 1, duration: 0.4, ease: suave }, 0.2);
     const passos = () => obterMoody(svg)?.caminhar(SOBE - Number(gsap.getProperty(moody, 'y')) / u(), SOBE, 0, -1);
     t.to(frame, { scaleY: 1, ease: geoAllDay, duration: D }, T);
     t.to(alcas, { scaleY: 1, ease: geoAllDay, duration: D }, T);
-    t.to(baixo, { scaleY: 1, ease: geoAllDay, duration: D }, T);
+    t.to([baixo, topo], { scaleY: 1, ease: geoAllDay, duration: D }, T);
     t.to(moody, { y: 0, ease: geoAllDay, duration: D, onUpdate: passos, onComplete: () => obterMoody(svg)?.caminhar() }, T);
     // a troca de estado que precisa ser notada (Estalo): o Instagram fica pronto, o botão vira a linha
     t.to([igAntes, botao], { opacity: 0, ease: estalo, duration: 0.3 }, T + D);
@@ -1120,8 +1123,8 @@ function criar(c: Contexto): Brinquedo | null {
   });
   tl.fromTo(noTexto, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: estalo, immediateRender: false }, comecaTexto);
   tl.fromTo(naFoto, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: estalo, immediateRender: false }, comecaFoto);
-  // o desenho da foto só existe com o resultado, para nada aparecer pelos cantos do "Gerando"
-  tl.from(foto.querySelectorAll('circle, path'), { opacity: 0, duration: 0.3, ease: estalo }, comecaFoto);
+  // a arte da foto só existe com o resultado, para nada aparecer pelos cantos do "Gerando"
+  tl.from(foto.querySelectorAll('picture'), { opacity: 0, duration: 0.3, ease: estalo }, comecaFoto);
   const relogio = { t: 0 };
   tl.fromTo(relogio, { t: 0 }, { t: FIM, duration: FIM, ease: 'none', onUpdate: () => aplicar(relogio.t) }, 0);
 

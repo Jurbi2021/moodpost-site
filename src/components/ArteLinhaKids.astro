@@ -1,0 +1,31 @@
+---
+// A arte da Linha Kids (design/telas/arte/linha-kids-9x16.jpg), a imagem do passeio inteiro. O original fica
+// só no repositório de desenho; o build gera AVIF e WebP em dois tamanhos, e o navegador escolhe o do tamanho
+// em que a arte aparece (até 2x a largura). Ver "A arte da Linha Kids" no docs/movimento.md.
+import { Picture } from 'astro:assets';
+import arte from '../../design/telas/arte/linha-kids-9x16.jpg';
+
+interface Props {
+  /** o `sizes` do <img>: a largura em que a arte aparece (a maior, no desktop) */
+  sizes: string;
+  /** o `object-position`: `center` nas peças altas, `center 52%` nas largas (como nos quadros) */
+  posicao?: string;
+  /** a da abertura está na primeira tela: carrega já, com prioridade; as outras, quando a seção chega perto */
+  eager?: boolean;
+}
+const { sizes, posicao = 'center', eager = false } = Astro.props;
+---
+<Picture
+  src={arte}
+  formats={['avif', 'webp']}
+  fallbackFormat="webp"
+  widths={[320, 640]}
+  width={640}
+  height={1138}
+  sizes={sizes}
+  alt=""
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+  style={`display: block; width: 100%; height: 100%; object-fit: cover; object-position: ${posicao}`}
+/>

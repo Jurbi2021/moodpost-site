@@ -181,6 +181,12 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - O que segue o cursor usa uma única animação reaproveitada, e não uma nova a cada movimento do mouse.
 - O que está fora da tela fica pausado.
 - A meta é 60 quadros por segundo num celular intermediário; o que não chegar lá é simplificado, e não mantido.
+### O texto no celular (teste no Samsung, 15/12/2026)
+
+- Nenhum texto do celular fica abaixo de 12 px (`src/scripts/texto-minimo.ts`; os tamanhos do desenho que eram menores, como 11,5 e 10,5, passam a 12, e abaixo de 390 px de largura o `--u` não rebaixa o texto). O texto do app fica inteiro: o cartão das redes da Mídia tem o título curto do desenho ("Imagem #1 nas redes"), o estado do Instagram ("Fora da proporção") vai para uma segunda linha em vez de ser cortado, e as linhas dos cartões crescem com o texto (alturas em `em`).
+- As bolinhas de estado não encolhem (`flex: none`): com o texto apertado a do Instagram sumia, e ficavam só a verde do Threads e do LinkedIn.
+- Conferido com o texto ampliado em 130% (os tamanhos de fonte multiplicados), em 360 e 390 px: nenhum texto cortado dentro dos cartões nas telas finais; o que ainda aperta com o texto bem grande em 360 px é a linha do Instagram na Mídia, em que o "Fora da proporção" quebra em duas linhas.
+
 ### No celular (medido em 15/12/2026, parte 6)
 
 - **Sem desfoque:** no celular nenhum elemento tem `filter` (conferido pelo estilo calculado em todos os elementos da página). Os nodes do fundo da abertura são dois e a Mídia deixa o node que espia sem desfoque.

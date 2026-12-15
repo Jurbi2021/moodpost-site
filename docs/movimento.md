@@ -167,7 +167,7 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 ## O aviso de cookies (15/12/2026)
 
 - O Google Analytics só carrega depois do Aceitar. Sem escolha, ou com o Recusar, nada do Google é baixado: nem script, nem cookie. A escolha fica guardada no navegador, e o aviso não volta.
-- O aviso é uma faixa embaixo, no centro (720 px no desktop; no celular, a largura da tela menos 12 px de cada lado, em coluna), que não cobre a abertura. No celular, nas seções com a barra do mapa, ele fica logo acima dela. Aceitar e Recusar têm o mesmo peso. O texto: "Usamos o Google Analytics para saber quantas pessoas veem o site e de onde elas vêm. Ele só é carregado se você aceitar.", com o link "Política de privacidade".
+- O aviso é uma faixa embaixo, no centro (720 px no desktop; no celular, a largura da tela menos 12 px de cada lado, em coluna), que não cobre a abertura. No celular, nas seções com a barra do mapa, ele fica logo acima dela. Aceitar e Recusar têm o mesmo peso. O texto (do Jurgen, 15/12/2026): "Usamos cookies do Google Analytics para saber quantas pessoas visitam o site e de onde vêm. Eles só carregam se você aceitar.", com o link "Política de privacidade".
 - Entra por opacity (Suave) depois que a abertura assenta, e sai do mesmo jeito na escolha. Com movimento reduzido, aparece e some na hora. Sem JavaScript, o aviso não aparece, porque sem JavaScript o Google Analytics também não carrega.
 - O fecho do fim ganha o link "Privacidade e cookies", que abre o aviso de novo. Recusar depois de aceitar para o Google Analytics e apaga os cookies dele.
 - Quadros em `design/telas/cookies.dc.html`.

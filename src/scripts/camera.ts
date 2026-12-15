@@ -846,12 +846,15 @@ function midia(c: Contexto): Brinquedo | null {
   const botao = document.createElement('span');
   botao.textContent = 'Ajustar formato';
   botao.style.cssText =
-    'position: absolute; left: calc(14 * var(--u)); top: calc(10 * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); border: calc(1 * var(--u)) solid var(--t-borderStrong); box-sizing: border-box; display: inline-flex; align-items: center; font-size: calc(12.5 * var(--u)); font-weight: 450';
+    'position: absolute; left: calc(var(--rw-px, 14) * var(--u)); top: calc(var(--aj-t, 10) * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); border: calc(1 * var(--u)) solid var(--t-borderStrong); box-sizing: border-box; display: inline-flex; align-items: center; font-size: calc(var(--aj-fs, 12.5) * var(--u)); font-weight: 450';
   ajuste.append(botao);
 
   // a moldura começa na foto inteira (533 px, 9:16) e o canto de baixo sobe 158 px até o 4:5 (375 px); a borda de cima não se mexe
-  const SOBE = 533 - 375;
-  const K = 533 / 375;
+  // (no celular a foto tem 299 px de altura e o 4:5, 210)
+  const FOTO_ALTA = composicaoCelular() ? 299 : 533;
+  const RECORTE = composicaoCelular() ? 210 : 375;
+  const SOBE = FOTO_ALTA - RECORTE;
+  const K = FOTO_ALTA / RECORTE;
   const etiquetas = [...frame.children] as HTMLElement[]; // as quatro alças e o "4:5"
   const rotulo = etiquetas[etiquetas.length - 1];
   const alcas = etiquetas.slice(0, 4);
@@ -1059,11 +1062,11 @@ function criar(c: Contexto): Brinquedo | null {
   // o espaço do resultado em surface-2, por cima: vazio ou "Gerando", sem ícone girando, sem brilho e sem barra
   const espaco = (dentro: HTMLElement, recuo: string, raio: string) => {
     const el = document.createElement('span');
-    el.style.cssText = `position: absolute; inset: ${recuo}; display: flex; align-items: center; justify-content: center; padding: 0 calc(16 * var(--u)); box-sizing: border-box; text-align: center; border-radius: ${raio}; background: var(--t-surface2); color: var(--t-muted); font-size: calc(12 * var(--u)); font-variant-numeric: tabular-nums`;
+    el.style.cssText = `position: absolute; inset: ${recuo}; display: flex; align-items: center; justify-content: center; padding: 0 calc(16 * var(--uc, var(--u))); box-sizing: border-box; text-align: center; border-radius: ${raio}; background: var(--t-surface2); color: var(--t-muted); font-size: calc(12 * var(--uc, var(--u))); font-variant-numeric: tabular-nums`;
     dentro.append(el);
     return el;
   };
-  const noTexto = espaco(legenda, 'calc(10 * var(--u))', 'calc(8 * var(--u))');
+  const noTexto = espaco(legenda, 'calc(10 * var(--uc, var(--u)))', 'calc(8 * var(--uc, var(--u)))');
   const naFoto = espaco(foto, '-1px', '0'); // o quadro da foto já arredonda os cantos
   const botao = (no: HTMLElement) => no.querySelector<HTMLElement>('[data-gerar]')!;
   // o botão ganha o rótulo num filho (ele troca de texto) e o anel em accent, que acende por opacity
@@ -1071,7 +1074,7 @@ function criar(c: Contexto): Brinquedo | null {
     const rotulo = document.createElement('span');
     rotulo.textContent = el.textContent;
     const anel = document.createElement('span');
-    anel.style.cssText = 'position: absolute; inset: calc(-1 * var(--u)); border-radius: inherit; border: calc(1.5 * var(--u)) solid var(--t-accent); opacity: 0';
+    anel.style.cssText = 'position: absolute; inset: calc(-1 * var(--uc, var(--u))); border-radius: inherit; border: calc(1.5 * var(--uc, var(--u))) solid var(--t-accent); opacity: 0';
     el.style.position = 'relative';
     el.replaceChildren(rotulo, anel);
     return { rotulo, anel };

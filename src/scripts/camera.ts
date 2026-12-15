@@ -115,12 +115,57 @@ const modo = modoAtual();
 // a janela mudou de modo (girou o celular, ou o desktop foi estreitado): recomeça no modo certo
 {
   let tempo = 0;
+  let secaoAoGirar = '';
+  // girar o celular muda a altura de tudo e a rolagem se ajusta antes de o `resize` chegar: a seção em que
+  // a pessoa estava é a que o último movimento de rolagem, de antes da virada, registrou
+  const historico: { t: number; id: string }[] = [];
+  let quadro = 0;
+  addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        historico.push({ t: performance.now(), id: secaoAtual() });
+        if (historico.length > 12) historico.shift();
+      });
+    },
+    { passive: true },
+  );
   addEventListener('resize', () => {
+    if (!tempo) {
+      const antes = historico.filter((h) => h.t < performance.now() - 120).pop() ?? historico[historico.length - 1];
+      secaoAoGirar = antes?.id ?? secaoAtual();
+    }
     clearTimeout(tempo);
     tempo = window.setTimeout(() => {
-      if (!forcada && modoAtual() !== modo) location.reload();
+      tempo = 0;
+      if (forcada || modoAtual() === modo) return;
+      // recarrega no modo certo; no celular, guarda a seção em que a pessoa estava, para voltar ao começo dela
+      if (composicaoCelular()) sessionStorage.setItem(CHAVE_SECAO, secaoAoGirar);
+      location.reload();
     }, 250);
   });
+}
+
+const CHAVE_SECAO = 'moodpost-secao';
+/** A seção que está no meio da tela. */
+function secaoAtual(): string {
+  const meio = scrollY + innerHeight / 2;
+  const secoes = [...document.querySelectorAll<HTMLElement>('main > .secao, .passeio-mapa > .secao')];
+  return ([...secoes].reverse().find((el) => el.getBoundingClientRect().top + scrollY <= meio) ?? secoes[0])?.id ?? '';
+}
+/** Depois de girar o celular: volta ao começo da seção em que a pessoa estava (uma vez). `topo` dá o ponto de rolagem. */
+function restaurarSecao(topo: (id: string) => number | null) {
+  const id = sessionStorage.getItem(CHAVE_SECAO);
+  if (!id) return;
+  sessionStorage.removeItem(CHAVE_SECAO);
+  const y = topo(id);
+  if (y !== null) scrollTo({ top: y, behavior: 'instant' });
+}
+// sem câmera (modo aberto) a seção é só um bloco da página
+if (modo === 'aberto') {
+  history.scrollRestoration = 'manual';
+  addEventListener('load', () => restaurarSecao((id) => document.getElementById(id)?.offsetTop ?? null));
 }
 
 if (modo === 'largo' || (modo === 'celular' && !forcada) || (forcada && !reduzido)) {
@@ -558,6 +603,14 @@ async function iniciar() {
   ScrollTrigger.addEventListener('refreshInit', medir);
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   html.classList.add('camera-pronta');
+  if (sessionStorage.getItem(CHAVE_SECAO)) {
+    history.scrollRestoration = 'manual';
+    restaurarSecao((id) => {
+      const e = E.find((x) => x.p.id === id);
+      return e ? naPista(e, e.fAssenta) : (document.getElementById(id)?.offsetTop ?? null);
+    });
+    ScrollTrigger.update();
+  }
   (window as unknown as { __cameraPronta?: boolean }).__cameraPronta = true;
 
   // o contador de quadros, só com ?fps=1 (temporário: fica até o passo do celular)

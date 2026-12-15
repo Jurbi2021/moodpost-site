@@ -9,8 +9,10 @@ interface Props {
   largura: number;
   z: number;
   estado: 'agendado' | 'publicado';
+  /** prefixo das variáveis CSS da posição no celular (`--v-x`, `--v-y`, `--v-w`) */
+  v?: string;
 }
-const { x, y, largura, z, estado, ...resto } = Astro.props;
+const { x, y, largura, z, estado, v = 'np', ...resto } = Astro.props;
 
 const n = (v: number) => `calc(${v} * var(--u))`;
 const PILULA = {
@@ -27,12 +29,12 @@ const pilula = (p: keyof typeof PILULA) =>
   `grid-area: 1 / 1; justify-self: end; height: ${n(24)}; padding: 0 ${n(10)}; border-radius: ${n(999)}; background: ${PILULA[p].fundo}; color: ${PILULA[p].cor}; display: inline-flex; align-items: center; font-size: ${n(12)}; font-weight: 450`;
 const bolinha = (cor: string) => `position: absolute; inset: 0; border-radius: ${n(999)}; background: ${cor}`;
 ---
-<div data-post-card {...resto} aria-hidden="true" style={`position: absolute; left: ${n(x)}; top: ${n(y)}; width: ${n(largura)}; z-index: ${z}`}>
+<div data-post-card {...resto} aria-hidden="true" style={`position: absolute; left: calc(var(--${v}-x, ${x}) * var(--u)); top: calc(var(--${v}-y, ${y}) * var(--u)); width: calc(var(--${v}-w, ${largura}) * var(--u)); z-index: ${z}`}>
   <div style={`position: relative; border-radius: ${n(16)}; background: var(--t-surface); border: ${n(1.5)} solid var(--t-borderStrong); box-shadow: var(--t-shadow)`}>
     <div style={`display: flex; align-items: center; gap: ${n(10)}; height: ${n(46)}; padding: 0 ${n(12)} 0 ${n(14)}; border-bottom: ${n(1)} solid var(--t-border); font-size: ${n(14)}; font-weight: 500`}>
       <span style={`width: ${n(22)}; height: ${n(22)}; border-radius: ${n(6)}; background: var(--t-primary); display: flex; align-items: center; justify-content: center`}>
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" style={`width: ${n(13)}; height: ${n(13)}`}><path d="M3.5 8.5l9-5-2.5 10-2.5-3.5z" stroke="var(--t-onPrimary)" stroke-width="1.5" stroke-linejoin="round"></path></svg>
-      </span>Post #1<span style="flex: 1"></span>
+      </span><span style="white-space: nowrap">Post #1</span><span style="flex: 1"></span>
       <span style="display: grid">
         <span data-depois="pilula" style={pilula(estado)}>{PILULA[estado].nome}</span>
         <span data-antes="pilula" style={`${pilula(antes)}; opacity: 0`}>{PILULA[antes].nome}</span>

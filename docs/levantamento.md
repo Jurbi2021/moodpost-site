@@ -227,7 +227,7 @@ Ajustes:
 
 ## Para o passo do celular
 
-- **Os títulos voltam à largura normal abaixo de 640 px.** Hoje eles seguem em `font-stretch: 125%` no telefone. O design system do app manda `--stretch-ui` (100%) nessas telas (`marca/design-system-do-app.md`, "Duas larguras, uma família"). Anotado em 11/12/2026, a pedido do Jurgen, depois de conferir o build do `289a959` em 1440 e 390 px.
+- **Os títulos voltam à largura normal abaixo de 640 px.** Hoje eles seguem em `font-stretch: 125%` no telefone. O design system do app manda `--stretch-ui` (100%) nessas telas (`marca/design-system-do-app.md`, "Duas larguras, uma família"). Anotado em 11/12/2026, a pedido do Jurgen, depois de conferir o build do `289a959` em 1440 e 390 px. Feito na parte 1 do passo do celular (15/12/2026), com a regra do `docs/movimento.md`.
 
 ## Para o passo da câmera
 

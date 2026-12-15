@@ -10,16 +10,26 @@ import { proximo, type EstadoPonta, type Evento } from './estado-ponta.ts';
 import { freioLongo, geoAllDay } from './curvas.ts';
 import { mola } from './nome-mola.ts';
 import { Moody, obterMoody } from './moody.ts';
+import { composicaoCelular, desenhoAtual } from './modo.ts';
 
 const ENCAIXE = 40; // a distância da porta do Post em que a ponta encaixa, em pixels da tela
 const IDA_MS = 600; // pelo teclado, a ponta indo até o Post
 const DESCE = 110; // depois do encaixe, os dois passos do Moody para baixo, em pixels do desenho
 const DESCE_MS = 900;
+/** No celular o Post está logo abaixo da linha: ele sai para a direita e um pouco para cima, para fora da curva. */
+const SAI_CELULAR: Ponto = { x: 110, y: -44 };
+/** No celular, a ponta percorre este caminho enquanto a pessoa rola, da mão do Moody até perto do Post. */
+const GUIA_CELULAR: Ponto = { x: -148, y: 80 };
+/** Daqui em diante da pista o contorno do post acende e o anel pulsa na porta. */
+const PERTO_DA_PORTA = 0.7;
 
 export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   const q = <T extends Element>(s: string) => cena.querySelector<T>(s)!;
   const palco = cena.parentElement!;
-  const linha = q<SVGPathElement>('path.linha');
+  // o quadro do celular (390 de largura) tem a sua própria curva; sem hover, a ponta anda com a rolagem
+  const celular = composicaoCelular();
+  const DES = desenhoAtual();
+  const linha = q<SVGPathElement>(celular ? 'path.linha-cel' : 'path.linha-largo');
   const grupo = linha.parentElement!;
   const extra = q<HTMLElement>('[data-linha-extra]');
   const porta = q<HTMLElement>('[data-porta-saida]');
@@ -39,6 +49,7 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   botao.type = 'button';
   botao.className = 'ponta';
   botao.hidden = true;
+  if (celular) botao.tabIndex = -1; // no celular quem liga é o anel na porta do Post
   botao.setAttribute('data-conexao-moody', '');
   botao.setAttribute('aria-label', 'Ligar a imagem ao post');
   botao.innerHTML = '<span class="ponta-anel" aria-hidden="true"></span><span class="ponta-miolo" aria-hidden="true"></span>';
@@ -48,8 +59,22 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   caixa.append(botao, aviso);
   q('[data-texto]').after(caixa);
 
+  // o anel na porta do Post (celular): pulsa quando a linha chega perto, e tocar nele liga a imagem ao post
+  let anel: HTMLButtonElement | null = null;
+  if (celular) {
+    anel = document.createElement('button');
+    anel.type = 'button';
+    anel.className = 'ponta anel-porta';
+    anel.hidden = true;
+    anel.setAttribute('aria-label', 'Ligar a imagem ao post');
+    anel.innerHTML = '<span class="ponta-anel" aria-hidden="true"></span><span class="ponta-miolo" aria-hidden="true"></span>';
+    caixa.append(anel);
+  }
+
   let estado: EstadoPonta = 'esperando';
   let ponta: Ponto = { ...mao }; // onde a ponta está, em pixels do desenho
+  /** no celular, quanto a ponta já andou da mão do Moody para perto do Post, em pixels do desenho */
+  let guia: Ponto = { x: 0, y: 0 };
   let desenhado = '';
 
   // o Moody: com movimento reduzido ele não está no motor, e só troca o desenho
@@ -60,7 +85,7 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     const r = cena.getBoundingClientRect();
     const p = porta.getBoundingClientRect();
     if (!r.width || !p.width) return null;
-    const u = r.width / 1440;
+    const u = r.width / DES.w;
     const a = portaPost.getBoundingClientRect();
     const pt = (x: number, y: number) => ({ x: (x - r.left) / u, y: (y - r.top) / u });
     return {
@@ -78,13 +103,18 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     if (cena.classList.contains('mergulhando')) return;
     const m = medir();
     if (!m) return;
-    if (estado === 'esperando') ponta = { ...mao };
+    if (estado === 'esperando') ponta = { x: mao.x + guia.x, y: mao.y + guia.y };
     if (estado === 'encaixada') ponta = m.post;
     const d = caminhoConexao(m.de, ponta, m.sobra);
     if (d !== desenhado) linha.setAttribute('d', (desenhado = d));
     // o botão vai com a ponta (encaixada, o foco de quem usa o teclado fica na porta do Post)
     botao.style.left = `calc(${ponta.x.toFixed(2)} * var(--u))`;
     botao.style.top = `calc(${ponta.y.toFixed(2)} * var(--u))`;
+    if (anel) {
+      // o anel fica no centro da porta do Post, medida na tela
+      anel.style.left = `calc(${m.post.x.toFixed(2)} * var(--u))`;
+      anel.style.top = `calc(${m.post.y.toFixed(2)} * var(--u))`;
+    }
   }
 
   function mudar(evento: Evento) {
@@ -100,6 +130,7 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
       if (m) m.alvo = null;
     }
     if (estado === 'encaixada') encaixar();
+    if (anel) anel.hidden = estado !== 'esperando' || !post.classList.contains('perto');
   }
 
   function encaixar() {
@@ -108,6 +139,7 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     botao.removeAttribute('data-conexao-moody');
     botao.setAttribute('aria-disabled', 'true');
     botao.setAttribute('aria-label', 'Imagem ligada ao post');
+    if (anel) anel.hidden = true;
     aviso.textContent = 'Imagem ligada ao post.';
     post.classList.add('ligado');
     sairDaLinha();
@@ -119,11 +151,15 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
 
   /** A linha passa onde ele está: ele dá dois passos para baixo e fica contente ali (item 5). */
   function sairDaLinha() {
-    const descer = (y: number) => (wrapMoody.style.transform = `translateY(calc(${y.toFixed(2)} * var(--u)))`);
+    // no desktop ele dá dois passos para baixo; no celular, para a direita (o Post está logo abaixo)
+    const saida: Ponto = celular ? SAI_CELULAR : { x: 0, y: DESCE };
+    const dist = Math.hypot(saida.x, saida.y);
+    const descer = (f: number) =>
+      (wrapMoody.style.transform = `translate(calc(${(guia.x + saida.x * f).toFixed(2)} * var(--u)), calc(${(guia.y + saida.y * f).toFixed(2)} * var(--u)))`);
     const m = moody();
     if (!m) {
-      // movimento reduzido: já aparece lá embaixo, contente, sem andar
-      descer(DESCE);
+      // movimento reduzido: já aparece lá, contente, sem andar
+      descer(1);
       new Moody(svgMoody).ficarEntre('contente', 'contente', 0);
       return;
     }
@@ -131,9 +167,9 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     const t0 = performance.now();
     const passo = (agora: number) => {
       const f = Math.min(1, Math.max(0, agora - t0) / DESCE_MS);
-      const y = DESCE * geoAllDay(f);
-      descer(y);
-      m.caminhar(y, DESCE, 0, 1);
+      const g = geoAllDay(f);
+      descer(g);
+      m.caminhar(dist * g, dist, saida.x, saida.y);
       if (f < 1) requestAnimationFrame(passo);
       else m.irPara('contente');
     };
@@ -176,7 +212,7 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     const m = moody();
     if (!m || estado === 'esperando' || estado === 'encaixada') return;
     const r = cena.getBoundingClientRect();
-    const u = r.width / 1440;
+    const u = r.width / DES.w;
     m.alvo = { x: r.left + p.x * u, y: r.top + p.y * u };
   }
 
@@ -187,7 +223,7 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   let inicio = { x: 0, y: 0, rolagem: 0 };
 
   botao.addEventListener('pointerdown', (e) => {
-    if (estado === 'encaixada' || dedo !== null || e.button !== 0) return;
+    if (celular || estado === 'encaixada' || dedo !== null || e.button !== 0) return;
     dedo = e.pointerId;
     botao.setPointerCapture(e.pointerId);
     naPorta = false;
@@ -248,8 +284,40 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     }
   });
 
+  /** Liga a imagem ao post (o anel do celular): a ponta vai sozinha até a porta, ou já chega, se o movimento é reduzido. */
+  function ligar() {
+    if (estado !== 'esperando') return;
+    if (reduzido) {
+      estado = proximo(estado, 'ligar');
+      mudar('chegou');
+      desenhar();
+    } else {
+      mudar('ligar');
+      animar();
+    }
+  }
+  anel?.addEventListener('click', ligar);
+
+  /**
+   * O progresso da pista (0 a 1), no celular: a rolagem leva a ponta, e o Moody junto, até perto do Post.
+   * Perto da porta o contorno acende e o anel pulsa. Só vale enquanto a ponta está na mão do Moody.
+   */
+  function progresso(f: number) {
+    if (!celular || estado !== 'esperando') return;
+    const k = freioLongo(Math.min(1, Math.max(0, f)));
+    guia = { x: GUIA_CELULAR.x * k, y: GUIA_CELULAR.y * k };
+    wrapMoody.style.transform = `translate(calc(${guia.x.toFixed(2)} * var(--u)), calc(${guia.y.toFixed(2)} * var(--u)))`;
+    const perto = f >= PERTO_DA_PORTA;
+    post.classList.toggle('perto', perto);
+    if (anel) anel.hidden = !perto;
+    desenhar();
+  }
+
   // o anel para de pulsar fora da tela
-  new IntersectionObserver(([e]) => botao.classList.toggle('fora', !e.isIntersecting)).observe(cena);
+  new IntersectionObserver(([e]) => {
+    botao.classList.toggle('fora', !e.isIntersecting);
+    anel?.classList.toggle('fora', !e.isIntersecting);
+  }).observe(cena);
   const observador = new ResizeObserver(desenhar);
   observador.observe(cena);
   observador.observe(palco);
@@ -261,8 +329,9 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
     linha,
     /** a entrada acabou: a ponta aparece na mão dele */
     mostrar() {
-      botao.hidden = false;
+      botao.hidden = celular;
       desenhar();
     },
+    progresso,
   };
 }

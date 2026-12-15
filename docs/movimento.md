@@ -117,12 +117,12 @@ Com `prefers-reduced-motion`, o site continua inteiro, só que parado:
 
 ## No celular
 
-O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `design/telas/trailer-celular.dc.html` (treze telas em 390 × 844, desenhadas em 15/12/2026, a aprovar pelo Jurgen). As regras:
+O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `design/telas/trailer-celular.dc.html` (treze telas em 390 × 844, desenhadas e aprovadas pelo Jurgen em 15/12/2026). As regras:
 
 - Sem hover, o que era do mouse passa para a rolagem e o toque: os olhos do Moody acompanham a direção da rolagem, o contorno do post acende quando a linha chega perto dele na rolagem, e o nome do fim se molda com o dedo e volta quando ele sai, sem prender a rolagem da página (nada de `touch-action: none` na seção).
 - A grade que acende e o deslocamento dos nodes do fundo ficam desligados.
 - Menos nodes no fundo, e nenhum desfocado se o aparelho sofrer (desfoque pesa).
-- O mapa do passeio vira uma barra fina embaixo, com os três passos (Mídia, Texto e Post). Tocar nela abre o mapa como uma lista, por cima da seção, com o item atual marcado; tocar num item leva a ele, e Fechar volta. A lista abre e fecha por opacity (Suave).
+- O mapa do passeio vira uma barra fina embaixo, com os três passos (Mídia, Texto e Post). A barra só aparece na Mídia, no Texto e no Post (telas 6 a 8); no Publicado e nos Números ela não está (15/12/2026). Tocar nela abre o mapa como uma lista, por cima da seção, com o item atual marcado; tocar num item leva a ele, e Fechar volta. A lista abre e fecha por opacity (Suave).
 - Cada seção tem o texto em cima e o canvas embaixo. As linhas continuam presas às portas, como no app, e os nodes que não cabem entram pela borda esquerda.
 - Na abertura, a rolagem leva a linha até o post: o contorno acende e o anel pulsa na porta, como no desktop. Tocar no anel faz o encaixe, como o botão "Ligar a imagem ao post".
 - Na Mídia e no Texto, a lista lateral vira uma lista embaixo do canvas, com o item ativo aberto e o corpo pela mesma exceção de altura do desktop. A rolagem avança item a item, e tocar num item leva a ele.
@@ -130,6 +130,13 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - No Post, as prévias das redes saem no celular: ficam a Imagem e o Texto ligados ao post, com espaço em volta (pedido do Jurgen, 15/12/2026).
 - Nos números, os cards ficam em coluna, o Trocar fica sempre à vista, e a lista do Trocar abre por cima do card, desde o topo.
 - No fim, o nome fica numa linha só, menor, com as alças e o selo proporcionais ao tamanho; a grade não reage.
+
+### A largura e o modo (aprovado em 15/12/2026)
+
+- São dois layouts, o do desktop e o do celular; não há layout de tablet (decisão do Jurgen). O celular vale em tudo abaixo de 1200 px, com o quadro de 390 × 844 limitado a 480 px de largura e centrado (a sobra dos lados é a grade de pontos parada). Acima de 1200 px vale o quadro do desktop.
+- Celular deitado (mais largo que alto, com menos de 600 px de altura) e movimento reduzido ficam no modo aberto: as seções uma embaixo da outra, cada uma com o quadro do celular já no estado final. Em pé, nunca cai no modo aberto por falta de altura (as barras do navegador comem altura).
+- A conta está em `src/scripts/modo.ts` (e repetida no script inline do `<head>`, `Base.astro`). Se a janela muda de modo, a página recarrega.
+- Sem JavaScript, o quadro da abertura mostra a linha parada na mão do Moody (tela 1), sem o anel.
 
 ## A lista lateral (Mídia e Texto)
 

@@ -10,3 +10,5 @@ Cópias dos quadros do canvas de telas do planejamento, para ler a marcação. N
 O `trailer.dc.html` tem os dez quadros do passeio em 1440 × 900, cada um com uma linha explicando o momento. O Moody nele é a versão com volume (C2): a cabeça com degradê, reflexo e sombra, e os braços planos, como conexões. As cores dos dois temas estão no `renderVals()` do fim do arquivo.
 
 O `trailer-celular.dc.html` tem as treze telas do celular em 390 × 844, na ordem do desktop, cada uma com uma linha explicando o que muda.
+
+A pasta `arte/` tem a arte da Linha Kids em 9:16 (`linha-kids-9x16.jpg`), que os dois desenhos usam; ver "A arte da Linha Kids" no `docs/movimento.md`.

@@ -1,7 +1,7 @@
 ---
 // A política de privacidade do site (quadros 2 e 5 de design/telas/cookies.dc.html). O texto vem de
 // docs/privacidade.md, lido no build: a revisão do Jurgen entra editando o .md, sem mexer aqui.
-// O `noindex` vem do Base e vale enquanto o site estiver no endereço de teste.
+// O `noindex` do endereço de teste vem do Worker (src/worker.ts), e não da página.
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import { corpoDaPagina, paraHtml } from '../scripts/markdown-simples.ts';

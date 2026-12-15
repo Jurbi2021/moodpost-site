@@ -14,14 +14,15 @@ const ALCA_MIN = 60;
 
 /**
  * Da porta `a` até a ponta `b`. `reto` é o trecho reto que sai da porta: a sobra das telas largas,
- * onde o node fica na borda da tela. Perto do node, o trecho reto encolhe.
+ * onde o node fica na borda da tela. Perto do node, o trecho reto encolhe. `alcaMin` é o menor tamanho das
+ * alças: no celular, onde os nodes ficam a poucos pixels, elas são curtas (14).
  */
-export function caminhoConexao(a: Ponto, b: Ponto, reto = 0): string {
-  const r = Math.max(0, Math.min(reto, b.x - a.x - ALCA_MIN));
+export function caminhoConexao(a: Ponto, b: Ponto, reto = 0, alcaMin = ALCA_MIN): string {
+  const r = Math.max(0, Math.min(reto, b.x - a.x - alcaMin));
   const x0 = a.x + r;
   const vao = Math.abs(b.x - x0);
-  const c1 = x0 + Math.max(ALCA_MIN, vao * ALCA_SAIDA);
-  const c2 = b.x - Math.max(ALCA_MIN, vao * ALCA_CHEGADA);
+  const c1 = x0 + Math.max(alcaMin, vao * ALCA_SAIDA);
+  const c2 = b.x - Math.max(alcaMin, vao * ALCA_CHEGADA);
   const inicio = r > 0 ? `M${n(a.x)} ${n(a.y)} L${n(x0)} ${n(a.y)}` : `M${n(a.x)} ${n(a.y)}`;
   return `${inicio} C${n(c1)} ${n(a.y)} ${n(c2)} ${n(b.y)} ${n(b.x)} ${n(b.y)}`;
 }

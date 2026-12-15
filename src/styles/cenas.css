@@ -1389,11 +1389,11 @@ html.camera:not(.camera-pronta) .secao[data-sobrepoe] .cena-wrap {
     --ia-x: 170;
     --ia-y: 474;
   }
-  /* os dois nodes de IA, menores (como no desenho, tela 5) */
+  /* os dois nodes de IA, a 76% do tamanho (tela 5): a unidade local `--uc` encolhe tudo o que há dentro,
+     e o tamanho de verdade (offsetWidth) já é o menor, para o mergulho medir certo */
   html:not(.camera-forcada) #criar [data-texto-ia],
   html:not(.camera-forcada) #criar [data-imagem-ia] {
-    transform: scale(0.76);
-    transform-origin: 0 0;
+    --uc: calc(0.76 * var(--u));
   }
   html:not(.camera-forcada) :is(#de-fora, #criar) .linhas-largo {
     display: none;
@@ -1442,5 +1442,110 @@ html.camera.celular:not(.camera-forcada) #de-fora [data-m='2'] {
   }
   html:not(.camera-forcada) [data-so-celular] {
     display: inline;
+  }
+}
+
+/* a Mídia (tela 6) e o Texto (tela 7) no celular: a ilustração em cima e a lista embaixo */
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) :is(#midia, #texto) .cena {
+    --li-x: 24;
+    --li-y: 420;
+    --li-w: 342;
+    --it-py: 14;
+    --ti-s: 22;
+    --ti-lh: 1.1;
+    --co-pt: 8;
+    --co-s: 15;
+    --co-lh: 1.5;
+    --co-mw: 342;
+    --rw-gap: 8;
+    --rw-dot: 7;
+  }
+  html:not(.camera-forcada) #midia .cena {
+    --fo-x: 32;
+    --fo-y: 78;
+    --fo-w: 168;
+    --so-y: 288;
+    --so-h: 89;
+    --re-h: 210;
+    --ca-x: 206;
+    --ca-y: 112;
+    --ca-w: 160;
+    --rw-hy: 8;
+    --rw-px: 10;
+    --rw-hf: 11;
+    --rw-h: 34;
+    --rw-fs: 11.5;
+    --aj-t: 8;
+    --aj-b: 10;
+    --aj-fs: 11.5;
+    --px-x: 346;
+    --px-y: 330;
+    --px-w: 150;
+    --px-sx: 0px;
+    --mo-x: 182;
+    --mo-y: 284;
+    --moody-w: 113;
+    --moody-h: 64;
+  }
+  html:not(.camera-forcada) #texto .cena {
+    --tc-x: 24;
+    --tc-y: 74;
+    --tc-w: 300;
+    --th-gap: 8;
+    --th-h: 40;
+    --th-px: 12;
+    --th-fs: 13;
+    --tl-t: 12;
+    --tl-px: 14;
+    --tl-b: 12;
+    --tl-fs: 13;
+    --tl-lh: 1.55;
+    --rw-h: 34;
+    --rw-px: 12;
+    --rw-fs: 12.5;
+    --t3-x: 46;
+    --t3-y: 100;
+    --t3-w: 300;
+    --mo-x: 296;
+    --mo-y: 352;
+    --moody-w: 102;
+    --moody-h: 58;
+  }
+  /* o node que espia no canto não é desfocado no celular (o desfoque pesa) */
+  html:not(.camera-forcada) #midia [data-proximo] {
+    filter: none !important;
+  }
+  /* o Texto #3 chega por cima do cartão, sem cobrir as linhas dos contadores */
+  html:not(.camera-forcada) #texto [data-texto3] {
+    z-index: 6;
+  }
+  html:not(.camera-forcada) #texto [data-camada-lista='texto3'] {
+    z-index: 6;
+  }
+}
+@media (max-width: 639px) {
+  html:not(.camera-forcada) :is(#midia, #texto) .cena {
+    --ti-stretch: 100%;
+  }
+}
+
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) #midia [data-cartao] div {
+    white-space: nowrap;
+  }
+  html:not(.camera-forcada) #midia [data-cartao] > div:first-child {
+    white-space: normal;
+  }
+}
+
+/* o texto do cartão do Texto no celular fica em seis linhas, com reticências (tela 7): o cartão não cresce
+   enquanto o texto é digitado */
+@media (max-width: 1199px) {
+  html:not(.camera-forcada) #texto label {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
   }
 }

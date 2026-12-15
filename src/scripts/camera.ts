@@ -50,7 +50,7 @@ export interface Parada {
 export const PARADAS: Parada[] = [
   { id: 'abertura', assenta: 0, permanencia: 0.5, mergulho: 1, node: '[data-no]', brinquedo: aberturaCelular },
   { id: 'de-fora', assenta: 0.4, permanencia: 0.5, mergulho: 1, moodyNoBrinquedo: true, brinquedo: deFora }, // sai em viagem simples
-  { id: 'criar', assenta: 0.4, permanencia: 1.4, mergulho: 1, node: '[data-no-mergulho]', brinquedo: criar }, // sem Moody
+  { id: 'criar', assenta: 0.4, permanencia: 0.6, mergulho: 1, node: '[data-no-mergulho]', brinquedo: criar }, // sem Moody
   {
     id: 'midia',
     assenta: 0.4,
@@ -217,7 +217,7 @@ function paradasDoModo(): Parada[] {
 const CELULAR: Record<string, Partial<Parada>> = {
   abertura: { permanencia: 1.2 }, // a rolagem leva a ponta do Moody até perto do Post
   'de-fora': { permanencia: 2 }, // os dois momentos: o Figma, depois o MCP
-  criar: { permanencia: 1.4 },
+  criar: { permanencia: 0.8 },
 };
 
 async function iniciar() {

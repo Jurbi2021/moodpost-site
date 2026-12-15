@@ -164,6 +164,14 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - O título, o selo, o botão e a nota do frete ficam dentro da faixa central 4:5 (de 15% a 85% da altura): o recorte da Mídia fecha no centro e não perde nada, e é por isso que a rede fica pronta. Nos nodes, a arte aparece por `cover`, no centro.
 - Arquivo leve: AVIF ou WebP no tamanho em que aparece (no máximo 2× a largura da tela), carregado quando a seção chega perto. O original fica só no repositório de desenho.
 
+## O aviso de cookies (15/12/2026)
+
+- O Google Analytics só carrega depois do Aceitar. Sem escolha, ou com o Recusar, nada do Google é baixado: nem script, nem cookie. A escolha fica guardada no navegador, e o aviso não volta.
+- O aviso é uma faixa embaixo, no centro (720 px no desktop; no celular, a largura da tela menos 12 px de cada lado, em coluna), que não cobre a abertura. No celular, nas seções com a barra do mapa, ele fica logo acima dela. Aceitar e Recusar têm o mesmo peso. O texto: "Usamos o Google Analytics para saber quantas pessoas veem o site e de onde elas vêm. Ele só é carregado se você aceitar.", com o link "Política de privacidade".
+- Entra por opacity (Suave) depois que a abertura assenta, e sai do mesmo jeito na escolha. Com movimento reduzido, aparece e some na hora. Sem JavaScript, o aviso não aparece, porque sem JavaScript o Google Analytics também não carrega.
+- O fecho do fim ganha o link "Privacidade e cookies", que abre o aviso de novo. Recusar depois de aceitar para o Google Analytics e apaga os cookies dele.
+- Quadros em `design/telas/cookies.dc.html`.
+
 ## O mapa do passeio
 
 - Clicar num item do mapa leva ao começo da seção, e não ao estado final: se o brinquedo dela ainda não tocou, ele toca, como para quem chega rolando. Se já tocou, a seção aparece pronta (14/12/2026).

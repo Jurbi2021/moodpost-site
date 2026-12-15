@@ -101,3 +101,7 @@ O filtro do que entra no site (23/11/2026): só entra o que torna o Moodpost dif
 
 - O Astro, pelo SEO: entrega HTML pronto, e as partes animadas rodam como componentes isolados por cima da página estática. A decisão fica para quando o site começar.
 - O "Quero usar" leva a uma lista de espera (um campo de e-mail, que pode ser um node, "Você", ligado ao post no fim da viagem) até existirem hospedagem e cadastro. O "Entrar" só faz sentido depois.
+
+## Medição
+
+- O PostHog (funis, gravação de sessões, mapas de calor, testes A/B), para quando o Moodpost abrir para outras pessoas e houver uma jornada a medir: o cadastro, o onboarding e o uso do app, com o site e o app juntos. Ideia do Jurgen em 15/12/2026; por agora, o Google Analytics com o aviso de cookies.

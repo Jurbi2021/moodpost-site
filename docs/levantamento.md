@@ -143,7 +143,9 @@ A marca usa só a Archivo, com `wdth` de 62 a 125 e `wght` de 100 a 900 (o `desi
 6. Conferir os registros de e-mail (MX, SPF, DKIM) na zona antes de qualquer mudança: o site não deve tocar neles.
 7. **Tirar o `noindex`** da página (ele vale só para o endereço de teste, e não pode ir ao ar no domínio).
 8. **Tirar os parâmetros de teste da câmera** (`?camera=1`, que força a câmera em qualquer largura, e `&fps=1`, o contador de quadros): o `src/scripts/diagnostico.ts`, o teste de `camera-forcada` no `<head>` de `Base.astro` e em `camera.ts`, e as regras `html:not(.camera-forcada)` do `cenas.css`. Entraram no passo 5 e ficam até o passo do celular (mudança do Jurgen em 11/12/2026, para ele testar cada parada nova no celular); continuam na lista do dia de pôr no ar.
-9. Depois: `sitemap.xml` e `robots.txt`, o título e a descrição de cada página, e o texto "em breve" no lugar do "Quero usar".
+9. **O Google Analytics:** criar a propriedade do GA4 para o `moodpost.com.br` (retenção de 14 meses, Google signals e o compartilhamento de dados desligados), pôr o ID no site, conferir que nada do Google carrega antes do Aceitar, e conectar a propriedade nas Integrações do app.
+10. **A página de privacidade do site** no ar em `moodpost.com.br/privacidade`, com o texto revisado pelo Jurgen (`docs/privacidade.md`) e a data de atualização do dia. A do app continua em `app.moodpost.com.br/privacidade`, sem mudança.
+11. Depois: `sitemap.xml` e `robots.txt`, o título e a descrição de cada página, e o texto "em breve" no lugar do "Quero usar".
 
 Não verificado: o comportamento exato de uma Redirect Rule da raiz junto de um domínio personalizado novo na mesma zona. O ensaio num subdomínio de teste (por exemplo `teste.moodpost.com.br`) tira a dúvida sem risco para o app.
 
@@ -213,7 +215,7 @@ O que foi decidido depois de ler este levantamento. Vale no lugar das recomenda�
 | Nome do fim | Canvas 2D; a exceção à regra de `transform` e `opacity` está em `docs/movimento.md` |
 | Piscar com movimento reduzido | O Moody não pisca, como no app |
 | Tema | Só o escuro, com `color-scheme: dark`; o claro fica para depois, se fizer falta |
-| Medição de visitas | Nenhuma por enquanto |
+| Medição de visitas | Nenhuma por enquanto. Revisto em 15/12/2026: o Google Analytics 4, só depois do Aceitar no aviso de cookies, para o próprio Moodpost medir as visitas que os posts dele trazem (o app lê o GA4 pelos UTMs). O PostHog fica para quando o Moodpost abrir para outras pessoas (`docs/ideias.md`). |
 | O dia do domínio | Fica para o fim |
 | Fora do primeiro ciclo | O catálogo, o blog e o mapa aberto |
 

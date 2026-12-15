@@ -22,7 +22,7 @@ As regras de movimento do app (as oito animações) **não valem aqui**. O site 
 - Movimento reduzido respeitado: com `prefers-reduced-motion`, a viagem vira as seções abertas, uma embaixo da outra.
 - Uso completo pelo teclado e foco visível.
 - O texto de cada seção é HTML de verdade, para leitura e busca; a viagem é uma camada por cima.
-- Nada de rastreamento de terceiros sem decisão do Jurgen.
+- Nada de rastreamento de terceiros sem decisão do Jurgen. A única decisão até aqui: o Google Analytics 4, só depois do Aceitar no aviso de cookies (15/12/2026, `docs/movimento.md`).
 
 ## Estado e ordem de trabalho
 
@@ -30,7 +30,7 @@ A ordem combinada:
 
 1. Os desenhos do passeio, feitos no canvas de telas do planejamento e aprovados pelo Jurgen. A direção da abertura e das primeiras paradas foi aprovada em 11/12/2026 ("A direção aprovada", em `docs/ideias.md`); o roteiro completo, com o post, os números e o fim, foi aprovado no mesmo dia. A cópia do desenho aprovado está em `design/telas/trailer.dc.html` (leia o `design/telas/README.md`).
 2. As regras de movimento do site (`docs/movimento.md`), aprovadas pelo Jurgen em 11/12/2026. Elas valem como regra: nenhum movimento entra no código fora da lista delas.
-3. O levantamento técnico, em `docs/levantamento.md`, com as escolhas do Jurgen em 11/12/2026: Astro estático sem framework de interface, GSAP e ScrollTrigger com a versão fixada, o nome do fim em Canvas 2D, a Archivo hospedada no próprio site, a publicação no Cloudflare Workers com arquivos estáticos, só o tema escuro e nenhuma medição de visitas por enquanto.
+3. O levantamento técnico, em `docs/levantamento.md`, com as escolhas do Jurgen em 11/12/2026: Astro estático sem framework de interface, GSAP e ScrollTrigger com a versão fixada, o nome do fim em Canvas 2D, a Archivo hospedada no próprio site, a publicação no Cloudflare Workers com arquivos estáticos, só o tema escuro e nenhuma medição de visitas por enquanto (revisto em 15/12/2026: o Google Analytics 4 com o aviso de cookies).
 4. Os passos de construção, na ordem do fim de `docs/levantamento.md`, um por vez.
 
 Em cada passo: `git pull`, plano primeiro, espere o "ok" do Jurgen, implemente, teste e faça um commit ao fim.

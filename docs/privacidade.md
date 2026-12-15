@@ -1,14 +1,14 @@
-# Política de privacidade do site (rascunho)
+# Política de privacidade do site
 
-Rascunho de 15/12/2026, a revisar pelo Jurgen antes de ir ao ar. É o texto da página `moodpost.com.br/privacidade`. A política do app continua em `app.moodpost.com.br/privacidade`, sem mudança. Os dados do responsável e do contato são os mesmos da política do app, para as duas não se contradizerem.
+Aprovado pelo Jurgen em 15/12/2026. É o texto da página `moodpost.com.br/privacidade`. A política do app continua em `app.moodpost.com.br/privacidade`, sem mudança. Os dados do responsável e do contato são os mesmos da política do app, para as duas não se contradizerem.
 
-Antes de publicar: trocar a data da última atualização pela do dia, e conferir na propriedade do GA4 a retenção de 14 meses e o Google signals e o compartilhamento de dados desligados, porque o texto promete isso.
+Antes de publicar: conferir na propriedade do GA4 a retenção de 14 meses e o Google signals e o compartilhamento de dados desligados, porque o texto promete isso.
 
 ---
 
 ## Política de privacidade do site
 
-Última atualização: [data do dia de pôr no ar].
+Última atualização: 15/12/2026.
 
 Esta política vale para o site moodpost.com.br. O app Moodpost, em app.moodpost.com.br, tem a política própria, em app.moodpost.com.br/privacidade.
 

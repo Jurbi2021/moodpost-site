@@ -4,9 +4,16 @@
 // pontos acesos vem de `--luz-cor` da seção. Só com mouse, e sem movimento reduzido.
 // Um laço de requestAnimationFrame para todas as seções, que só roda enquanto o cursor está numa.
 
+import { composicaoCelular } from './modo.ts';
+
 const RAIO = 170;
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+// no celular (a composição vertical) a grade fica parada, mesmo com mouse (docs/movimento.md, "No celular")
+if (
+  !composicaoCelular() &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+  matchMedia('(hover: hover) and (pointer: fine)').matches
+) {
   iniciar();
 }
 

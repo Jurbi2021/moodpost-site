@@ -10,6 +10,7 @@
 import { freioLongo } from './curvas.ts';
 import { criarPonta } from './ponta.ts';
 import { obterMoody } from './moody.ts';
+import { composicaoCelular, desenhoAtual } from './modo.ts';
 
 const html = document.documentElement;
 const raiz = document.querySelector<HTMLElement>('#abertura');
@@ -21,21 +22,28 @@ function liberar() {
 }
 
 const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const celular = composicaoCelular();
+const DES = desenhoAtual();
 
 if (!raiz || !cena) {
   liberar();
 } else {
   // a conexão presa à porta e a ponta para ligar ao Post valem também com movimento reduzido
   const ponta = criarPonta(cena, reduzido);
-  if (reduzido || (cena.parentElement?.clientWidth ?? 0) < 1200) {
-    // movimento reduzido, ou tela estreita (sem ilustração): nada a animar
+  // sem a câmera (movimento reduzido, celular deitado) o celular mostra o quadro 2 já pronto: a linha
+  // perto do Post, o contorno aceso e o anel na porta
+  const parado = reduzido || (celular ? !html.classList.contains('camera') : (cena.parentElement?.clientWidth ?? 0) < 1200);
+  if (parado) {
+    // nada a animar
     liberar();
     ponta.mostrar();
+    if (celular) ponta.progresso(1);
   } else iniciar(cena, ponta);
 }
 
 function iniciar(cena: HTMLElement, ponta: ReturnType<typeof criarPonta>) {
-  const mouseFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // no celular o contorno do post e o fundo seguem a rolagem, e não o cursor
+  const mouseFino = matchMedia('(hover: hover) and (pointer: fine)').matches && !celular;
 
   const no = cena.querySelector<HTMLElement>('[data-no]')!;
   const moody = cena.querySelector<HTMLElement>('[data-moody]')!;
@@ -48,8 +56,8 @@ function iniciar(cena: HTMLElement, ponta: ReturnType<typeof criarPonta>) {
   }));
 
   // 1 pixel do desenho em pixels da tela (o quadro é desenhado em 1440 de largura)
-  let u = cena.clientWidth / 1440;
-  new ResizeObserver(() => (u = cena.clientWidth / 1440)).observe(cena);
+  let u = cena.clientWidth / DES.w;
+  new ResizeObserver(() => (u = cena.clientWidth / DES.w)).observe(cena);
 
   const { linha, mao } = ponta;
   const palco = cena.parentElement!;
@@ -161,6 +169,8 @@ function iniciar(cena: HTMLElement, ponta: ReturnType<typeof criarPonta>) {
 
     if (entrando) entrada(agora);
     else ponta.desenhar(); // presa à porta, mesmo voltando ou redimensionando
+    // no celular o laço só serve à entrada: depois dela a rolagem leva tudo (progresso da pista), e o fundo fica parado
+    if (celular && !entrando) return dormir();
 
     // posição do cursor no desenho
     const r = cena.getBoundingClientRect();
@@ -211,6 +221,12 @@ function iniciar(cena: HTMLElement, ponta: ReturnType<typeof criarPonta>) {
     { threshold: 0 },
   ).observe(cena);
   document.addEventListener('visibilitychange', () => (document.hidden ? dormir() : acordar()));
+
+  // o celular: a rolagem da pista leva a ponta (camera.ts avisa a cada quadro)
+  cena.addEventListener('pista', (e) => {
+    terminarEntrada();
+    ponta.progresso((e as CustomEvent<number>).detail);
+  });
 
   // começa: esconde pelo inline, solta o HTML e toca a entrada
   no.style.opacity = '0';

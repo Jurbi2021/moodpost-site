@@ -1,7 +1,7 @@
 // node --test src/scripts/olhar.test.ts
-import { test } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Olhar, SALTO_MIN_MS, SALTO_MAX_MS, INTERVALO_MS, ATRASO_MS } from './olhar.ts';
+import { Olhar, direcaoDaRolagem, ROLAGEM_MS, SALTO_MIN_MS, SALTO_MAX_MS, INTERVALO_MS, ATRASO_MS } from './olhar.ts';
 
 const QUADRO = 1000 / 60;
 const LIMIAR = 0.2;
@@ -87,4 +87,14 @@ test('o pulo mais comprido não passa de 150 ms nem o curto de 100 ms menos um q
     const d = r.fim - r.ini;
     assert.ok(d <= SALTO_MAX_MS + QUADRO && d >= SALTO_MIN_MS - 2 * QUADRO, `${alvo}: ${d}`);
   }
+});
+
+test('rolagem: para baixo olha para baixo, para cima olha para cima', () => {
+  assert.equal(direcaoDaRolagem(40, 16), 1);
+  assert.equal(direcaoDaRolagem(-40, 16), -1);
+});
+test('rolagem: parada há um instante, os olhos voltam ao centro', () => {
+  assert.equal(direcaoDaRolagem(40, ROLAGEM_MS + 1), 0);
+  assert.equal(direcaoDaRolagem(0, 10), 0);
+  assert.equal(direcaoDaRolagem(0.4, 10), 0);
 });

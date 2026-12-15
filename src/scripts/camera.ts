@@ -14,6 +14,7 @@ import { mascarar } from './defora.ts';
 import { desenharConexoes } from './conexoes.ts';
 import { criarLista, fatia } from './lista.ts';
 import type { NomePose } from './moody-poses.ts';
+import { composicaoCelular, desenhoAtual, modoAtual } from './modo.ts';
 
 type Gsap = typeof import('gsap').gsap;
 type Timeline = import('gsap').core.Timeline;
@@ -47,7 +48,7 @@ export interface Parada {
 }
 
 export const PARADAS: Parada[] = [
-  { id: 'abertura', assenta: 0, permanencia: 0.5, mergulho: 1, node: '[data-no]' },
+  { id: 'abertura', assenta: 0, permanencia: 0.5, mergulho: 1, node: '[data-no]', brinquedo: aberturaCelular },
   { id: 'de-fora', assenta: 0.4, permanencia: 0.5, mergulho: 1, moodyNoBrinquedo: true, brinquedo: deFora }, // sai em viagem simples
   { id: 'criar', assenta: 0.4, permanencia: 1.4, mergulho: 1, node: '[data-no-mergulho]', brinquedo: criar }, // sem Moody
   {
@@ -108,9 +109,66 @@ export interface Itens {
 
 const forcada = new URLSearchParams(location.search).get('camera') === '1';
 const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const largo = innerWidth >= 1200;
+const celular = composicaoCelular();
+const modo = modoAtual();
 
-if (!reduzido && (largo || forcada)) {
+// a janela mudou de modo (girou o celular, ou o desktop foi estreitado): recomeça no modo certo
+{
+  let tempo = 0;
+  let secaoAoGirar = '';
+  // girar o celular muda a altura de tudo e a rolagem se ajusta antes de o `resize` chegar: a seção em que
+  // a pessoa estava é a que o último movimento de rolagem, de antes da virada, registrou
+  const historico: { t: number; id: string }[] = [];
+  let quadro = 0;
+  addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        historico.push({ t: performance.now(), id: secaoAtual() });
+        if (historico.length > 12) historico.shift();
+      });
+    },
+    { passive: true },
+  );
+  addEventListener('resize', () => {
+    if (!tempo) {
+      const antes = historico.filter((h) => h.t < performance.now() - 120).pop() ?? historico[historico.length - 1];
+      secaoAoGirar = antes?.id ?? secaoAtual();
+    }
+    clearTimeout(tempo);
+    tempo = window.setTimeout(() => {
+      tempo = 0;
+      if (forcada || modoAtual() === modo) return;
+      // recarrega no modo certo; no celular, guarda a seção em que a pessoa estava, para voltar ao começo dela
+      if (composicaoCelular()) sessionStorage.setItem(CHAVE_SECAO, secaoAoGirar);
+      location.reload();
+    }, 250);
+  });
+}
+
+const CHAVE_SECAO = 'moodpost-secao';
+/** A seção que está no meio da tela. */
+function secaoAtual(): string {
+  const meio = scrollY + innerHeight / 2;
+  const secoes = [...document.querySelectorAll<HTMLElement>('main > .secao, .passeio-mapa > .secao')];
+  return ([...secoes].reverse().find((el) => el.getBoundingClientRect().top + scrollY <= meio) ?? secoes[0])?.id ?? '';
+}
+/** Depois de girar o celular: volta ao começo da seção em que a pessoa estava (uma vez). `topo` dá o ponto de rolagem. */
+function restaurarSecao(topo: (id: string) => number | null) {
+  const id = sessionStorage.getItem(CHAVE_SECAO);
+  if (!id) return;
+  sessionStorage.removeItem(CHAVE_SECAO);
+  const y = topo(id);
+  if (y !== null) scrollTo({ top: y, behavior: 'instant' });
+}
+// sem câmera (modo aberto) a seção é só um bloco da página
+if (modo === 'aberto') {
+  history.scrollRestoration = 'manual';
+  addEventListener('load', () => restaurarSecao((id) => document.getElementById(id)?.offsetTop ?? null));
+}
+
+if (modo === 'largo' || (modo === 'celular' && !forcada) || (forcada && !reduzido)) {
   iniciar().catch((e) => {
     console.error(e);
     // se algo falhar, a página volta a ser a do passo 4
@@ -143,6 +201,23 @@ interface Estado {
   ty: number;
 }
 
+/**
+ * As paradas que valem neste modo. No celular, só as seções já desenhadas para ele (`data-celular`), com
+ * o tempo de cada uma pelo celular; a última delas não mergulha, porque a seguinte ainda é só texto.
+ */
+function paradasDoModo(): Parada[] {
+  if (!celular) return PARADAS;
+  const feitas = PARADAS.filter((p) => document.querySelector(`#${p.id}[data-celular]`)).map((p) => ({ ...p, ...(CELULAR[p.id] ?? {}) }));
+  const ultima = feitas[feitas.length - 1];
+  if (ultima && ultima.id !== PARADAS[PARADAS.length - 1].id) ultima.mergulho = 0;
+  return feitas;
+}
+
+/** O que muda de tempo no celular, onde a câmera desce na vertical (alturas de tela de rolagem). */
+const CELULAR: Record<string, Partial<Parada>> = {
+  abertura: { permanencia: 1.2 }, // a rolagem leva a ponta do Moody até perto do Post
+};
+
 async function iniciar() {
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
@@ -150,8 +225,9 @@ async function iniciar() {
   const html = document.documentElement;
 
   // ---- as paradas ---------------------------------------------------------------------------------
-  for (const p of PARADAS) if (p.preparar) p.preparar(document.querySelector<HTMLElement>(`#${p.id} .cena`)!);
-  const E: Estado[] = PARADAS.map((p) => {
+  const paradas = paradasDoModo();
+  for (const p of paradas) if (p.preparar) p.preparar(document.querySelector<HTMLElement>(`#${p.id} .cena`)!);
+  const E: Estado[] = paradas.map((p) => {
     const sec = document.getElementById(p.id)!;
     const palco = sec.querySelector<HTMLElement>('.cena-wrap')!;
     const cena = sec.querySelector<HTMLElement>('.cena')!;
@@ -161,7 +237,7 @@ async function iniciar() {
     sec.style.setProperty('--telas', String(1 + travel));
     // A pista da parada seguinte sobe por cima da anterior, para o conteúdo dela terminar de assentar
     // exatamente quando o mergulho da anterior termina: nunca há tela só de uma cor.
-    if (PARADAS.find((q, j) => PARADAS[j + 1] === p && q.mergulho > 0)) {
+    if (paradas.find((q, j) => paradas[j + 1] === p && q.mergulho > 0)) {
       sec.setAttribute('data-sobrepoe', '');
       sec.style.setProperty('--sobrepoe', String(1 + p.assenta));
     }
@@ -203,7 +279,7 @@ async function iniciar() {
   const geo = { u: 1 };
   function medir() {
     const ref = E[0];
-    geo.u = ref.cena.offsetWidth / 1440;
+    geo.u = ref.cena.offsetWidth / desenhoAtual().w;
     const x0 = (ref.palco.clientWidth - ref.cena.offsetWidth) / 2;
     const y0 = (ref.palco.clientHeight - ref.cena.offsetHeight) / 2;
     for (const e of E) {
@@ -469,7 +545,9 @@ async function iniciar() {
 
   // ---- o mapa: só a partir da Mídia, com "onde estou" (item 6) --------------------------------------
   const mapa = document.querySelector<HTMLElement>('.mapa');
-  if (mapa) {
+  const ancora = document.querySelector<HTMLElement>('.mapa-ancora');
+  if (mapa && ancora) {
+    const lista = celular ? ligarListaDoMapa(ancora) : null;
     ScrollTrigger.create({
       trigger: '#midia',
       endTrigger: '#post',
@@ -480,8 +558,9 @@ async function iniciar() {
     const ids = ['midia', 'texto', 'post'];
     // cada link leva ao começo da parada, já assentada (nunca ao meio de uma passagem), e o brinquedo toca
     // se ainda não tocou
-    mapa.addEventListener('click', (ev) => {
+    ancora.addEventListener('click', (ev) => {
       const link = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (link) lista?.fechar(false);
       const alvo = link ? E.find((e) => `#${e.p.id}` === link.getAttribute('href')) : null;
       if (!link || !alvo) return;
       ev.preventDefault();
@@ -499,10 +578,11 @@ async function iniciar() {
       // nas sobreposições duas paradas estão ativas ao mesmo tempo: vale a mais adiante
       const atual = [...ids].reverse().find((i) => ativos.has(i));
       for (const id of ids) {
-        const link = mapa.querySelector<HTMLElement>(`a[href="#${id}"]`);
-        if (!link) continue;
-        if (id === atual) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
+        // a barra e a lista (celular) marcam o mesmo passo
+        for (const link of ancora.querySelectorAll<HTMLElement>(`a[href="#${id}"]`)) {
+          if (id === atual) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
       }
     };
     for (const id of ids) {
@@ -523,10 +603,64 @@ async function iniciar() {
   ScrollTrigger.addEventListener('refreshInit', medir);
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   html.classList.add('camera-pronta');
+  if (sessionStorage.getItem(CHAVE_SECAO)) {
+    history.scrollRestoration = 'manual';
+    restaurarSecao((id) => {
+      const e = E.find((x) => x.p.id === id);
+      return e ? naPista(e, e.fAssenta) : (document.getElementById(id)?.offsetTop ?? null);
+    });
+    ScrollTrigger.update();
+  }
   (window as unknown as { __cameraPronta?: boolean }).__cameraPronta = true;
 
   // o contador de quadros, só com ?fps=1 (temporário: fica até o passo do celular)
   if (new URLSearchParams(location.search).get('fps') === '1') (await import('./diagnostico.ts')).iniciar();
+}
+
+/**
+ * A lista do mapa no celular (tela 13): tocar na barra abre, por cima da seção, com o passo atual marcado.
+ * Fechar, Esc, a cortina e a rolagem fecham; o Tab fica dentro da lista enquanto ela está aberta.
+ */
+function ligarListaDoMapa(ancora: HTMLElement) {
+  const q = <T extends HTMLElement>(s: string) => ancora.querySelector<T>(s)!;
+  const abrir = q<HTMLButtonElement>('.mapa-abrir');
+  const lista = q('.mapa-lista');
+  const cortina = q('.mapa-cortina');
+  const fechar = q<HTMLButtonElement>('.mapa-fechar');
+  let aberta = false;
+  let y0 = 0;
+
+  function alternar(abre: boolean, devolverFoco = true) {
+    if (abre === aberta) return;
+    aberta = abre;
+    lista.classList.toggle('aberta', abre);
+    cortina.classList.toggle('aberta', abre);
+    abrir.setAttribute('aria-expanded', String(abre));
+    if (abre) {
+      y0 = scrollY;
+      // o foco vai ao passo atual (ou ao primeiro); a lista só fica visível depois do primeiro quadro
+      requestAnimationFrame(() => (lista.querySelector<HTMLElement>('a[aria-current]') ?? lista.querySelector<HTMLElement>('a'))?.focus({ preventScroll: true }));
+    } else if (devolverFoco) abrir.focus({ preventScroll: true });
+  }
+
+  abrir.addEventListener('click', () => alternar(true));
+  fechar.addEventListener('click', () => alternar(false));
+  cortina.addEventListener('click', () => alternar(false));
+  ancora.addEventListener('keydown', (e) => {
+    if (!aberta) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      alternar(false);
+    } else if (e.key === 'Tab') {
+      const itens = [fechar, ...lista.querySelectorAll<HTMLElement>('a')];
+      const i = itens.indexOf(document.activeElement as HTMLElement);
+      const prox = e.shiftKey ? (i <= 0 ? itens.length - 1 : i - 1) : i === itens.length - 1 ? 0 : i + 1;
+      e.preventDefault();
+      itens[prox].focus({ preventScroll: true });
+    }
+  });
+  addEventListener('scroll', () => aberta && Math.abs(scrollY - y0) > 40 && alternar(false, false), { passive: true });
+  return { fechar: (devolverFoco = true) => alternar(false, devolverFoco) };
 }
 
 // ---- os brinquedos ------------------------------------------------------------------------------------
@@ -546,6 +680,23 @@ const ENTRADA = { y: 16, duracao: 0.6, intervalo: 0.075 }; // item 4: 12 a 16 px
  */
 function nascer(tl: Timeline, linha: SVGPathElement, em: number, duracao = ENTRADA.duracao) {
   tl.fromTo(linha, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: duracao, ease: freioLongo, autoRound: false }, em);
+}
+
+/**
+ * A abertura do celular (quadro 2): a rolagem da pista leva a ponta do Moody até perto do Post. A câmera só
+ * avisa o progresso; quem move a ponta é a abertura (abertura.ts, ponta.ts). No desktop não faz nada.
+ */
+function aberturaCelular(c: Contexto): Brinquedo | null {
+  if (!composicaoCelular()) return null;
+  const { sec, cena, palco, gsap, ScrollTrigger } = c;
+  ScrollTrigger.create({
+    trigger: sec,
+    start: 'top top',
+    end: () => `top+=${(sec.offsetHeight - palco.clientHeight) * c.inicioDaSaida} top`,
+    onUpdate: (self) => cena.dispatchEvent(new CustomEvent('pista', { detail: self.progress })),
+    onRefresh: (self) => cena.dispatchEvent(new CustomEvent('pista', { detail: self.progress })),
+  });
+  return pronto(gsap.timeline({ paused: true }));
 }
 
 /** "O que vem de fora": a arte, o plugin e a conversa chegam; a linha do chat nasce até o painel do Moody. */

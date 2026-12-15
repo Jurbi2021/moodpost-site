@@ -75,3 +75,18 @@ export class Olhar {
     return this.salto !== null;
   }
 }
+
+/** Por quanto tempo depois da última rolagem os olhos ainda acompanham a direção dela. */
+export const ROLAGEM_MS = 450;
+const ROLAGEM_MIN_PX = 1;
+
+/**
+ * Sem mouse (celular), os olhos acompanham a direção da rolagem (docs/movimento.md, "No celular"):
+ * rolando para baixo, olham para baixo (de onde o conteúdo vem); para cima, para cima; parada, voltam ao
+ * centro. `dy` é o quanto a página andou no último movimento e `faz` o tempo desde então, em ms.
+ * @returns -1 (cima), 0 (centro) ou 1 (baixo)
+ */
+export function direcaoDaRolagem(dy: number, faz: number): -1 | 0 | 1 {
+  if (faz > ROLAGEM_MS || Math.abs(dy) < ROLAGEM_MIN_PX) return 0;
+  return dy > 0 ? 1 : -1;
+}

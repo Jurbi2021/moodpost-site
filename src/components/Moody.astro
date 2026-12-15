@@ -9,9 +9,11 @@ interface Props {
   pose: NomePose;
   largura: number; // em pixels do desenho (1440 de largura)
   altura: number;
+  /** a largura do mesmo Moody no quadro do celular (390 de largura), se ele tiver tamanho próprio lá */
+  larguraCelular?: number;
   forcaCursor?: number; // 1 na abertura (o olhar é todo do cursor), 0,5 nas outras seções
 }
-const { idp, pose, largura, altura, forcaCursor = 0.5 } = Astro.props;
+const { idp, pose, largura, altura, larguraCelular, forcaCursor = 0.5 } = Astro.props;
 const p = POSES[pose];
 const v = vetor(p);
 const pontaX = (i: number) => v[i * 8 + 6];
@@ -24,11 +26,12 @@ const op = (x: number) => String(x);
   data-moody-svg
   data-pose={pose}
   data-largura={largura}
+  data-largura-celular={larguraCelular}
   data-forca-cursor={forcaCursor}
   aria-hidden="true"
   viewBox="4 -2 88 50"
   fill="none"
-  style={`display: block; flex: none; overflow: visible; width: calc(${largura} * var(--u)); height: calc(${altura} * var(--u))`}
+  style={`display: block; flex: none; overflow: visible; width: calc(var(--moody-w, ${largura}) * var(--u)); height: calc(var(--moody-h, ${altura}) * var(--u))`}
 >
   <defs>
     <radialGradient id={`${idp}-cabeca`} cx="40%" cy="32%" r="72%">

@@ -8,10 +8,11 @@
 // Cada quadro lê primeiro (retângulos) e escreve depois, e só escreve o que mudou.
 // Os braços vão pelo atributo `d`, por código, porque o Safari não aplica a propriedade `d` do CSS.
 
+import { composicaoCelular } from './modo.ts';
 import { POSES, TAMANHO, vetor, misturar, caminho, limitar, type NomePose, type Vetor } from './moody-poses.ts';
 import { geoAllDay, passaEVolta } from './curvas.ts';
 import { andar, type Caminhada } from './andar.ts';
-import { Olhar } from './olhar.ts';
+import { Olhar, direcaoDaRolagem } from './olhar.ts';
 
 const OLHAR_MAX = 1.6; // deslocamento máximo do cursor, em unidades do desenho do Moody
 const PULO_MIN_PX = 0.5; // o cursor só vira pulo se o olho andaria ao menos meio pixel
@@ -63,7 +64,7 @@ export class Moody {
     this.pose = (svg.dataset.pose as NomePose) ?? 'puxando';
     this.atual = vetor(POSES[this.pose]);
     this.forca = Number(svg.dataset.forcaCursor ?? 0.5);
-    this.largura = Number(svg.dataset.largura ?? 100);
+    this.largura = Number((composicaoCelular() && svg.dataset.larguraCelular) || svg.dataset.largura || 100);
     const q = <T extends Element>(s: string) => svg.querySelector<T>(s)!;
     this.bracos = [0, 1, 2, 3].map((i) => q<SVGPathElement>(`[data-braco="${i}"]`));
     this.maos = [0, 1, 2, 3].map((i) => q<SVGCircleElement>(`[data-mao="${i}"]`));
@@ -112,11 +113,12 @@ export class Moody {
   }
 
   /** Leitura do quadro (sem escrever nada): onde o cursor manda o olho estar. */
-  ler(doMouse: { x: number; y: number } | null) {
+  ler(doMouse: { x: number; y: number } | null, rolagem: -1 | 0 | 1 = 0) {
     const cursor = this.alvo ?? doMouse;
     if (!cursor) {
+      // sem mouse (celular), os olhos acompanham a direção da rolagem
       this.desejoX = 0;
-      this.desejoY = 0;
+      this.desejoY = rolagem * OLHAR_MAX * this.forca;
       return;
     }
     const r = this.svg.getBoundingClientRect();
@@ -231,6 +233,10 @@ let quadro = 0;
 let ultimo = 0;
 let cursor: { x: number; y: number } | null = null;
 const mouseFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
+// sem mouse: o quanto e quando a página rolou por último
+let dyRolagem = 0;
+let tRolagem = 0;
+let yAntes = scrollY;
 
 function acordar() {
   if (rodando || document.hidden) return;
@@ -251,7 +257,8 @@ function tick(agora: number) {
   const ativos = todos.filter((m) => m.visivel || m.trocando);
   if (ativos.length === 0) return dormir();
   // primeiro se lê (retângulos), depois se escreve: sem forçar layout no meio do quadro
-  for (const m of ativos) m.ler(mouseFino ? cursor : null);
+  const rolagem = mouseFino ? 0 : direcaoDaRolagem(dyRolagem, agora - tRolagem);
+  for (const m of ativos) m.ler(mouseFino ? cursor : null, rolagem);
   for (const m of ativos) m.escrever(agora);
   quadro = requestAnimationFrame(tick);
 }
@@ -273,6 +280,18 @@ export function registrar(svg: SVGSVGElement): Moody {
   return m;
 }
 
+if (!mouseFino) {
+  addEventListener(
+    'scroll',
+    () => {
+      dyRolagem = scrollY - yAntes;
+      yAntes = scrollY;
+      tRolagem = performance.now();
+      acordar();
+    },
+    { passive: true },
+  );
+}
 if (mouseFino) {
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;

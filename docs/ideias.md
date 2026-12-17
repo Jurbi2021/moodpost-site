@@ -105,3 +105,7 @@ O filtro do que entra no site (23/11/2026): só entra o que torna o Moodpost dif
 ## Medição
 
 - O PostHog (funis, gravação de sessões, mapas de calor, testes A/B), para quando o Moodpost abrir para outras pessoas e houver uma jornada a medir: o cadastro, o onboarding e o uso do app, com o site e o app juntos. Ideia do Jurgen em 15/12/2026; por agora, o Google Analytics com o aviso de cookies.
+
+## Blog
+
+- Um blog oficial dentro do site, em Astro, com os posts em Markdown no próprio repositório, para o Moodpost se testar publicando nele (17/12/2026). Do lado do app, é um canal Blog novo, por Git: o Moodpost grava o post e a imagem no repositório pela API do GitHub, e o deploy do site publica (anotado em `docs/ideias.md` do app, "Blog além do WordPress"). Antes, decidir com o Jurgen: a seção nova no site, que hoje é só o trailer, o endereço (`/blog`), o formato de cada post (os campos do topo do arquivo) e como o deploy roda a cada post novo.

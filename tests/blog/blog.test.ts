@@ -490,6 +490,13 @@ test('vitrine: cada etiqueta tem o desenho dela e cada card, as duas portas', ()
     assert.match(card, /porta entrada/);
     assert.match(card, /porta saida/);
   }
+  // a fileira: o script vem logo depois dela, na inicial e nas categorias; no toque, ela rola e esmaece
+  for (const pagina of [lista, ler(r.saida, 'blog/categoria/formatos/index.html')]) {
+    assert.match(pagina, /<\/nav>\s*<script>\s*\(\(\) => \{\s*const fileira/);
+  }
+  const css = readdirSync(join(r.saida, '_astro')).filter((n) => n.startsWith('blog-inicio') && n.endsWith('.css'));
+  const estilo = css.map((n) => ler(r.saida, `_astro/${n}`)).join('');
+  assert.match(estilo, /@media \(pointer:coarse\)\{\.categorias\{[^}]*animation-timeline:scroll\(self inline\)/);
 });
 
 // ---------------------------------------------------------------------------------------------------------------

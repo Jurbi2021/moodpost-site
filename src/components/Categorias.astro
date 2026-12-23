@@ -35,3 +35,34 @@ const etiquetas = [
     ))}
   </nav>
 )}
+{/* logo depois da fileira, antes da primeira pintura (docs/blog-visual.md, "A fileira no celular"):
+    põe a etiqueta aberta no meio, dá lugar ao desenho dela quando cai numa segunda linha e, onde o navegador
+    não anima pela rolagem, faz a conta do esmaecido */}
+<script is:inline>
+  (() => {
+    const fileira = document.querySelector('.categorias');
+    if (!fileira) return;
+    const aberta = fileira.querySelector('.aberta');
+    if (aberta) {
+      fileira.scrollLeft += aberta.getBoundingClientRect().left - fileira.getBoundingClientRect().left - (fileira.clientWidth - aberta.offsetWidth) / 2;
+      const linha = () => {
+        aberta.classList.remove('embaixo');
+        aberta.classList.toggle('embaixo', aberta.offsetTop > fileira.firstElementChild.offsetTop);
+      };
+      linha();
+      addEventListener('resize', linha);
+      document.fonts.ready.then(linha);
+    }
+    if (CSS.supports('animation-timeline: scroll()')) return;
+    const esmaecer = () => {
+      const resto = fileira.scrollWidth - fileira.clientWidth;
+      const conta = (andado) => (resto > 0 ? 56 * Math.min(1, Math.max(0, andado / 36)) : 0) + 'px';
+      fileira.style.setProperty('--esmaece-inicio', conta(fileira.scrollLeft));
+      fileira.style.setProperty('--esmaece-fim', conta(resto - fileira.scrollLeft));
+    };
+    esmaecer();
+    fileira.addEventListener('scroll', esmaecer, { passive: true });
+    addEventListener('resize', esmaecer);
+    document.fonts.ready.then(esmaecer);
+  })();
+</script>

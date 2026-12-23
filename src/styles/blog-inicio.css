@@ -6,7 +6,8 @@
   gap: 64px;
   width: min(1360px, 100%);
   margin: 0 auto;
-  padding: 156px 40px 72px;
+  padding: 156px var(--margem) 72px;
+  --margem: 40px;
 }
 .inicio h1,
 .inicio h2,
@@ -17,7 +18,7 @@
 .topo {
   display: flex;
   flex-direction: column;
-  /* acima das etiquetas fica o lugar dos desenhos delas (até 76px) */
+  /* acima das etiquetas fica o lugar dos desenhos delas (até 88px, nas estrelas de Novidades) */
   gap: 92px;
 }
 .abre {
@@ -139,7 +140,12 @@
 .categorias {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 10px;
+}
+/* a etiqueta aberta que caiu numa segunda linha: o desenho dela não passa por cima da linha de cima */
+.categorias a.embaixo {
+  margin-top: 82px;
 }
 .categorias a {
   position: relative;
@@ -263,6 +269,8 @@
   border: 1px solid var(--border);
   border-radius: 32px;
   background: var(--chrome);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
 }
 .destaque > a {
   display: grid;
@@ -345,18 +353,18 @@
 .destaque {
   transition:
     border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    outline-color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .destaque:has(> a:focus-visible) {
-  border-color: var(--categoria);
-  box-shadow: 0 0 0 1px var(--categoria);
+  border-color: transparent;
+  outline-color: var(--categoria);
   --seta: 3px;
   --afasta: 1;
 }
 @media (hover: hover) {
   .destaque:hover {
-    border-color: var(--categoria);
-    box-shadow: 0 0 0 1px var(--categoria);
+    border-color: transparent;
+    outline-color: var(--categoria);
     --seta: 3px;
     --afasta: 1;
   }
@@ -400,8 +408,7 @@
 
 @media (max-width: 1099px) {
   .inicio {
-    padding-right: 20px;
-    padding-left: 20px;
+    --margem: 20px;
   }
   .destaque .miolo {
     padding: 24px 12px 12px;
@@ -428,30 +435,82 @@
   .topo {
     gap: 36px;
   }
-  /* as categorias rolam para o lado; a folga em cima e embaixo guarda o contorno do foco */
-  .categorias {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: -5px -20px;
-    padding: 5px 20px;
-    scroll-padding-inline: 20px;
-    scrollbar-width: none;
-  }
-  /* na página de uma categoria o desenho fica sempre para fora: a fileira reserva o lugar dele */
-  .categorias:has(.aberta) {
-    margin-top: -24px;
-    padding-top: 84px;
-  }
   .destaque {
     padding: 10px;
     border-radius: 26px;
   }
 }
-/* janela estreita com cursor: o mesmo lugar, para o desenho de qualquer etiqueta */
-@media (max-width: 699px) and (hover: hover) {
+/* janela estreita com mouse: as etiquetas quebram em linhas, e acima da primeira fica o lugar dos desenhos */
+@media (max-width: 699px) and (pointer: fine) {
   .categorias {
-    margin-top: -24px;
-    padding-top: 84px;
+    padding-top: 60px;
+  }
+}
+
+/* ---- Onde o dedo rola: a fileira rolável (docs/blog-visual.md, "A fileira no celular") ----
+   Vai até as bordas da tela e esmaece 56px só na ponta em que continua, crescendo nos primeiros 36px de rolagem.
+   Se as etiquetas couberem, a linha do tempo fica parada e as duas variáveis ficam em zero. */
+@property --esmaece-inicio {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --esmaece-fim {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes esmaece-inicio {
+  from {
+    --esmaece-inicio: 0px;
+  }
+  to {
+    --esmaece-inicio: 56px;
+  }
+}
+@keyframes esmaece-fim {
+  from {
+    --esmaece-fim: 56px;
+  }
+  to {
+    --esmaece-fim: 0px;
+  }
+}
+@media (pointer: coarse) {
+  /* a folga de baixo guarda o contorno do foco */
+  .categorias {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: -5px calc(-1 * var(--margem));
+    padding: 5px var(--margem);
+    scroll-padding-inline: 56px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--esmaece-inicio),
+      #000 calc(100% - var(--esmaece-fim)),
+      transparent
+    );
+    animation-name: esmaece-inicio, esmaece-fim;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0px 36px,
+      calc(100% - 36px) 100%;
+  }
+  /* na página de uma categoria o desenho fica sempre para fora: a fileira reserva o lugar dele */
+  .categorias:has(.aberta) {
+    margin-top: -36px;
+    padding-top: 96px;
+  }
+}
+/* em tela mais larga sobra espaço acima: a reserva sobe por ele, e as etiquetas não saem do lugar */
+@media (pointer: coarse) and (min-width: 700px) {
+  .categorias:has(.aberta) {
+    margin-top: -91px;
   }
 }
 /* 44px no desenho (390 px de tela); em tela mais estreita o nome encolhe para caber, sem rolagem de lado */

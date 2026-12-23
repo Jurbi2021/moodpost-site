@@ -36,14 +36,6 @@ const daCategoria = artigos.filter((a) => a.data.category === id);
         {frase && <p>{frase}</p>}
       </div>
       <Categorias artigos={artigos} atual={id} />
-      {/* no celular a fileira rola de lado: ela começa com a etiqueta aberta no meio, e não fora da tela */}
-      <script is:inline>
-        (() => {
-          const fileira = document.querySelector('.categorias');
-          const aberta = fileira && fileira.querySelector('.aberta');
-          if (aberta) fileira.scrollLeft += aberta.getBoundingClientRect().left - fileira.getBoundingClientRect().left - (fileira.clientWidth - aberta.offsetWidth) / 2;
-        })();
-      </script>
     </header>
     <ListaDeArtigos artigos={daCategoria} versoes={versoesDasCapas(artigos)} />
   </main>

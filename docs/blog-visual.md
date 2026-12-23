@@ -48,7 +48,7 @@ O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de 
 | `ferramentas` | Um plugue que encaixa na tomada, com faísca |
 | `novidades` | O Moody espiando, com as mãos na borda da etiqueta |
 
-- A etiqueta tem 48px de altura e fundo opaco, para o desenho sair de trás dela. O desenho sobe até 76px, então a fileira tem 92px livres acima no computador.
+- A etiqueta tem 48px de altura e fundo opaco, para o desenho sair de trás dela. O desenho sobe até 88px (as estrelas de Novidades; os outros, até 79px), e a fileira tem 92px livres acima no computador.
 - Na página de uma categoria, a etiqueta dela fica com o desenho sempre para fora, também no celular, onde não há cursor. A fileira que rola de lado precisa de espaço em cima, para não cortar o desenho.
 - Categoria nova, sem desenho no site: a etiqueta só acende a borda, em `--accent`.
 
@@ -59,6 +59,14 @@ O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de 
 - Se as etiquetas couberem na largura, a fileira não rola e nada esmaece.
 - O foco do teclado para a etiqueta inteira à vista, fora do esmaecido (`scroll-padding-inline` de 56px).
 - Só vale onde o dedo rola (`pointer: coarse`). Em janela estreita com mouse, as etiquetas quebram em linhas, porque a roda do mouse não rola para os lados.
+
+**O script da fileira** (`Categorias.astro`, logo depois dela, antes da primeira pintura). Faz só o que o CSS não faz:
+
+- Na página de uma categoria, rola a fileira até a etiqueta dela ficar no meio.
+- Quando as etiquetas quebram e a aberta cai numa segunda linha, abre espaço acima dela, para o desenho não passar por cima da linha de cima.
+- Onde o navegador não tem `animation-timeline`, calcula o esmaecido.
+
+Sem JavaScript, a fileira continua rolando, sem o esmaecido nesses navegadores e começando em "Todos".
 
 ## As capas
 

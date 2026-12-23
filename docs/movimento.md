@@ -178,6 +178,18 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 - **O evento `secao_vista`** (`secao_id`: abertura, de-fora, criar, midia, texto, post, publicado, numeros, fim) sai na primeira vez que cada seção assenta, só para quem aceitou. Quem aceita no meio da página recebe a seção que está na tela, e nenhuma das que viu antes de aceitar. Um salto do mapa só conta a seção de chegada. Sem câmera (movimento reduzido), conta ao cruzar a faixa do meio da tela.
 - A página `/privacidade` lê o texto de `docs/privacidade.md` no build (a nota do rascunho, antes do primeiro `---`, não vai para a página).
 
+## O blog (23/12/2026)
+
+As páginas do blog não usam a câmera nem o GSAP do trailer. A lista delas é fechada, com as curvas deste arquivo:
+
+1. **O nome se liga.** Na página inicial, a conexão entre os dois nodes de "Entre nós" se desenha uma vez ao abrir, em até 900 ms (Freio longo).
+2. **O mergulho na capa.** Da lista para o artigo, a capa cresce até virar a faixa (Pico), e o resto da lista some. Onde o navegador não faz a passagem entre páginas, o artigo abre direto.
+3. **O índice avança com a leitura.** A linha acompanha a rolagem, sem atraso, e cada seção acende quando chega. No celular, é a linha do topo.
+4. **A capa responde ao cursor.** As peças do desenho se afastam no máximo 12 px (Freio longo, 500 ms) e voltam, e o título ganha o sublinhado (Suave).
+5. **A nota chega ligada.** Quando entra na tela, a linha sai do parágrafo, e a nota aparece quando ela encaixa. Uma vez só, até 700 ms ao todo.
+
+O texto do artigo nunca anima. Com movimento reduzido, tudo aparece parado e no lugar: o nome ligado, as notas visíveis, a capa sem reagir e a passagem direta. O índice continua marcando a seção, sem transição.
+
 ## Recarregar e voltar (15/12/2026)
 
 - Com a câmera, o navegador não restaura a rolagem (`scrollRestoration` manual): ela chegaria antes de as pistas estarem medidas. Ao sair, a página guarda a seção em que a pessoa estava; ao recarregar ou voltar no histórico, a câmera leva ao começo dessa seção, já assentada e com o brinquedo pronto, como no girar do celular. Visita nova começa no topo, ou na seção do `#hash` da URL (um link compartilhado). A conta está em `src/scripts/restauro.ts`. Sem câmera (movimento reduzido), vale a restauração nativa.

@@ -1,0 +1,78 @@
+# O visual do blog
+
+Aprovado pelo Jürgen em 23/12/2026. Os desenhos estão em `design/telas/` (`blog-inicio`, `blog-artigo`, `blog-celular`, `blog-detalhes`). Este arquivo diz o que o desenho não mostra. O que é o artigo, o contrato e o Markdown continua em `docs/blog.md`; os movimentos, em `docs/movimento.md`, "O blog".
+
+## A regra editorial
+
+As publicações não parecem páginas de produto. O blog oferece valor em primeiro lugar, e o Moodpost aparece só onde ajuda quem lê, na nota da margem. Fora dela, o convite para o Moodpost fica no rodapé.
+
+## O nome
+
+O blog se chama **Entre nós**. "Node", em português, é nó, e o nome é desenhado como dois nodes ligados por uma conexão. Ele é o `h1` da página inicial, com o texto "Entre nós" lido inteiro pelo leitor de tela e pela busca. O endereço continua `/blog`.
+
+- Frase de apoio: "O que postar, como e por quê."
+- Descrição, a mesma de hoje: "Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais."
+- `<title>` da página inicial e nome do RSS: "Entre nós, o blog do Moodpost". O `<title>` do artigo não muda.
+- No cabeçalho das páginas do blog, "Entre nós" fica no lugar do "Em breve" e leva a `/blog/`. O cabeçalho do trailer não muda.
+
+O nome, a frase, o autor e as cores ficam num arquivo só do site, e não espalhados pelas páginas.
+
+## As categorias
+
+O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de cada uma são do site:
+
+| id | Cor (token) | Desenho | Frase da página da categoria |
+| --- | --- | --- | --- |
+| `tendencias` | `--type-text` | Uma linha que se destaca das outras | O que está em alta, e como saber se serve para o seu perfil. |
+| `ideias-de-post` | `--type-carousel` | Um ponto que abre vários caminhos | Pautas e perguntas para quando a ideia não vem. |
+| `formatos` | `--type-image` | As proporções dos posts, uma sobre a outra | Carrossel, vídeo, texto, imagem: qual usar e como montar. |
+| `gestao-de-perfis` | `--type-video` | O calendário, com os dias escolhidos ligados | Planejar, organizar e manter o ritmo. |
+| `ferramentas` | `--type-audio` | Três saídas, e uma conexão feita | O que cada uma resolve, com os contras. |
+| `novidades` | `--type-link` | A marca do Moodpost | O que mudou no Moodpost. |
+
+- O texto sobre a cor é sempre `--bg`. A cor nunca aparece sem o nome da categoria.
+- Uma categoria nova no contrato, sem desenho no site, usa o `--accent` e o desenho de `ideias-de-post`, para o build não parar.
+- Cada categoria com artigo ganha a página `/blog/categoria/<id>/` (o endereço já está reservado), com `canonical` e no sitemap. Sem artigo, a página não existe.
+- A fileira de categorias só aparece quando duas delas têm artigo, e mostra só as que têm.
+
+## As capas
+
+- Com `cover`, a imagem ocupa o lugar do desenho na lista e na faixa do artigo.
+- Sem `cover`, o desenho da categoria, em SVG no HTML, decorativo (`aria-hidden`). Cada desenho tem duas versões, menos o de Novidades, e elas se alternam pela ordem de publicação dentro da categoria.
+- A imagem de compartilhamento de um artigo sem `cover` é o mesmo desenho, em JPG de 1200 × 630, gerado no build. Ela substitui o `og.png` só nos artigos.
+
+## A página inicial
+
+- O artigo mais novo é o destaque; do segundo ao quarto, a fileira; do quinto em diante, a lista "Mais artigos".
+- Com menos artigos, as partes vazias não aparecem. Sem nenhum, o Moody e a frase de hoje, "Ainda não há artigos por aqui.", com `noindex`.
+
+## O artigo
+
+- **O autor:** "Por Jürgen, criador do Moodpost", igual em todos os artigos, com o nome ligado ao perfil dele no LinkedIn. Não é campo do artigo, e o Moodpost não envia nada. No JSON-LD, o `author` passa a ser `Person`, com o mesmo nome e o mesmo `url`; o `publisher` continua sendo o Moodpost. Sem o endereço do perfil, o nome sai sem link e sem `url`.
+- **O tempo de leitura:** calculado no build, a 200 palavras por minuto, arredondado, com o mínimo de 1 min. Não conta código, texto alternativo nem endereço de link.
+- **O índice:** os `h2` do artigo, a partir de três. No celular, vira a linha de progresso no topo, sem os nomes.
+- **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás.
+- **Continue lendo:** três artigos, primeiro os da mesma categoria, depois os mais novos, sem repetir o atual.
+
+## A nota "No Moodpost"
+
+Um parágrafo que começa com "No Moodpost:" (em negrito ou não) vira a nota, ligada ao parágrafo de cima. É regra do site: o Moodpost envia um parágrafo comum.
+
+- O começo "No Moodpost:" sai do texto e vira o título da nota. Links, negrito e itálico de dentro continuam.
+- No HTML, a nota é um `aside` logo depois do parágrafo, na ordem de leitura. A margem é só posição.
+- Quando a margem não cabe, ela desce para baixo do parágrafo, como no celular.
+- Duas notas próximas não podem se sobrepor na margem.
+- Só vale um parágrafo solto: dentro de lista ou citação, fica como está. Sem parágrafo antes, a nota aparece no lugar dela, sem a conexão.
+- O `conferir:blog` avisa, sem erro, quando há mais de duas notas no artigo.
+- No RSS e na descrição automática, ela não entra como começo do texto.
+
+## O rodapé
+
+Instagram, Threads, LinkedIn (do Moodpost) e Privacidade, com a frase "O Moodpost chega em breve. Acompanhe por aqui." O RSS não tem link visível, mas o arquivo e o `<link rel="alternate">` continuam.
+
+## O que fica para depois
+
+- **A narração** (`design/telas/blog-narracao.dc.html`): só depois do primeiro artigo no ar, porque o canal Blog do app ainda não aceita áudio. Não construir agora.
+- **A newsletter** e **a imagem com link:** em ideias.
+
+Os textos dos desenhos são de exemplo. Eles nunca entram em `src/content/blog/`: para ver as páginas cheias, use um cenário de `tests/blog/`.

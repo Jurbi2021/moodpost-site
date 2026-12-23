@@ -7,6 +7,11 @@ Cópias dos quadros do canvas de telas do planejamento, para ler a marcação. N
 | `trailer.dc.html` | "Site: o trailer, rodada 2 (o roteiro completo)" | 11/12/2026 |
 | `cookies.dc.html` | "Site: o aviso de cookies e a privacidade (15/12/2026)" | 15/12/2026 |
 | `trailer-celular.dc.html` | "Site: o trailer no celular (treze telas, 15/12/2026)" | 15/12/2026 |
+| `blog-inicio.dc.html` | "Entre nós: a página inicial do blog (23/12/2026)" | 23/12/2026 |
+| `blog-artigo.dc.html` | "Blog: a página de um artigo (23/12/2026)" | 23/12/2026 |
+| `blog-celular.dc.html` | "Blog: no celular (oito telas)" | 23/12/2026 |
+| `blog-detalhes.dc.html` | "Blog: capas, nota, movimento, estados e regras" | 23/12/2026 |
+| `blog-narracao.dc.html` | "Blog: o artigo com narração (para depois do primeiro artigo)" | 23/12/2026 |
 
 O `trailer.dc.html` tem os dez quadros do passeio em 1440 × 900, cada um com uma linha explicando o momento. O Moody nele é a versão com volume (C2): a cabeça com degradê, reflexo e sombra, e os braços planos, como conexões. As cores dos dois temas estão no `renderVals()` do fim do arquivo.
 

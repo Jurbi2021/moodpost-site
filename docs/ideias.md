@@ -109,3 +109,5 @@ O filtro do que entra no site (23/11/2026): só entra o que torna o Moodpost dif
 ## Blog
 
 - Um blog oficial dentro do site, em Astro, com os posts em Markdown no próprio repositório, para o Moodpost se testar publicando nele (17/12/2026). Do lado do app, é um canal Blog novo, por Git: o Moodpost grava o post e a imagem no repositório pela API do GitHub, e o deploy do site publica (anotado em `docs/ideias.md` do app, "Blog além do WordPress"). Antes, decidir com o Jurgen: a seção nova no site, que hoje é só o trailer, o endereço (`/blog`), o formato de cada post (os campos do topo do arquivo) e como o deploy roda a cada post novo.
+- **A newsletter do blog (Jurgen, 23/12/2026):** um campo para o e-mail, um serviço de envio, a confirmação da inscrição e o cuidado com os dados das pessoas (LGPD). Só quando o blog tiver ritmo, porque pedir o e-mail e não mandar nada queima o contato. O `/blog/rss.xml` pode alimentar o envio.
+- **A imagem do artigo com link (Jurgen, 23/12/2026):** depende do app, onde a ideia está anotada. O site precisa aceitar a imagem dentro de um link.

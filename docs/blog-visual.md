@@ -52,6 +52,14 @@ O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de 
 - Na página de uma categoria, a etiqueta dela fica com o desenho sempre para fora, também no celular, onde não há cursor. A fileira que rola de lado precisa de espaço em cima, para não cortar o desenho.
 - Categoria nova, sem desenho no site: a etiqueta só acende a borda, em `--accent`.
 
+**A fileira no celular (23/12/2026, `blog-cursor`, "A fileira no celular").** É a fileira rolável da barra de ferramentas do app (`Toolbar.md`), sem as setas, porque no toque o dedo arrasta:
+
+- As etiquetas vão até as bordas da tela, e uma máscara (`mask-image`) de 56px esmaece cada ponta em que a fileira continua. Na ponta em que ela acaba, não há esmaecido, e a etiqueta aparece inteira.
+- O esmaecido cresce nos primeiros 36px de rolagem e some nos últimos 36px, guiado pela própria rolagem (`animation-timeline: scroll()`). Segue o dedo, sem duração própria, e continua com movimento reduzido. Onde o navegador não tem isso, um script faz a mesma conta.
+- Se as etiquetas couberem na largura, a fileira não rola e nada esmaece.
+- O foco do teclado para a etiqueta inteira à vista, fora do esmaecido (`scroll-padding-inline` de 56px).
+- Só vale onde o dedo rola (`pointer: coarse`). Em janela estreita com mouse, as etiquetas quebram em linhas, porque a roda do mouse não rola para os lados.
+
 ## As capas
 
 - Com `cover`, a imagem ocupa o lugar do desenho na lista e na faixa do artigo.
@@ -75,7 +83,7 @@ Corrigido em 23/12/2026: a grade de pontos das telas sumia aos poucos no meio da
 - **O destaque** fica num painel (`--chrome`, borda `--border`), com "Mais recente", o título, o resumo, os dados e o botão "Ler artigo" sempre à vista. O painel inteiro é um link só; o botão é desenho dentro dele, e não um segundo link.
 - **"Últimos artigos"** são três cards no formato de node: `--chrome`, borda `--border`, a capa dentro e uma seta num círculo `--surface-2`. O card inteiro é clicável.
 - **"Mais artigos"** fica num painel em `--surface-2`, mais claro que os cards e sem os pontos atrás do texto. As linhas são separadas por `--border-strong` a 38% de opacidade, e o círculo da seta usa `--surface-pressed`. No celular, a seta e o resumo somem.
-- **Com o cursor ou o foco do teclado:** a borda do card acende na cor da categoria (2px), as portas aparecem dos dois lados, a conexão corre até o card vizinho (o último liga com o anterior), a seta ganha a cor e o título, o sublinhado. A linha de "Mais artigos" ganha o fundo `--surface-pressed`, a borda, uma porta à esquerda e a seta na cor. O destaque só acende a borda e avança a seta, sem sublinhado.
+- **Com o cursor ou o foco do teclado:** a borda do card acende na cor da categoria (2px, num traço só: a soma de borda e sombra de 1px falha em tela grande sem Retina), as portas aparecem dos dois lados, a conexão corre até o card vizinho (o último liga com o anterior), a seta ganha a cor e o título, o sublinhado. A linha de "Mais artigos" ganha o fundo `--surface-pressed`, a borda, também de 2px, uma porta à esquerda e a seta na cor. O destaque só acende a borda e avança a seta, sem sublinhado.
 - Em telas sem cursor, nada disso fica preso depois do toque (`@media (hover: hover)`), e a conexão entre cards não existe quando eles estão um embaixo do outro.
 - As páginas de categoria usam as mesmas partes, só com os artigos dela. O "Continue lendo" usa os cards em node; a página de erro, as linhas num painel.
 - Com menos artigos, as partes vazias não aparecem. Sem nenhum, o Moody e a frase de hoje, "Ainda não há artigos por aqui.", com `noindex`.

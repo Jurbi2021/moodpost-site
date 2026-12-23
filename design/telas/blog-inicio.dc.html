@@ -21,7 +21,7 @@ a:focus-visible{outline:2px solid #8E9BFF;outline-offset:4px;border-radius:8px}
 @container (max-width: 1100px){.estreito{padding-left:0 !important}.estreito > svg{display:none !important}.nota{position:static !important;margin-top:18px}.nota > svg{display:none !important}.nota > aside{width:100% !important}.faixa{padding:28px 24px !important}.margem{padding-left:20px !important;padding-right:20px !important}}
 .pill{transition:background .18s,border-color .18s}.pill:hover{background:#202026}
 @media (prefers-reduced-motion: reduce){.card .mv{transition:none}.card:hover .mv{transform:none !important}}
-@keyframes liga{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.liga path{stroke-dasharray:1;animation:liga .75s cubic-bezier(.35,0,0,1) .15s backwards}
+@property --ei{syntax:'<length>';inherits:false;initial-value:0px}@property --ed{syntax:'<length>';inherits:false;initial-value:56px}@keyframes ei{from{--ei:0px}to{--ei:56px}}@keyframes ed{from{--ed:56px}to{--ed:0px}}.some{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--ei),#000 calc(100% - var(--ed)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--ei),#000 calc(100% - var(--ed)),transparent)}@keyframes liga{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.liga path{stroke-dasharray:1;animation:liga .75s cubic-bezier(.35,0,0,1) .15s backwards}
 .cena .p{opacity:0;transform:translateY(26px) scale(.7);transform-box:fill-box;transform-origin:50% 100%;transition:transform .18s cubic-bezier(.4,0,.2,1),opacity .14s}
 .cena .leque{transform:translate(0,40px) rotate(0) scale(.7)}
 .cena .enc{transform:translate(var(--x),24px)}
@@ -40,13 +40,13 @@ a:focus-visible{outline:2px solid #8E9BFF;outline-offset:4px;border-radius:8px}
 .node:hover .fio path,.node.on .fio path{stroke-dashoffset:0;transition:stroke-dashoffset .35s cubic-bezier(.35,0,0,1) .08s}
 .node:hover .seta,.node.on .seta,.fila:hover .seta,.fila.on .seta{transform:translateX(3px)}
 .node:hover .bola,.node.on .bola,.fila:hover .bola,.fila.on .bola{background:var(--c) !important;color:#0C0C0E !important}
-.fila:hover,.fila.on,.fila:focus-visible{background:#2A2A31;box-shadow:0 0 0 1px var(--c)}
+.fila:hover,.fila.on,.fila:focus-visible{background:#2A2A31;box-shadow:inset 0 0 0 2px var(--c)}
 .node .mv,.fila .mv{transition:transform .5s cubic-bezier(.35,0,0,1);transform-box:fill-box;transform-origin:center}
 .node:hover .mv.a,.fila:hover .mv.a,.node.on .mv.a{transform:translate(-10px,8px)}.node:hover .mv.b,.fila:hover .mv.b,.node.on .mv.b{transform:translate(4px,-12px)}.node:hover .mv.c,.fila:hover .mv.c,.node.on .mv.c{transform:translate(0,-9px)}
 .node .tt,.fila .tt{text-decoration-line:underline;text-decoration-color:transparent;text-underline-offset:.14em;text-decoration-thickness:2px;transition:text-decoration-color .18s}
 .node:hover .tt,.fila:hover .tt,.node.on .tt,.fila.on .tt{text-decoration-color:currentColor}.dest .tt{text-decoration:none !important}
 @container (max-width: 1100px){.estreito{padding:24px 12px 12px !important}.fio{display:none}}
-@container (max-width: 700px){.topo{gap:36px !important}.tags{flex-wrap:nowrap !important;overflow-x:auto;margin:0 -20px !important;padding:0 20px !important}.fila{padding:10px !important;gap:16px !important}.fila .capa{width:92px !important;height:92px !important}.fila .bola,.fila .res{display:none !important}.fila .mt{flex:1 1 100% !important}.painel{padding:20px 10px 8px !important;border-radius:24px !important}.painel > h2{padding:0 10px !important}.dest{border-radius:26px !important;padding:10px !important}}
+@container (max-width: 700px){.topo{gap:36px !important}.tags{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;margin:0 -20px !important;padding:5px 20px !important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--ei),#000 calc(100% - var(--ed)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--ei),#000 calc(100% - var(--ed)),transparent);animation:ei linear both,ed linear both;animation-timeline:scroll(self inline),scroll(self inline);animation-range:0px 36px,calc(100% - 36px) 100%}.tags > *{flex:none}.fila{padding:10px !important;gap:16px !important}.fila .capa{width:92px !important;height:92px !important}.fila .bola,.fila .res{display:none !important}.fila .mt{flex:1 1 100% !important}.painel{padding:20px 10px 8px !important;border-radius:24px !important}.painel > h2{padding:0 10px !important}.dest{border-radius:26px !important;padding:10px !important}}
 @media (prefers-reduced-motion: reduce){.liga path{animation:none}.cena .p,.cena .tr,.porta,.fio path,.seta,.mv{transition-duration:0s !important;transition-delay:0s !important}.node:hover .mv,.fila:hover .mv{transform:none !important}}
 </style>
 </helmet>

@@ -7,7 +7,9 @@ Cópias dos quadros do canvas de telas do planejamento, para ler a marcação. N
 | `trailer.dc.html` | "Site: o trailer, rodada 2 (o roteiro completo)" | 11/12/2026 |
 | `cookies.dc.html` | "Site: o aviso de cookies e a privacidade (15/12/2026)" | 15/12/2026 |
 | `trailer-celular.dc.html` | "Site: o trailer no celular (treze telas, 15/12/2026)" | 15/12/2026 |
-| `blog-inicio.dc.html` | "Entre nós: a página inicial do blog (23/12/2026)" | 23/12/2026 |
+| `blog-inicio.dc.html` | "Entre nós: a página inicial, segunda versão (aprovada em 23/12/2026)" | 23/12/2026 |
+| `blog-inicio-celular.dc.html` | "Entre nós: a segunda versão no celular (aprovada em 23/12/2026)" | 23/12/2026 |
+| `blog-cursor.dc.html` | "Entre nós: o que muda com o cursor (aprovado em 23/12/2026)" | 23/12/2026 |
 | `blog-artigo.dc.html` | "Blog: a página de um artigo (23/12/2026)" | 23/12/2026 |
 | `blog-celular.dc.html` | "Blog: no celular (oito telas)" | 23/12/2026 |
 | `blog-detalhes.dc.html` | "Blog: capas, nota, movimento, estados e regras" | 23/12/2026 |

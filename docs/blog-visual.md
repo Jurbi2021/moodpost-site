@@ -1,6 +1,6 @@
 # O visual do blog
 
-Aprovado pelo Jürgen em 23/12/2026. Os desenhos estão em `design/telas/` (`blog-inicio`, `blog-artigo`, `blog-celular`, `blog-detalhes`). Este arquivo diz o que o desenho não mostra. O que é o artigo, o contrato e o Markdown continua em `docs/blog.md`; os movimentos, em `docs/movimento.md`, "O blog".
+Aprovado pelo Jürgen em 23/12/2026. Os desenhos estão em `design/telas/` (`blog-inicio`, `blog-inicio-celular`, `blog-cursor`, `blog-artigo`, `blog-celular`, `blog-detalhes`). A página inicial ganhou a segunda versão no mesmo dia: onde o `blog-celular` ou o `blog-detalhes` mostrar a primeira (cards sem moldura, lista sem painel), vale o `blog-inicio`, o `blog-inicio-celular` e o `blog-cursor`. Este arquivo diz o que o desenho não mostra. O que é o artigo, o contrato e o Markdown continua em `docs/blog.md`; os movimentos, em `docs/movimento.md`, "O blog".
 
 ## A regra editorial
 
@@ -13,7 +13,8 @@ O blog se chama **Entre nós**. "Node", em português, é nó, e o nome é desen
 - Frase de apoio: "O que postar, como e por quê."
 - Descrição, a mesma de hoje: "Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais."
 - `<title>` da página inicial e nome do RSS: "Entre nós, o blog do Moodpost". O `<title>` do artigo não muda.
-- No cabeçalho das páginas do blog, "Entre nós" fica no lugar do "Em breve" e leva a `/blog/`. O cabeçalho do trailer não muda.
+- No cabeçalho das páginas do blog, "Blog Entre nós" fica no lugar do "Em breve" e leva a `/blog/`, com "Blog" em `--text-muted` e "Entre nós" em `--text`, numa pílula só. É para quem chega pelo Google direto num artigo saber onde está.
+- No resto do site, o cabeçalho ganha o mesmo link depois do "Em breve", sem fundo, **só quando existir ao menos um artigo no ar**. Sem artigo, ele fica como hoje.
 
 O nome, a frase, o autor e as cores ficam num arquivo só do site, e não espalhados pelas páginas.
 
@@ -35,6 +36,22 @@ O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de 
 - Cada categoria com artigo ganha a página `/blog/categoria/<id>/` (o endereço já está reservado), com `canonical` e no sitemap. Sem artigo, a página não existe.
 - A fileira de categorias só aparece quando duas delas têm artigo, e mostra só as que têm.
 
+**O desenho da etiqueta (`blog-cursor`).** Com o cursor ou o foco, o assunto sai de trás da etiqueta. É outro desenho, menor que o da capa, decorativo (`aria-hidden`) e sem receber clique:
+
+| Categoria | O que aparece |
+| --- | --- |
+| Todos | Seis pontos, um de cada cor |
+| `tendencias` | Uma linha que sobe e dispara acima das outras |
+| `ideias-de-post` | Uma lâmpada, com raios que terminam em portas |
+| `formatos` | A imagem, o vídeo vertical e o texto, em leque |
+| `gestao-de-perfis` | Um calendário, com os dias se preenchendo |
+| `ferramentas` | Um plugue que encaixa na tomada, com faísca |
+| `novidades` | O Moody espiando, com as mãos na borda da etiqueta |
+
+- A etiqueta tem 48px de altura e fundo opaco, para o desenho sair de trás dela. O desenho sobe até 76px, então a fileira tem 92px livres acima no computador.
+- Na página de uma categoria, a etiqueta dela fica com o desenho sempre para fora, também no celular, onde não há cursor. A fileira que rola de lado precisa de espaço em cima, para não cortar o desenho.
+- Categoria nova, sem desenho no site: a etiqueta só acende a borda, em `--accent`.
+
 ## As capas
 
 - Com `cover`, a imagem ocupa o lugar do desenho na lista e na faixa do artigo.
@@ -55,6 +72,12 @@ Corrigido em 23/12/2026: a grade de pontos das telas sumia aos poucos no meio da
 
 - O artigo mais novo é o destaque; do segundo ao quarto, a fileira; do quinto em diante, a lista "Mais artigos".
 - As datas aparecem sempre com o ano. A única sem ano é a do "Atualizado em", quando é o mesmo ano da publicação.
+- **O destaque** fica num painel (`--chrome`, borda `--border`), com "Mais recente", o título, o resumo, os dados e o botão "Ler artigo" sempre à vista. O painel inteiro é um link só; o botão é desenho dentro dele, e não um segundo link.
+- **"Últimos artigos"** são três cards no formato de node: `--chrome`, borda `--border`, a capa dentro e uma seta num círculo `--surface-2`. O card inteiro é clicável.
+- **"Mais artigos"** fica num painel em `--surface-2`, mais claro que os cards e sem os pontos atrás do texto. As linhas são separadas por `--border-strong` a 38% de opacidade, e o círculo da seta usa `--surface-pressed`. No celular, a seta e o resumo somem.
+- **Com o cursor ou o foco do teclado:** a borda do card acende na cor da categoria (2px), as portas aparecem dos dois lados, a conexão corre até o card vizinho (o último liga com o anterior), a seta ganha a cor e o título, o sublinhado. A linha de "Mais artigos" ganha o fundo `--surface-pressed`, a borda, uma porta à esquerda e a seta na cor. O destaque só acende a borda e avança a seta, sem sublinhado.
+- Em telas sem cursor, nada disso fica preso depois do toque (`@media (hover: hover)`), e a conexão entre cards não existe quando eles estão um embaixo do outro.
+- As páginas de categoria usam as mesmas partes, só com os artigos dela. O "Continue lendo" usa os cards em node; a página de erro, as linhas num painel.
 - Com menos artigos, as partes vazias não aparecem. Sem nenhum, o Moody e a frase de hoje, "Ainda não há artigos por aqui.", com `noindex`.
 
 ## O artigo

@@ -7,6 +7,7 @@ import { parse as lerYaml } from 'yaml';
 import { z } from 'astro/zod';
 import { criarEsquema, erroDeEndereco, errosDoContrato, type Contrato } from './blog-regras.ts';
 import { avisosDoMarkdown } from './markdown-seguro.ts';
+import { errosDosRedirecionamentos } from './blog-redirects.ts';
 
 export const IMAGEM_GRANDE = 5 * 1024 * 1024;
 const EXTENSOES_DE_IMAGEM = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg']);
@@ -23,20 +24,19 @@ export function separarFrontMatter(texto: string): { frontMatter: string; corpo:
   return m ? { frontMatter: m[1], corpo: m[2] } : null;
 }
 
-export function conferirBlog(raiz: string, contrato: Contrato, pasta = contrato.articlesDir): Resultado {
+export function conferirBlog(raiz: string, contrato: Contrato, pasta = contrato.articlesDir, arquivoDeRedirects = contrato.redirectsFile): Resultado {
   const erros: string[] = [];
   const avisos: string[] = [];
   for (const e of errosDoContrato(contrato)) erros.push(e);
   if (erros.length) return { erros, avisos, artigos: 0 };
 
   const base = join(raiz, pasta);
-  if (!existsSync(base)) return { erros, avisos, artigos: 0 };
-
+  const existentes = new Set<string>();
   const esquema = criarEsquema(z, contrato, z.string());
   const ids = new Map<string, string>();
   let artigos = 0;
 
-  for (const nome of readdirSync(base).sort()) {
+  for (const nome of existsSync(base) ? readdirSync(base).sort() : []) {
     const dir = join(base, nome);
     if (!statSync(dir).isDirectory()) {
       if (!nome.startsWith('.')) avisos.push(`${pasta}/${nome}: arquivo solto, fora de uma pasta de artigo. Ele é ignorado.`);
@@ -52,6 +52,7 @@ export function conferirBlog(raiz: string, contrato: Contrato, pasta = contrato.
       continue;
     }
     artigos += 1;
+    existentes.add(nome);
 
     const arquivos = readdirSync(dir);
     for (const f of arquivos) {
@@ -115,5 +116,23 @@ export function conferirBlog(raiz: string, contrato: Contrato, pasta = contrato.
     if (a.html) avisos.push(`${quem}/index.md: o texto tem HTML cru. Ele é removido da página.`);
     if (a.links.length) avisos.push(`${quem}/index.md: link não aceito (${a.links.join(', ')}). Só valem http, https, âncora e caminho do site. O link é removido e o texto fica.`);
   }
+
+  conferirRedirecionamentos(raiz, arquivoDeRedirects, existentes, contrato, erros);
   return { erros, avisos, artigos };
+}
+
+function conferirRedirecionamentos(raiz: string, arquivo: string, existentes: ReadonlySet<string>, contrato: Contrato, erros: string[]): void {
+  const caminho = join(raiz, arquivo);
+  if (!existsSync(caminho)) {
+    erros.push(`${arquivo}: o arquivo de redirecionamentos não existe. Crie-o com {}, porque o Worker o importa.`);
+    return;
+  }
+  let mapa: unknown;
+  try {
+    mapa = JSON.parse(readFileSync(caminho, 'utf8'));
+  } catch (e) {
+    erros.push(`${arquivo}: não é um JSON válido (${(e as Error).message}).`);
+    return;
+  }
+  erros.push(...errosDosRedirecionamentos(mapa, existentes, contrato, arquivo));
 }

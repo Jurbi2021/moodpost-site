@@ -1,9 +1,15 @@
 {
   "version": 1,
   "articlesDir": "src/content/blog",
+  "redirectsFile": "src/data/blog-redirects.json",
   "blogUrl": "https://moodpost.com.br/blog/",
-  "reserved": ["rss.xml", "page", "pagina", "categoria", "tag", "feed", "index", "admin"],
+  "reserved": ["404", "rss.xml", "page", "pagina", "categoria", "tag", "feed", "index", "admin"],
   "categories": [
+    { "id": "tendencias", "name": "Tendências" },
+    { "id": "ideias-de-post", "name": "Ideias de post" },
+    { "id": "formatos", "name": "Formatos" },
+    { "id": "gestao-de-perfis", "name": "Gestão de perfis" },
+    { "id": "ferramentas", "name": "Ferramentas" },
     { "id": "novidades", "name": "Novidades" }
   ]
 }

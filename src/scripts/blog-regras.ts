@@ -6,6 +6,7 @@
 export interface Contrato {
   version: number;
   articlesDir: string;
+  redirectsFile: string;
   blogUrl: string;
   reserved: string[];
   categories: { id: string; name: string }[];
@@ -23,6 +24,9 @@ export function errosDoContrato(c: unknown): string[] {
   if (o.version !== VERSAO_DO_CONTRATO) erros.push(`moodpost.json: "version" tem de ser ${VERSAO_DO_CONTRATO}.`);
   if (typeof o.articlesDir !== 'string' || !o.articlesDir || o.articlesDir.startsWith('/') || o.articlesDir.includes('..')) {
     erros.push('moodpost.json: "articlesDir" tem de ser um caminho relativo à raiz do repositório.');
+  }
+  if (typeof o.redirectsFile !== 'string' || !/^[^/\\][^\\]*\.json$/.test(o.redirectsFile) || o.redirectsFile.includes('..')) {
+    erros.push('moodpost.json: "redirectsFile" tem de ser o caminho de um arquivo .json, relativo à raiz do repositório.');
   }
   if (typeof o.blogUrl !== 'string' || !/^https:\/\/[^/\s]+\/.*\/$/.test(o.blogUrl)) {
     erros.push('moodpost.json: "blogUrl" tem de ser um endereço https com barra final (por exemplo, https://moodpost.com.br/blog/).');

@@ -25,19 +25,42 @@ moodpost.json            o contrato
 {
   "version": 1,
   "articlesDir": "src/content/blog",
+  "redirectsFile": "src/data/blog-redirects.json",
   "blogUrl": "https://moodpost.com.br/blog/",
-  "reserved": ["rss.xml", "page", "pagina", "categoria", "tag", "feed", "index", "admin"],
-  "categories": [{ "id": "novidades", "name": "Novidades" }]
+  "reserved": ["404", "rss.xml", "page", "pagina", "categoria", "tag", "feed", "index", "admin"],
+  "categories": [
+    { "id": "tendencias", "name": "Tendências" },
+    { "id": "ideias-de-post", "name": "Ideias de post" },
+    { "id": "formatos", "name": "Formatos" },
+    { "id": "gestao-de-perfis", "name": "Gestão de perfis" },
+    { "id": "ferramentas", "name": "Ferramentas" },
+    { "id": "novidades", "name": "Novidades" }
+  ]
 }
 ```
 
 - `version`: a versão do contrato. Hoje é `1`. Mudou o formato, sobe o número, e o Moodpost confere antes de gravar.
 - `articlesDir`: a pasta dos artigos, a partir da raiz do repositório.
+- `redirectsFile`: o arquivo JSON dos redirecionamentos de artigos tirados do ar (ver "Artigos tirados do ar", abaixo). O Moodpost grava nele.
 - `blogUrl`: o endereço público do blog, com a barra final. O endereço de um artigo é `blogUrl` mais o nome da pasta, mais uma barra.
 - `reserved`: endereços que nenhuma pasta pode ter.
-- `categories`: a lista de categorias, cada uma com `id` (o que vai no artigo) e `name` (o que o leitor lê). **A categoria `novidades` é só um exemplo.** Os nomes finais vêm do Jurgen.
+- `categories`: a lista de categorias, cada uma com `id` (o que vai no artigo) e `name` (o que o leitor lê). São seis: `tendencias` (Tendências), `ideias-de-post` (Ideias de post), `formatos` (Formatos), `gestao-de-perfis` (Gestão de perfis), `ferramentas` (Ferramentas) e `novidades` (Novidades).
 
 Quem muda o contrato muda o repositório: o Moodpost lê o `moodpost.json` do site antes de gravar um artigo.
+
+## Artigos tirados do ar
+
+Quando o Moodpost tira um artigo do ar (D157), o endereço antigo pode levar a outro artigo. O arquivo `redirectsFile` do contrato (`src/data/blog-redirects.json`) é um objeto JSON simples, do endereço antigo para o novo:
+
+```json
+{ "endereco-antigo": "endereco-do-outro-artigo" }
+```
+
+- O arquivo **começa vazio** (`{}`) e existe sempre: o Worker o importa, e sem ele o deploy falha. O Moodpost grava nele.
+- O site responde **301** no `/blog/<antigo>/` (e também sem a barra final), para `/blog/<novo>/`, mantendo a query (`?utm_source=...`). Só GET e HEAD.
+- Quem responde é o **Worker** (`src/worker.ts`), e não o `_redirects` da Cloudflare. A documentação diz que o `_redirects` não vale para o que o código do Worker atende. No `wrangler dev` o `_redirects` chegou a funcionar com o Worker na frente, mas só o teste local valia, e um redirecionamento de artigo tirado do ar que falhasse em silêncio seria 404 para quem seguir um link antigo. Por isso o 301 é feito no código, onde o teste vale em qualquer lugar.
+- O `npm run conferir:blog` dá **erro** se: o destino não existe (não há pasta com `index.md`), se o endereço antigo ainda tem artigo, se há corrente (o destino também é um endereço antigo, inclusive laço), se um endereço é inválido ou reservado, se um redirecionamento leva a ele mesmo ou se o arquivo não existe, não é JSON ou não é um objeto de textos.
+- Quem grava o redirecionamento remove a pasta do artigo antigo no mesmo commit.
 
 ## Os campos do artigo (front matter)
 
@@ -99,6 +122,13 @@ Só é **erro** (o build não roda) o que quebraria a página ou deixaria o arti
 - HTML cru, link não aceito, imagem remota ou por referência (tudo isso é removido da página);
 - imagem acima de 5 MB, arquivo estranho na pasta do artigo.
 
+## Endereço que não existe
+
+Um endereço de `/blog/` que não existe responde **404 de verdade**, com a página `src/pages/blog/404.astro`: a frase "Esse endereço não existe, ou o artigo mudou de lugar." e os três artigos mais recentes (com o link "Todos os artigos"). Sem artigos, só a frase e o link para a página inicial. A página é `noindex`.
+
+- A Cloudflare responde 404 com o `404.html` mais próximo do endereço pedido, subindo as pastas. Por isso, depois do build, uma integração do Astro (`src/scripts/integracao-blog.ts`) move `blog/404/index.html` para `blog/404.html` e apaga a pasta `blog/404/`.
+- Os endereços fora de `/blog/` continuam com a 404 do resto do site (`src/pages/404.astro`), que não mudou. O endereço `404` é reservado, para nenhum artigo ocupar o lugar da página.
+
 ## SEO
 
 - Cada artigo tem título, descrição, canonical, Open Graph e Twitter. A imagem de compartilhamento vem da capa (1200 por 630, em JPG). Sem capa, vale a `og.png` do site.
@@ -109,10 +139,10 @@ Só é **erro** (o build não roda) o que quebraria a página ou deixaria o arti
 
 ## O Worker e o endereço de teste
 
-O `wrangler.jsonc` roda o Worker só nas páginas, no `robots.txt`, no sitemap e no RSS (`run_worker_first` é uma lista, e a regra com `!` sempre ganha). O JS, o CSS, as imagens otimizadas em `/_astro/`, as fontes e as imagens da raiz são servidos direto, sem contar nos pedidos do Worker (o plano gratuito para em 100.000 por dia). O Worker só serve para pôr `noindex` no endereço de teste (`workers.dev`). Um teste (`src/wrangler.test.ts`) guarda essa lista.
+O `wrangler.jsonc` roda o Worker só nas páginas (é aí que ele faz os redirecionamentos), no `robots.txt`, no sitemap e no RSS (`run_worker_first` é uma lista, e a regra com `!` sempre ganha). O JS, o CSS, as imagens otimizadas em `/_astro/`, as fontes e as imagens da raiz são servidos direto, sem contar nos pedidos do Worker (o plano gratuito para em 100.000 por dia). O Worker só serve para pôr `noindex` no endereço de teste (`workers.dev`). Um teste (`src/wrangler.test.ts`) guarda essa lista.
 
 ## Os testes
 
-- `npm test`: as regras, o filtro, o SEO, o sitemap, o Worker (rápido).
-- `npm run teste:blog`: monta o site de verdade com cada cenário de `tests/blog/` e confere o HTML. Os cenários são `completo` (artigo com tudo, GIF, capa sem `coverAlt`, imagem sem texto alternativo e imagem relativa), `hostil` (texto malicioso), `campo-errado`, `alt-sem-capa` e `vazio`.
+- `npm test`: as regras, o filtro, o SEO, o sitemap, os redirecionamentos, a conferência (em pastas temporárias) e o Worker (rápido).
+- `npm run teste:blog`: monta o site de verdade com cada cenário de `tests/blog/` e confere o HTML. Os cenários são `completo` (artigo com tudo, GIF, capa sem `coverAlt`, imagem sem texto alternativo e imagem relativa), `hostil` (texto malicioso), `campo-errado`, `alt-sem-capa` e `vazio`. O `completo` tem quatro artigos, para a página de erro do blog mostrar só os três mais recentes.
 - Os artigos de teste **nunca** ficam em `src/content/blog/`: essa pasta é só do que vai ao ar.

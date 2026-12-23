@@ -57,9 +57,9 @@ test('o GA4 continua no build de produção', () => {
       assert.ok(existsSync(join(r.saida, f)), f);
     }
     const lista = ler(r.saida, 'blog/index.html');
-    assert.equal((lista.match(/<article>/g) ?? []).length, 3);
+    assert.equal((lista.match(/<article>/g) ?? []).length, 4);
     assert.doesNotMatch(lista, /name="robots" content="noindex"/);
-    assert.ok(lista.indexOf('Um artigo com tudo') < lista.indexOf('Uma capa sem') && lista.indexOf('Uma capa sem') < lista.indexOf('Uma imagem sem'), 'do mais novo ao mais antigo');
+    assert.ok(lista.indexOf('Um artigo com tudo') < lista.indexOf('Uma capa sem') && lista.indexOf('Uma capa sem') < lista.indexOf('Uma imagem sem') && lista.indexOf('Uma imagem sem') < lista.indexOf('O quarto artigo'), 'do mais novo ao mais antigo');
   });
 
   test('completo: título, subtítulo, listas, link e citação viram HTML semântico', () => {
@@ -123,7 +123,7 @@ test('o GA4 continua no build de produção', () => {
     const og = /og:image" content="https:\/\/moodpost\.com\.br(\/_astro\/[^"]+\.jpg)"/.exec(h)![1];
     assert.ok(existsSync(join(r.saida, og)), 'a imagem de compartilhamento existe');
     const rss = ler(r.saida, 'blog/rss.xml');
-    assert.equal((rss.match(/<item>/g) ?? []).length, 3);
+    assert.equal((rss.match(/<item>/g) ?? []).length, 4);
     assert.match(rss, /<link>https:\/\/moodpost\.com\.br\/blog\/artigo-completo\/<\/link>/);
     assert.match(ler(r.saida, 'blog/index.html'), /rel="alternate" type="application\/rss\+xml"/);
   });
@@ -134,7 +134,8 @@ test('o GA4 continua no build de produção', () => {
     assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/privacidade\/<\/loc><\/url>/);
     assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/blog\/<\/loc><lastmod>/);
     assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/blog\/artigo-completo\/<\/loc><lastmod>2026-12-21T13:30:00.000Z<\/lastmod>/);
-    assert.equal((s.match(/<url>/g) ?? []).length, 6);
+    assert.equal((s.match(/<url>/g) ?? []).length, 7);
+    assert.doesNotMatch(s, /404/);
   });
 
   test('completo: capa sem coverAlt passa, com a capa sem descrição', () => {
@@ -160,6 +161,29 @@ test('o GA4 continua no build de produção', () => {
     assert.match(img, /\balt(="")?[ >]/);
     assert.doesNotMatch(img, /alt="[^"]+"/);
     assert.match(img, /src="\/_astro\/1-aa11bb22\./);
+  });
+
+  test('completo: a página de erro do blog responde de blog/404.html, com a frase e os três artigos mais recentes', () => {
+    assert.ok(existsSync(join(r.saida, 'blog/404.html')), 'blog/404.html existe (a Cloudflare o usa para os endereços de /blog/)');
+    assert.ok(!existsSync(join(r.saida, 'blog/404')), 'não sobra /blog/404/ como página');
+    const h = ler(r.saida, 'blog/404.html');
+    assert.match(h, /<h1>Artigo não encontrado<\/h1>/);
+    assert.match(h, /Esse endereço não existe, ou o artigo mudou de lugar\./);
+    assert.equal((h.match(/<article>/g) ?? []).length, 3, 'só os três mais recentes');
+    const links = [...h.matchAll(/<h2><a href="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(links, ['/blog/artigo-completo/', '/blog/capa-sem-alt/', '/blog/imagem-sem-alt/']);
+    assert.ok(!h.includes('artigo-mais-antigo'), 'o quarto não aparece');
+    assert.match(h, /<a href="\/blog\/">Todos os artigos<\/a>/);
+    assert.match(h, /<meta name="robots" content="noindex">/);
+    assert.doesNotMatch(h, /rel="canonical"/);
+  });
+
+  test('completo: a 404 do resto do site não muda', () => {
+    const h = ler(r.saida, '404.html');
+    assert.match(h, /Página não encontrada/);
+    assert.match(h, /Voltar ao início/);
+    assert.doesNotMatch(h, /Artigo não encontrado/);
+    assert.ok(!ler(r.saida, 'privacidade/index.html').includes('Artigo não encontrado'));
   });
 
   test('completo: a conferência acha 0 erros e os 2 avisos esperados', () => {
@@ -273,7 +297,18 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     const rss = ler(r.saida, 'blog/rss.xml');
     assert.doesNotMatch(rss, /<item>/);
     assert.match(rss, /<\/rss>/);
-    assert.equal(readdirSync(join(r.saida, 'blog')).filter((f) => f !== 'index.html' && f !== 'rss.xml').length, 0);
+    assert.deepEqual(readdirSync(join(r.saida, 'blog')).sort(), ['404.html', 'index.html', 'rss.xml']);
+  });
+
+  test('blog vazio: a página de erro do blog tem só a frase e o link para a página inicial', () => {
+    const h = ler(r.saida, 'blog/404.html');
+    assert.match(h, /<h1>Artigo não encontrado<\/h1>/);
+    assert.match(h, /Esse endereço não existe, ou o artigo mudou de lugar\./);
+    assert.match(h, /<p class="voltar"><a href="\/">Voltar ao início<\/a><\/p>/);
+    assert.equal((h.match(/<article>/g) ?? []).length, 0);
+    assert.doesNotMatch(h, /Todos os artigos|<ul/);
+    assert.match(h, /<meta name="robots" content="noindex">/);
+    assert.ok(!existsSync(join(r.saida, 'blog/404')));
   });
 
   test('blog vazio: a página inicial, a /privacidade/, o canonical e o GA4 continuam certos', () => {

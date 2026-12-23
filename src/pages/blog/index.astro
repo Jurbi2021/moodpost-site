@@ -3,8 +3,8 @@
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import '../../styles/blog.css';
-import { listarArtigos, descricaoDoArtigo, nomeDaCategoria } from '../../scripts/blog-colecao.ts';
-import { formatarData, isoDaData } from '../../scripts/blog-regras.ts';
+import ResumoDoArtigo from '../../components/ResumoDoArtigo.astro';
+import { listarArtigos } from '../../scripts/blog-colecao.ts';
 
 const artigos = await listarArtigos();
 ---
@@ -24,17 +24,7 @@ const artigos = await listarArtigos();
     ) : (
       <ul class="lista">
         {artigos.map((a) => (
-          <li>
-            <article>
-              <h2><a href={`/blog/${a.id}/`}>{a.data.title}</a></h2>
-              <p class="meta">
-                <time datetime={isoDaData(a.data.date)}>{formatarData(a.data.date)}</time>
-                {' · '}
-                {nomeDaCategoria(a.data.category)}
-              </p>
-              <p>{descricaoDoArtigo(a)}</p>
-            </article>
-          </li>
+          <li><ResumoDoArtigo artigo={a} /></li>
         ))}
       </ul>
     )}

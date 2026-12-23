@@ -1,0 +1,81 @@
+// A conferência dos artigos e dos redirecionamentos, em pastas temporárias.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { conferirBlog, separarFrontMatter } from './blog-conferir.ts';
+import type { Contrato } from './blog-regras.ts';
+
+const contrato: Contrato = {
+  version: 1,
+  articlesDir: 'blog',
+  redirectsFile: 'redirects.json',
+  blogUrl: 'https://moodpost.com.br/blog/',
+  reserved: ['404', 'rss.xml'],
+  categories: [{ id: 'novidades', name: 'Novidades' }],
+};
+const artigo = (extra = '') => `---\ntitle: Um artigo\ndate: 2026-12-20\ncategory: novidades\n${extra}---\nTexto.\n`;
+
+const SEM_ARQUIVO = Symbol('sem arquivo');
+
+function montar(artigos: Record<string, string>, redirects: unknown = {}) {
+  const raiz = mkdtempSync(join(tmpdir(), 'moodpost-conferir-'));
+  for (const [nome, md] of Object.entries(artigos)) {
+    mkdirSync(join(raiz, 'blog', nome), { recursive: true });
+    writeFileSync(join(raiz, 'blog', nome, 'index.md'), md);
+  }
+  if (redirects !== SEM_ARQUIVO) writeFileSync(join(raiz, 'redirects.json'), typeof redirects === 'string' ? redirects : JSON.stringify(redirects));
+  return raiz;
+}
+const rodar = (raiz: string) => conferirBlog(raiz, contrato);
+
+test('o front matter é separado do texto', () => {
+  assert.deepEqual(separarFrontMatter('---\na: 1\n---\nTexto'), { frontMatter: 'a: 1', corpo: 'Texto' });
+  assert.equal(separarFrontMatter('sem front matter'), null);
+});
+
+test('redirecionamento certo: o antigo não tem artigo, o destino existe e não há corrente', () => {
+  const raiz = montar({ novo: artigo() }, { antigo: 'novo', velho: 'novo' });
+  const r = rodar(raiz);
+  assert.deepEqual(r.erros, []);
+  rmSync(raiz, { recursive: true });
+});
+
+test('o arquivo de redirecionamentos vazio passa, e sem artigo nenhum também', () => {
+  assert.deepEqual(rodar(montar({}, {})).erros, []);
+});
+
+test('erro: o destino não existe', () => {
+  const r = rodar(montar({ novo: artigo() }, { antigo: 'sumiu' }));
+  assert.equal(r.erros.length, 1);
+  assert.match(r.erros[0], /que não existe/);
+});
+
+test('erro: o endereço antigo ainda tem artigo', () => {
+  const r = rodar(montar({ novo: artigo(), antigo: artigo() }, { antigo: 'novo' }));
+  assert.equal(r.erros.length, 1);
+  assert.match(r.erros[0], /ainda tem artigo/);
+});
+
+test('erro: corrente', () => {
+  const r = rodar(montar({ novo: artigo() }, { a: 'b', b: 'novo' }));
+  assert.match(r.erros.join('\n'), /corrente/);
+});
+
+test('erro: o arquivo não existe, não é JSON ou não é um objeto', () => {
+  assert.match(rodar(montar({}, SEM_ARQUIVO)).erros.join(), /não existe/);
+  assert.match(rodar(montar({}, '{ quebrado')).erros.join(), /JSON válido/);
+  assert.match(rodar(montar({}, '[]')).erros.join(), /objeto/);
+});
+
+test('o contrato errado é erro e para tudo', () => {
+  const r = conferirBlog(montar({}), { ...contrato, redirectsFile: '' });
+  assert.match(r.erros.join(), /redirectsFile/);
+});
+
+test('um artigo com campo errado não esconde os erros dos redirecionamentos', () => {
+  const r = rodar(montar({ ruim: artigo('categoria-errada: 1\n') }, { antigo: 'sumiu' }));
+  assert.ok(r.erros.some((e) => /campo desconhecido/.test(e)));
+  assert.ok(r.erros.some((e) => /que não existe/.test(e)));
+});

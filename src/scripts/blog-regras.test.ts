@@ -6,6 +6,7 @@ import { criarEsquema, errosDoContrato, erroDeEndereco, formatarData, normalizar
 const contrato: Contrato = {
   version: 1,
   articlesDir: 'src/content/blog',
+  redirectsFile: 'src/data/blog-redirects.json',
   blogUrl: 'https://moodpost.com.br/blog/',
   reserved: ['rss.xml', 'page', 'index'],
   categories: [{ id: 'novidades', name: 'Novidades' }],
@@ -22,6 +23,10 @@ test('o contrato certo não tem erro, e o errado diz qual', () => {
   assert.match(errosDoContrato({ ...contrato, categories: [{ id: 'a', name: 'A' }, { id: 'a', name: 'B' }] }).join(), /repetida/);
   assert.match(errosDoContrato({ ...contrato, articlesDir: '../fora' }).join(), /articlesDir/);
   assert.match(errosDoContrato(null).join(), /objeto/);
+  assert.match(errosDoContrato({ ...contrato, redirectsFile: undefined }).join(), /redirectsFile/);
+  assert.match(errosDoContrato({ ...contrato, redirectsFile: '/abs/r.json' }).join(), /redirectsFile/);
+  assert.match(errosDoContrato({ ...contrato, redirectsFile: '../r.json' }).join(), /redirectsFile/);
+  assert.match(errosDoContrato({ ...contrato, redirectsFile: 'r.txt' }).join(), /redirectsFile/);
 });
 
 test('o endereço é o nome da pasta: minúsculas, números e hífen, fora dos reservados', () => {
@@ -78,4 +83,20 @@ test('campo desconhecido, categoria fora do contrato, título vazio e datas erra
   assert.equal(esquema.safeParse({ ...base, date: 'ontem' }).success, false);
   assert.equal(esquema.safeParse({ ...base, updated: '2026-12-19' }).success, false, 'updated antes de date');
   assert.equal(esquema.safeParse({ ...base, updated: '2026-12-20' }).success, true, 'updated no mesmo dia');
+});
+
+test('o moodpost.json do site: as seis categorias finais, o 404 reservado e o arquivo de redirecionamentos', async () => {
+  const { readFileSync } = await import('node:fs');
+  const real = JSON.parse(readFileSync(new URL('../../moodpost.json', import.meta.url), 'utf8')) as Contrato;
+  assert.deepEqual(errosDoContrato(real), []);
+  assert.deepEqual(real.categories, [
+    { id: 'tendencias', name: 'Tendências' },
+    { id: 'ideias-de-post', name: 'Ideias de post' },
+    { id: 'formatos', name: 'Formatos' },
+    { id: 'gestao-de-perfis', name: 'Gestão de perfis' },
+    { id: 'ferramentas', name: 'Ferramentas' },
+    { id: 'novidades', name: 'Novidades' },
+  ]);
+  assert.ok(real.reserved.includes('404'), 'o endereço 404 é da página de erro do blog');
+  assert.equal(real.redirectsFile, 'src/data/blog-redirects.json');
 });

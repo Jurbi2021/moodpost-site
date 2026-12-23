@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
+import Rodape from '../../components/Rodape.astro';
 import '../../styles/blog.css';
 import { listarArtigos, enderecoDoArtigo, descricaoDoArtigo, nomeDaCategoria, type Artigo } from '../../scripts/blog-colecao.ts';
 import { formatarData, isoDaData } from '../../scripts/blog-regras.ts';
@@ -45,7 +46,7 @@ const jsonLd = montarBlogPosting({
     <link rel="alternate" type="application/rss+xml" title="Blog do Moodpost" href="/blog/rss.xml" />
     <script type="application/ld+json" set:html={jsonLd}></script>
   </Fragment>
-  <Cabecalho href="/" />
+  <Cabecalho href="/" blog />
   <main class="blog">
     <article>
       <header>
@@ -73,4 +74,5 @@ const jsonLd = montarBlogPosting({
     </article>
     <p class="voltar"><a href="/blog/">Todos os artigos</a></p>
   </main>
+  <Rodape />
 </Base>

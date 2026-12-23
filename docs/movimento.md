@@ -182,13 +182,15 @@ O roteiro é o mesmo, com a câmera descendo na vertical. Os quadros estão em `
 
 As páginas do blog não usam a câmera nem o GSAP do trailer. A lista delas é fechada, com as curvas deste arquivo:
 
-1. **O nome se liga.** Na página inicial, a conexão entre os dois nodes de "Entre nós" se desenha uma vez ao abrir, em até 900 ms (Freio longo).
-2. **O mergulho na capa.** Da lista para o artigo, a capa cresce até virar a faixa (Pico), e o resto da lista some. Onde o navegador não faz a passagem entre páginas, o artigo abre direto.
-3. **O índice avança com a leitura.** A linha acompanha a rolagem, sem atraso, e cada seção acende quando chega. No celular, é a linha do topo.
+1. **O nome se liga.** Na página inicial, a conexão entre os dois nodes de "Entre nós" se desenha uma vez ao abrir, em 900 ms no total, contando a espera (Freio longo).
+2. **O mergulho na capa.** Da lista para o artigo, a capa cresce até virar a faixa (Pico, 500 ms), e o resto da lista some. Vale em todo card com capa (a lista, as categorias, o "Continue lendo" e a página de erro). Voltar abre direto. Onde o navegador não faz a passagem entre páginas, o artigo abre direto.
+3. **O índice avança com a leitura.** A linha acompanha a rolagem, sem atraso, e cada seção acende quando chega. No celular, é a linha do topo, que só existe nos artigos com três seções ou mais, como o índice.
 4. **A capa responde ao cursor.** As peças do desenho se afastam no máximo 12 px (Freio longo, 500 ms) e voltam, e o título ganha o sublinhado (Suave).
 5. **A nota chega ligada.** Quando entra na tela, a linha sai do parágrafo, e a nota aparece quando ela encaixa. Uma vez só, até 700 ms ao todo.
 
 O texto do artigo nunca anima. Com movimento reduzido, tudo aparece parado e no lugar: o nome ligado, as notas visíveis, a capa sem reagir e a passagem direta. O índice continua marcando a seção, sem transição.
+
+Nada fica escondido se o script falhar: o nome ligado, a nota e o índice são visíveis por padrão, e a animação só esconde o começo quando vai mesmo rodar.
 
 ## Recarregar e voltar (15/12/2026)
 

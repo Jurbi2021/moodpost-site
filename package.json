@@ -6,6 +6,9 @@
   "description": "O site do Moodpost, o trailer em moodpost.com.br",
   "scripts": {
     "dev": "astro dev",
+    "ver:blog": "BLOG_PASTA=tests/blog/vitrine astro dev",
+    "ver:blog:um": "BLOG_PASTA=tests/blog/um astro dev",
+    "ver:blog:vazio": "BLOG_PASTA=tests/blog/vazio astro dev",
     "conferir:blog": "node scripts/conferir-blog.ts",
     "prebuild": "npm run conferir:blog",
     "build": "astro build",

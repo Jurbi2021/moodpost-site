@@ -147,3 +147,7 @@ O `wrangler.jsonc` roda o Worker só nas páginas (é aí que ele faz os redirec
 - `npm test`: as regras, o filtro, o SEO, o sitemap, os redirecionamentos, a conferência (em pastas temporárias) e o Worker (rápido).
 - `npm run teste:blog`: monta o site de verdade com cada cenário de `tests/blog/` e confere o HTML. Os cenários são `completo` (artigo com tudo, GIF, capa sem `coverAlt`, imagem sem texto alternativo e imagem relativa), `hostil` (texto malicioso), `resumo-longo`, `campo-errado`, `alt-sem-capa` e `vazio`. O `completo` tem quatro artigos, para a página de erro do blog mostrar só os três mais recentes.
 - Os artigos de teste **nunca** ficam em `src/content/blog/`: essa pasta é só do que vai ao ar.
+
+## Ver o blog com artigos
+
+`npm run ver:blog` abre o site local com os oito artigos de exemplo de `tests/blog/vitrine` (os textos dos desenhos). `npm run ver:blog:um` mostra um artigo só, e `npm run ver:blog:vazio`, nenhum. Com `-- --host`, o endereço de rede aparece no terminal, para abrir no celular pelo mesmo Wi-Fi. Nada disso entra em `src/content/blog/` nem no build que vai ao ar.

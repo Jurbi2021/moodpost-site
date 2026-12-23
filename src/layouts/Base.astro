@@ -2,7 +2,6 @@
 import { existsSync } from 'node:fs';
 import '../styles/tokens.css';
 import '../styles/global.css';
-import '../styles/cenas.css';
 import AvisoCookies from '../components/AvisoCookies.astro';
 
 interface Props {
@@ -57,22 +56,6 @@ const temIconeApple = existsSync('public/apple-touch-icon.png');
     <meta name="twitter:description" content={description} />
     {imagemOg && <meta name="twitter:image" content={imagemOg} />}
     {imagemOg && <meta name="twitter:image:alt" content={altOg} />}
-    <!-- A abertura toca uma vez ao carregar e a câmera usa a pista longa de cada seção. As classes
-         nascem aqui, antes da primeira pintura, para a página não pular quando o script chegar; se o
-         script não chegar, elas caem sozinhas (3 s a abertura, 5 s a câmera). -->
-    <script is:inline>
-      (function () {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var h = document.documentElement;
-        // o modo (a mesma conta de src/scripts/modo.ts): largo, celular ou aberto (sem câmera)
-        var celular = innerWidth < 1200;
-        if (celular && innerHeight < 600 && innerWidth > innerHeight) return;
-        h.classList.add('js-abertura', 'camera');
-        if (celular) h.classList.add('celular');
-        setTimeout(function () { h.classList.remove('js-abertura'); }, 3000);
-        setTimeout(function () { if (!window.__cameraPronta) h.classList.remove('camera'); }, 5000);
-      })();
-    </script>
     <slot name="head" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {temIconeApple && <link rel="apple-touch-icon" href="/apple-touch-icon.png" />}

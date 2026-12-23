@@ -40,6 +40,7 @@ O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de 
 - Com `cover`, a imagem ocupa o lugar do desenho na lista e na faixa do artigo.
 - Sem `cover`, o desenho da categoria, em SVG no HTML, decorativo (`aria-hidden`). Cada desenho tem duas versões, menos o de Novidades, e elas se alternam pela ordem de publicação dentro da categoria.
 - A imagem de compartilhamento de um artigo sem `cover` é o mesmo desenho, em JPG de 1200 × 630, gerado no build. Ela substitui o `og.png` só nos artigos.
+- As imagens saem das categorias do `moodpost.json` (categoria nova, sem desenho, ganha a dela), com as cores lidas dos tokens, porque o sharp não lê variável de CSS. Um teste confere a cor de um ponto do JPG.
 
 ## O fundo
 
@@ -53,13 +54,15 @@ Corrigido em 23/12/2026: a grade de pontos das telas sumia aos poucos no meio da
 ## A página inicial
 
 - O artigo mais novo é o destaque; do segundo ao quarto, a fileira; do quinto em diante, a lista "Mais artigos".
+- As datas aparecem sempre com o ano. A única sem ano é a do "Atualizado em", quando é o mesmo ano da publicação.
 - Com menos artigos, as partes vazias não aparecem. Sem nenhum, o Moody e a frase de hoje, "Ainda não há artigos por aqui.", com `noindex`.
 
 ## O artigo
 
 - **O autor:** "Por Jürgen, criador do Moodpost", igual em todos os artigos, com o nome ligado ao perfil dele, `https://www.linkedin.com/in/jurgen-bergallo/`. Não é campo do artigo, e o Moodpost não envia nada. No JSON-LD, o `author` passa a ser `Person`, com o mesmo nome e o mesmo `url`; o `publisher` continua sendo o Moodpost.
 - **O tempo de leitura:** calculado no build, a 200 palavras por minuto, arredondado, com o mínimo de 1 min. Não conta código, texto alternativo nem endereço de link.
-- **O índice:** os `h2` do artigo, a partir de três. No celular, vira a linha de progresso no topo, sem os nomes.
+- **O índice:** os `h2` do artigo, a partir de três. No celular, vira a linha de progresso no topo, sem os nomes, também só a partir de três.
+- **O elemento do texto** mantém a classe `corpo`: o app monta o site num teste e lê o texto dali.
 - **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás.
 - **Continue lendo:** três artigos, primeiro os da mesma categoria, depois os mais novos, sem repetir o atual.
 
@@ -70,10 +73,15 @@ Um parágrafo que começa com "No Moodpost:" (em negrito ou não) vira a nota, l
 - O começo "No Moodpost:" sai do texto e vira o título da nota. Links, negrito e itálico de dentro continuam.
 - No HTML, a nota é um `aside` logo depois do parágrafo, na ordem de leitura. A margem é só posição.
 - Quando a margem não cabe, ela desce para baixo do parágrafo, como no celular.
+- A nota não pula: em tela larga, o CSS já a põe na margem desde o começo, e o script só empurra a segunda quando as duas se encostam, medindo de novo quando as fontes e as imagens carregam e quando a janela muda de tamanho. Sem JavaScript, ela fica embaixo do parágrafo, decidido antes da primeira pintura.
 - Duas notas próximas não podem se sobrepor na margem.
 - Só vale um parágrafo solto: dentro de lista ou citação, fica como está. Sem parágrafo antes, a nota aparece no lugar dela, sem a conexão.
 - O `conferir:blog` avisa, sem erro, quando há mais de duas notas no artigo.
 - No RSS e na descrição automática, ela não entra como começo do texto.
+
+## A página de erro
+
+O Moody, a frase de hoje e os **três** artigos mais recentes (o desenho do celular mostra dois). Sem nenhum artigo, o botão leva ao início.
 
 ## O rodapé
 

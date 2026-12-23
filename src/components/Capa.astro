@@ -1,0 +1,26 @@
+---
+// O desenho da categoria no lugar da capa. Decorativo: o nome da categoria aparece sempre em texto, ao lado.
+import tokens from '../styles/tokens.css?raw';
+import { aparenciaDaCategoria } from '../scripts/blog-marca.ts';
+import { desenhar, corDoToken, proximoRecorte } from '../scripts/blog-desenhos.ts';
+
+interface Props {
+  categoria: string;
+  versao?: number;
+  /** na faixa do artigo: inteiro, sem fundo próprio (a faixa já tem a cor) */
+  faixa?: boolean;
+}
+const { categoria, versao = 0, faixa = false } = Astro.props;
+const a = aparenciaDaCategoria(categoria);
+const cor = corDoToken(tokens, a.cor);
+const miolo = desenhar(a.desenho, { versao, cor, fundo: corDoToken(tokens, 'bg'), id: proximoRecorte(), faixa });
+---
+<svg
+  class="capa"
+  aria-hidden="true"
+  viewBox="0 0 640 480"
+  preserveAspectRatio={faixa ? 'xMidYMid meet' : 'xMidYMid slice'}
+  fill="none"
+  style={faixa ? undefined : `background:${cor}`}
+  set:html={miolo}
+/>

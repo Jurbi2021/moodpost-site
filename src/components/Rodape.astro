@@ -1,0 +1,13 @@
+---
+// O rodapé das páginas do blog: o único lugar, fora da nota da margem, que convida para o Moodpost.
+import { BLOG } from '../scripts/blog-marca.ts';
+---
+<footer class="rodape">
+  <p>{BLOG.rodape}</p>
+  <nav aria-label="Acompanhe">
+    {BLOG.redes.map((r) => (
+      <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`${r.nome} do Moodpost, abre em outra aba`}>{r.nome}</a>
+    ))}
+    <a href="/privacidade/">Privacidade</a>
+  </nav>
+</footer>

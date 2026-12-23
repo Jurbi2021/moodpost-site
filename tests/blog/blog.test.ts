@@ -340,3 +340,55 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     for (const f of ['index.html', 'privacidade/index.html']) assert.ok(ler(r.saida, f).includes(gaId), f);
   });
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// vitrine: os oito artigos de exemplo do `npm run ver:blog`. Aqui também se guarda a separação: o blog não carrega
+// o CSS nem o script do trailer, e o trailer não carrega nada do blog.
+// ---------------------------------------------------------------------------------------------------------------
+{
+  let r: ReturnType<typeof montar>;
+  before(() => {
+    r = montar('vitrine');
+  });
+
+  /** Tudo o que a página traz de CSS e de JavaScript: o que está dentro do HTML e o que ela liga (com os imports). */
+  function carregado(saida: string, pagina: string): { css: string; js: string } {
+    const h = ler(saida, pagina);
+    let css = [...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+    for (const m of h.matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g)) css += ler(saida, m[1]);
+    let js = [...h.matchAll(/<script(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+    const fila = [...h.matchAll(/<script[^>]*src="\/([^"]+)"/g)].map((m) => m[1]);
+    const vistos = new Set<string>();
+    while (fila.length) {
+      const arquivo = fila.pop()!;
+      if (vistos.has(arquivo)) continue;
+      vistos.add(arquivo);
+      const texto = ler(saida, arquivo);
+      js += `\n/* ${arquivo} */\n${texto}`;
+      for (const m of texto.matchAll(/(?:from|import\()\s*["']\.\/([^"']+\.js)["']/g)) fila.push(`_astro/${m[1]}`);
+    }
+    return { css, js };
+  }
+
+  test('vitrine: o build passa com os oito artigos', () => {
+    assert.equal(r.ok, true, r.log);
+    assert.equal(readdirSync(join(r.saida, 'blog'), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(r.saida, 'blog', d.name, 'index.html'))).length, 8);
+  });
+
+  test('o blog não carrega o CSS nem o script do trailer', () => {
+    for (const pagina of ['blog/index.html', 'blog/cinco-formatos-de-post-para-testar-em-janeiro/index.html', 'blog/404.html']) {
+      const { css, js } = carregado(r.saida, pagina);
+      assert.match(css, /\.rodape/, pagina);
+      assert.doesNotMatch(css, /\.secao|\.cena\b|\.passeio|\.cor-mergulho|html\.camera|--t-chrome/, pagina);
+      assert.doesNotMatch(js, /ScrollTrigger|gsap|js-abertura'\s*,|'camera'/, pagina);
+    }
+  });
+
+  test('o trailer continua com o que é dele, e não carrega nada do blog', () => {
+    const { css, js } = carregado(r.saida, 'index.html');
+    assert.match(css, /html\.camera/);
+    assert.match(js, /classList\.add\('js-abertura', 'camera'\)/);
+    assert.match(js, /ScrollTrigger/);
+    assert.doesNotMatch(css, /\.rodape|\.do-blog|\.blog\b/);
+  });
+}

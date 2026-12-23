@@ -154,3 +154,76 @@ body:has(.blog) {
     font-size: 16px;
   }
 }
+
+/* O cabeçalho das páginas do blog: o mesmo do site, sem sombra, e do mesmo tamanho no celular. */
+.cabecalho.do-blog {
+  top: 16px;
+  height: 52px;
+  padding: 0 9px 0 10px;
+  gap: 8px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.cabecalho.do-blog a {
+  height: 34px;
+  padding: 0 6px;
+  gap: 9px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+.cabecalho.do-blog a svg {
+  width: 24px;
+  height: 24px;
+}
+.cabecalho.do-blog .divisor {
+  height: 24px;
+  margin: 0 4px;
+}
+.cabecalho.do-blog a.entre {
+  padding: 0 14px;
+  background: var(--surface-2);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.rodape {
+  box-sizing: border-box;
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  padding: 0 40px 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 28px;
+  row-gap: 14px;
+  font-size: 15px;
+}
+.rodape::before {
+  content: '';
+  flex: 0 0 100%;
+  margin-bottom: 14px;
+  border-top: 1px solid var(--border);
+}
+.rodape p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--text-muted);
+}
+.rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.rodape a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 1199px) {
+  .rodape {
+    padding: 0 20px 48px;
+  }
+}

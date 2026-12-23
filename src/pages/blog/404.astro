@@ -4,6 +4,7 @@
 // para a página inicial. A 404 do resto do site (`src/pages/404.astro`) não muda.
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
+import Rodape from '../../components/Rodape.astro';
 import ResumoDoArtigo from '../../components/ResumoDoArtigo.astro';
 import '../../styles/blog.css';
 import { listarArtigos } from '../../scripts/blog-colecao.ts';
@@ -11,7 +12,7 @@ import { listarArtigos } from '../../scripts/blog-colecao.ts';
 const recentes = (await listarArtigos()).slice(0, 3);
 ---
 <Base title="Artigo não encontrado, Moodpost" description="Este endereço do blog não existe." noindex>
-  <Cabecalho href="/" />
+  <Cabecalho href="/" blog />
   <main class="blog">
     <header>
       <h1>Artigo não encontrado</h1>
@@ -30,4 +31,5 @@ const recentes = (await listarArtigos()).slice(0, 3);
       </>
     )}
   </main>
+  <Rodape />
 </Base>

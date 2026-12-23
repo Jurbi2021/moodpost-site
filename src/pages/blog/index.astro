@@ -2,6 +2,7 @@
 // A lista dos artigos. Sem artigo, a página existe, mas fica fora dos buscadores e do sitemap.
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
+import Rodape from '../../components/Rodape.astro';
 import '../../styles/blog.css';
 import ResumoDoArtigo from '../../components/ResumoDoArtigo.astro';
 import { listarArtigos } from '../../scripts/blog-colecao.ts';
@@ -14,7 +15,7 @@ const artigos = await listarArtigos();
   noindex={artigos.length === 0}
 >
   <link slot="head" rel="alternate" type="application/rss+xml" title="Blog do Moodpost" href="/blog/rss.xml" />
-  <Cabecalho href="/" />
+  <Cabecalho href="/" blog />
   <main class="blog">
     <header>
       <h1>Blog</h1>
@@ -29,4 +30,5 @@ const artigos = await listarArtigos();
       </ul>
     )}
   </main>
+  <Rodape />
 </Base>

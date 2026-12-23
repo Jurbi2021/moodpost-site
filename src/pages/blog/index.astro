@@ -1,0 +1,42 @@
+---
+// A lista dos artigos. Sem artigo, a página existe, mas fica fora dos buscadores e do sitemap.
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import '../../styles/blog.css';
+import { listarArtigos, descricaoDoArtigo, nomeDaCategoria } from '../../scripts/blog-colecao.ts';
+import { formatarData, isoDaData } from '../../scripts/blog-regras.ts';
+
+const artigos = await listarArtigos();
+---
+<Base
+  title="Blog, Moodpost"
+  description="Novidades e bastidores do Moodpost, o agendador de posts num canvas."
+  noindex={artigos.length === 0}
+>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Blog do Moodpost" href="/blog/rss.xml" />
+  <Cabecalho href="/" />
+  <main class="blog">
+    <header>
+      <h1>Blog</h1>
+    </header>
+    {artigos.length === 0 ? (
+      <p class="vazio">Ainda não há artigos por aqui.</p>
+    ) : (
+      <ul class="lista">
+        {artigos.map((a) => (
+          <li>
+            <article>
+              <h2><a href={`/blog/${a.id}/`}>{a.data.title}</a></h2>
+              <p class="meta">
+                <time datetime={isoDaData(a.data.date)}>{formatarData(a.data.date)}</time>
+                {' · '}
+                {nomeDaCategoria(a.data.category)}
+              </p>
+              <p>{descricaoDoArtigo(a)}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+  </main>
+</Base>

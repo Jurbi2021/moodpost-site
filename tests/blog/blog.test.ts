@@ -1,0 +1,285 @@
+// Os testes do blog que montam o site de verdade: cada cenário de `tests/blog/<cenario>/` vira um build do Astro
+// (BLOG_PASTA troca a pasta dos artigos) e o HTML gerado é conferido. Os artigos de teste NUNCA ficam em
+// `src/content/blog/`. Rode com `npm run teste:blog`.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { conferirBlog } from '../../src/scripts/blog-conferir.ts';
+import type { Contrato } from '../../src/scripts/blog-regras.ts';
+
+const raiz = fileURLToPath(new URL('../..', import.meta.url));
+const contrato = JSON.parse(readFileSync(join(raiz, 'moodpost.json'), 'utf8')) as Contrato;
+const gaId = /PUBLIC_GA_ID=(\S+)/.exec(readFileSync(join(raiz, '.env.production'), 'utf8'))?.[1] ?? '';
+
+const saidas = mkdtempSync(join(tmpdir(), 'moodpost-blog-'));
+
+function montar(cenario: string): { ok: boolean; saida: string; log: string } {
+  const saida = join(saidas, cenario);
+  try {
+    const log = execFileSync('npx', ['astro', 'build', '--outDir', saida], {
+      cwd: raiz,
+      env: { ...process.env, BLOG_PASTA: `tests/blog/${cenario}` },
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+    return { ok: true, saida, log };
+  } catch (e) {
+    const err = e as { stdout?: string; stderr?: string };
+    return { ok: false, saida, log: `${err.stdout ?? ''}\n${err.stderr ?? ''}` };
+  }
+}
+const ler = (saida: string, caminho: string) => readFileSync(join(saida, caminho), 'utf8');
+/** O texto do artigo (sem o cabeçalho, o aviso de cookies e os scripts do site). */
+const corpo = (html: string) => /<div class="corpo">([\s\S]*?)<\/div><\/article>/.exec(html)?.[1] ?? '';
+
+test('o GA4 continua no build de produção', () => {
+  assert.match(gaId, /^G-[A-Z0-9]+$/, '.env.production precisa ter o PUBLIC_GA_ID');
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// completo: título, subtítulo, listas, link, imagem, GIF, capa sem texto alternativo, imagem sem texto alternativo
+// e imagem relativa gravada como o Moodpost grava (./2-ab12cd34.webp). Tudo com o build passando.
+// ---------------------------------------------------------------------------------------------------------------
+{
+  let r: ReturnType<typeof montar>;
+  before(() => {
+    r = montar('completo');
+  });
+
+  test('completo: o build passa e gera a lista, os artigos, o sitemap e o RSS', () => {
+    assert.equal(r.ok, true, r.log);
+    for (const f of ['blog/index.html', 'blog/artigo-completo/index.html', 'blog/capa-sem-alt/index.html', 'blog/imagem-sem-alt/index.html', 'blog/rss.xml', 'sitemap.xml']) {
+      assert.ok(existsSync(join(r.saida, f)), f);
+    }
+    const lista = ler(r.saida, 'blog/index.html');
+    assert.equal((lista.match(/<article>/g) ?? []).length, 3);
+    assert.doesNotMatch(lista, /name="robots" content="noindex"/);
+    assert.ok(lista.indexOf('Um artigo com tudo') < lista.indexOf('Uma capa sem') && lista.indexOf('Uma capa sem') < lista.indexOf('Uma imagem sem'), 'do mais novo ao mais antigo');
+  });
+
+  test('completo: título, subtítulo, listas, link e citação viram HTML semântico', () => {
+    const h = ler(r.saida, 'blog/artigo-completo/index.html');
+    assert.match(h, /<h1>Um artigo com tudo: do plano ao post<\/h1>/);
+    const c = corpo(h);
+    assert.match(c, /<h2 id="[^"]+">Um subtítulo<\/h2>/);
+    assert.match(c, /<h3 id="[^"]+">Um subtítulo menor<\/h3>/);
+    assert.match(c, /<ul>[\s\S]*<li>primeiro item<\/li>[\s\S]*<\/ul>/);
+    assert.match(c, /<ol>[\s\S]*<li>passo um<\/li>[\s\S]*<\/ol>/);
+    assert.match(c, /<a href="https:\/\/moodpost\.com\.br\/privacidade\/" rel="noopener noreferrer">um link<\/a>/);
+    assert.match(c, /<a href="\/privacidade\/">link do site<\/a>/);
+    assert.match(c, /<a href="#um-subtitulo">âncora<\/a>/);
+    assert.match(c, /<blockquote>/);
+    assert.match(c, /<strong>negrito<\/strong>/);
+    assert.match(h, /<main class="blog"><article>/);
+  });
+
+  test('completo: a pontuação sai como foi escrita (sem traço, aspas curvas nem reticências automáticas)', () => {
+    const c = corpo(ler(r.saida, 'blog/artigo-completo/index.html'));
+    assert.match(c, /Moodpost -- um agendador/);
+    assert.match(c, /"aspas retas" e 'aspas simples'/);
+    assert.match(c, /três pontos\.\.\./);
+    assert.doesNotMatch(c, /[\u201c\u201d\u2018\u2019\u2013\u2014\u2026]/);
+  });
+
+  test('completo: as duas datas aparecem, e a atualização só quando existe', () => {
+    const h = ler(r.saida, 'blog/artigo-completo/index.html');
+    assert.match(h, /<time datetime="2026-12-20T15:00:00.000Z">20 de dezembro de 2026<\/time>/);
+    assert.match(h, /Atualizado em <time datetime="2026-12-21T13:30:00.000Z">21 de dezembro de 2026<\/time>/);
+    assert.doesNotMatch(ler(r.saida, 'blog/capa-sem-alt/index.html'), /Atualizado em/);
+  });
+
+  test('completo: a imagem e o GIF saem otimizados pelo Astro, e o GIF continua animado', async () => {
+    const c = corpo(ler(r.saida, 'blog/artigo-completo/index.html'));
+    const srcs = [...c.matchAll(/<img[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(srcs.length, 2);
+    for (const s of srcs) assert.match(s, /^\/_astro\/[^/]+\.webp$/, s);
+    assert.match(c, /alt="Um retângulo marrom, a foto do artigo\."/);
+    assert.match(c, /alt="Uma animação de teste com quadros que mudam\."/);
+    const gif = srcs.find((s) => s.includes('animacao'))!;
+    const meta = await sharp(join(r.saida, gif), { animated: true }).metadata();
+    assert.equal(meta.format, 'webp');
+    assert.ok((meta.pages ?? 1) > 1, `o GIF virou WebP com ${meta.pages} quadro(s)`);
+  });
+
+  test('completo: o SEO (canonical, og:image da capa, article, JSON-LD e RSS)', () => {
+    const h = ler(r.saida, 'blog/artigo-completo/index.html');
+    assert.match(h, /<link rel="canonical" href="https:\/\/moodpost\.com\.br\/blog\/artigo-completo\/">/);
+    assert.match(h, /<meta property="og:type" content="article">/);
+    assert.match(h, /<meta property="og:image" content="https:\/\/moodpost\.com\.br\/_astro\/capa\.[^"]+\.jpg">/);
+    assert.match(h, /<meta property="og:image:width" content="1200">/);
+    assert.match(h, /<meta property="og:image:height" content="630">/);
+    assert.match(h, /<meta property="og:image:alt" content="Um retângulo azul, a capa do artigo de teste\.">/);
+    assert.match(h, /<meta name="twitter:card" content="summary_large_image">/);
+    assert.match(h, /<meta name="description" content="Um artigo de teste com título/);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h)![1]);
+    assert.equal(ld['@type'], 'BlogPosting');
+    assert.equal(ld.datePublished, '2026-12-20T15:00:00.000Z');
+    assert.equal(ld.dateModified, '2026-12-21T13:30:00.000Z');
+    const og = /og:image" content="https:\/\/moodpost\.com\.br(\/_astro\/[^"]+\.jpg)"/.exec(h)![1];
+    assert.ok(existsSync(join(r.saida, og)), 'a imagem de compartilhamento existe');
+    const rss = ler(r.saida, 'blog/rss.xml');
+    assert.equal((rss.match(/<item>/g) ?? []).length, 3);
+    assert.match(rss, /<link>https:\/\/moodpost\.com\.br\/blog\/artigo-completo\/<\/link>/);
+    assert.match(ler(r.saida, 'blog/index.html'), /rel="alternate" type="application\/rss\+xml"/);
+  });
+
+  test('completo: o sitemap lista os artigos com lastmod, mantendo a / e a /privacidade/', () => {
+    const s = ler(r.saida, 'sitemap.xml');
+    assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/<\/loc><\/url>/);
+    assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/privacidade\/<\/loc><\/url>/);
+    assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/blog\/<\/loc><lastmod>/);
+    assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/blog\/artigo-completo\/<\/loc><lastmod>2026-12-21T13:30:00.000Z<\/lastmod>/);
+    assert.equal((s.match(/<url>/g) ?? []).length, 6);
+  });
+
+  test('completo: capa sem coverAlt passa, com a capa sem descrição', () => {
+    const h = ler(r.saida, 'blog/capa-sem-alt/index.html');
+    const capa = /<figure class="capa">([\s\S]*?)<\/figure>/.exec(h)![1];
+    assert.match(capa, /<img [^>]*\balt(="")?[ >]/, 'alt vazio');
+    assert.doesNotMatch(capa, /alt="[^"]+"/);
+    assert.doesNotMatch(h, /og:image:alt" content="[^"]+"/);
+  });
+
+  test('completo: imagem relativa gravada como o Moodpost grava (./2-ab12cd34.webp) é otimizada', () => {
+    const c = corpo(ler(r.saida, 'blog/capa-sem-alt/index.html'));
+    const m = /<img[^>]*\bsrc="([^"]+)"/.exec(c);
+    assert.ok(m, 'a imagem está na página');
+    assert.match(m[1], /^\/_astro\/2-ab12cd34\.[^/]+\.webp$/);
+    assert.ok(existsSync(join(r.saida, m[1])));
+  });
+
+  test('completo: imagem sem texto alternativo passa, e o HTML sai com alt vazio', () => {
+    const c = corpo(ler(r.saida, 'blog/imagem-sem-alt/index.html'));
+    const img = /<img[^>]*>/.exec(c)?.[0] ?? '';
+    assert.ok(img, 'a imagem está na página');
+    assert.match(img, /\balt(="")?[ >]/);
+    assert.doesNotMatch(img, /alt="[^"]+"/);
+    assert.match(img, /src="\/_astro\/1-aa11bb22\./);
+  });
+
+  test('completo: a conferência acha 0 erros e os 2 avisos esperados', () => {
+    const c = conferirBlog(raiz, contrato, 'tests/blog/completo');
+    assert.deepEqual(c.erros, []);
+    assert.equal(c.avisos.length, 2);
+    assert.match(c.avisos.join('\n'), /coverAlt/);
+    assert.match(c.avisos.join('\n'), /sem texto alternativo/);
+  });
+
+  test('completo: o GA4 continua na página inicial e na privacidade', () => {
+    for (const f of ['index.html', 'privacidade/index.html']) assert.ok(ler(r.saida, f).includes(gaId), f);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// hostil: nada de HTML cru, script, link javascript:, imagem remota nem título que feche o <script>.
+// ---------------------------------------------------------------------------------------------------------------
+{
+  let r: ReturnType<typeof montar>;
+  before(() => {
+    r = montar('hostil');
+  });
+
+  test('hostil: o build passa e nada perigoso chega ao texto da página', () => {
+    assert.equal(r.ok, true, r.log);
+    const h = ler(r.saida, 'blog/texto-hostil/index.html');
+    const c = corpo(h);
+    assert.ok(c.length > 100, 'o texto está na página');
+    for (const ruim of ['<script', '<iframe', '<img src="https://evil', 'onerror', 'onclick', 'data:text', 'evil.example', '<!--', '//evil', '/etc/passwd', '../outro', '<div']) {
+      assert.ok(!c.includes(ruim), `o texto não pode ter ${ruim}`);
+    }
+    assert.doesNotMatch(c, /(href|src)="\s*(javascript|data|vbscript):/i, 'nenhum href ou src com esquema perigoso');
+    assert.doesNotMatch(c, /<img/, 'as imagens proibidas somem');
+    assert.doesNotMatch(c, /<a [^>]*href="(?!https?:\/\/|\/(?!\/)|#)/, 'todo link é http, https, âncora ou caminho do site');
+  });
+
+  test('hostil: os links bons ficam, e os maus perdem o link mas mantêm o texto', () => {
+    const c = corpo(ler(r.saida, 'blog/texto-hostil/index.html'));
+    assert.match(c, /<a href="https:\/\/example\.com\/ok" rel="noopener noreferrer">link bom<\/a>/);
+    assert.match(c, /<a href="\/blog\/">do site<\/a>/);
+    assert.match(c, /<a href="#topo">âncora<\/a>/);
+    for (const texto of ['link javascript', 'entidade', 'protocolo relativo', 'dados', 'mailto', 'por referência']) assert.ok(c.includes(texto), texto);
+  });
+
+  test('hostil: o título e a descrição não escapam do <title>, do <meta> nem do JSON-LD', () => {
+    const h = ler(r.saida, 'blog/texto-hostil/index.html');
+    // Fora dos valores de atributo (onde `<` é só texto), o título não pode abrir nem fechar tag nenhuma.
+    const semAtributos = h.replace(/="[^"]*"/g, '=""');
+    assert.ok(!semAtributos.includes('</script><script>alert(1)'), 'o título não fecha o <script>');
+    assert.ok(!/<script[^>]*>\s*alert/.test(semAtributos), 'o título não vira script');
+    assert.match(h, /<title>Hostil &lt;\/script&gt;/);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h)![1]);
+    assert.equal(ld.headline, 'Hostil </script><script>alert(1)</script> "aspas" -- fim');
+    const scripts = [...h.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
+    assert.ok(scripts.every((s) => !s.includes('alert')), 'nenhum <script> a mais');
+    assert.match(ler(r.saida, 'blog/rss.xml'), /Hostil &lt;\/script&gt;/);
+  });
+
+  test('hostil: a conferência avisa (HTML, links e imagens) e não dá erro', () => {
+    const c = conferirBlog(raiz, contrato, 'tests/blog/hostil');
+    assert.deepEqual(c.erros, []);
+    const t = c.avisos.join('\n');
+    assert.match(t, /HTML cru/);
+    assert.match(t, /link não aceito/);
+    assert.match(t, /imagem fora da pasta/);
+    assert.match(t, /imagem por referência/);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// campo errado: derruba o build, de propósito.
+// ---------------------------------------------------------------------------------------------------------------
+test('campo errado derruba o build, e a mensagem diz qual', () => {
+  const r = montar('campo-errado');
+  assert.equal(r.ok, false);
+  assert.match(r.log, /campo-errado/);
+  assert.match(r.log, /category|campo-novo/);
+  const c = conferirBlog(raiz, contrato, 'tests/blog/campo-errado');
+  assert.ok(c.erros.length >= 2);
+  assert.match(c.erros.join('\n'), /category/);
+  assert.match(c.erros.join('\n'), /campo-novo/);
+});
+
+test('coverAlt sem cover é erro (e derruba o build)', () => {
+  const r = montar('alt-sem-capa');
+  assert.equal(r.ok, false);
+  assert.match(r.log, /coverAlt/);
+  assert.match(conferirBlog(raiz, contrato, 'tests/blog/alt-sem-capa').erros.join('\n'), /coverAlt/);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// vazio: o build passa, sem artigo.
+// ---------------------------------------------------------------------------------------------------------------
+{
+  let r: ReturnType<typeof montar>;
+  before(() => {
+    r = montar('vazio');
+  });
+
+  test('blog vazio: o build passa, a /blog/ existe, fora dos buscadores e do sitemap', () => {
+    assert.equal(r.ok, true, r.log);
+    const h = ler(r.saida, 'blog/index.html');
+    assert.match(h, /<meta name="robots" content="noindex">/);
+    assert.doesNotMatch(h, /rel="canonical"/);
+    assert.match(h, /Ainda não há artigos/);
+    assert.equal((h.match(/<article>/g) ?? []).length, 0);
+    const s = ler(r.saida, 'sitemap.xml');
+    assert.doesNotMatch(s, /\/blog\//);
+    assert.equal((s.match(/<url>/g) ?? []).length, 2);
+    const rss = ler(r.saida, 'blog/rss.xml');
+    assert.doesNotMatch(rss, /<item>/);
+    assert.match(rss, /<\/rss>/);
+    assert.equal(readdirSync(join(r.saida, 'blog')).filter((f) => f !== 'index.html' && f !== 'rss.xml').length, 0);
+  });
+
+  test('blog vazio: a página inicial, a /privacidade/, o canonical e o GA4 continuam certos', () => {
+    assert.match(ler(r.saida, 'index.html'), /<link rel="canonical" href="https:\/\/moodpost\.com\.br\/">/);
+    assert.match(ler(r.saida, 'privacidade/index.html'), /<link rel="canonical" href="https:\/\/moodpost\.com\.br\/privacidade\/">/);
+    assert.doesNotMatch(ler(r.saida, '404.html'), /rel="canonical"/);
+    for (const f of ['index.html', 'privacidade/index.html']) assert.ok(ler(r.saida, f).includes(gaId), f);
+  });
+}

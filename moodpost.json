@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "articlesDir": "src/content/blog",
+  "blogUrl": "https://moodpost.com.br/blog/",
+  "reserved": ["rss.xml", "page", "pagina", "categoria", "tag", "feed", "index", "admin"],
+  "categories": [
+    { "id": "novidades", "name": "Novidades" }
+  ]
+}

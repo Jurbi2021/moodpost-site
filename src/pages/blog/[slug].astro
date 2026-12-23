@@ -1,0 +1,76 @@
+---
+// Um artigo: `/blog/<endereco>/`. Só HTML semântico e os tokens do site.
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import '../../styles/blog.css';
+import { listarArtigos, enderecoDoArtigo, descricaoDoArtigo, nomeDaCategoria, type Artigo } from '../../scripts/blog-colecao.ts';
+import { formatarData, isoDaData } from '../../scripts/blog-regras.ts';
+import { montarBlogPosting } from '../../scripts/blog-seo.ts';
+
+export async function getStaticPaths() {
+  const artigos = await listarArtigos();
+  return artigos.map((artigo) => ({ params: { slug: artigo.id }, props: { artigo } }));
+}
+
+const { artigo } = Astro.props as { artigo: Artigo };
+const { data } = artigo;
+const { Content } = await render(artigo);
+
+const endereco = enderecoDoArtigo(artigo);
+const descricao = descricaoDoArtigo(artigo);
+const site = String(Astro.site);
+
+// A capa vira a imagem de compartilhamento (1200 × 630, em JPG: os rastreadores não leem WebP de forma confiável).
+const capaOg = data.cover ? await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : null;
+const ogImage = capaOg
+  ? { url: new URL(capaOg.src, site).href, alt: data.coverAlt ?? '', width: 1200, height: 630 }
+  : undefined;
+const imagemDoJsonLd = ogImage?.url ?? new URL('/og.png', site).href;
+const jsonLd = montarBlogPosting({
+  titulo: data.title,
+  descricao,
+  endereco,
+  imagem: imagemDoJsonLd,
+  publicado: data.date,
+  atualizado: data.updated,
+  site,
+});
+---
+<Base title={`${data.title}, Moodpost`} description={descricao} ogType="article" ogImage={ogImage}>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={isoDaData(data.date)} />
+    {data.updated && <meta property="article:modified_time" content={isoDaData(data.updated)} />}
+    <link rel="alternate" type="application/rss+xml" title="Blog do Moodpost" href="/blog/rss.xml" />
+    <script type="application/ld+json" set:html={jsonLd}></script>
+  </Fragment>
+  <Cabecalho href="/" />
+  <main class="blog">
+    <article>
+      <header>
+        <h1>{data.title}</h1>
+        <p class="meta">
+          <time datetime={isoDaData(data.date)}>{formatarData(data.date)}</time>
+          {data.updated && (
+            <>
+              {' · Atualizado em '}
+              <time datetime={isoDaData(data.updated)}>{formatarData(data.updated)}</time>
+            </>
+          )}
+          {' · '}
+          {nomeDaCategoria(data.category)}
+        </p>
+        {data.cover && (
+          <figure class="capa">
+            <Image src={data.cover} alt={data.coverAlt ?? ''} widths={[480, 800, 1360]} sizes="(min-width: 728px) 680px, 100vw" loading="eager" fetchpriority="high" />
+          </figure>
+        )}
+      </header>
+      <div class="corpo">
+        <Content />
+      </div>
+    </article>
+    <p class="voltar"><a href="/blog/">Todos os artigos</a></p>
+  </main>
+</Base>

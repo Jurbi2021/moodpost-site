@@ -1,0 +1,156 @@
+/* O blog: só HTML semântico e os tokens do site. O desenho vem depois, do canvas de telas. */
+body:has(.blog) {
+  background-image: radial-gradient(var(--canvas-dot) 1.6px, transparent 1.6px);
+  background-size: 28px 28px;
+}
+.blog {
+  box-sizing: border-box;
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 120px 24px 96px;
+}
+.blog h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 450;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+.blog h2 {
+  margin: 32px 0 8px;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.blog h3 {
+  margin: 24px 0 8px;
+  font-size: 19px;
+  font-weight: 500;
+}
+.blog p,
+.blog li {
+  font-size: 17px;
+  line-height: 1.65;
+}
+.blog p {
+  margin: 0 0 14px;
+}
+.blog ul,
+.blog ol {
+  margin: 0 0 14px;
+  padding-left: 24px;
+}
+.blog li {
+  margin-bottom: 6px;
+}
+.blog a {
+  color: var(--text);
+  text-underline-offset: 0.2em;
+}
+.blog strong {
+  font-weight: 500;
+}
+.blog blockquote {
+  margin: 0 0 14px;
+  padding-left: 16px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-muted);
+}
+.blog code {
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+.blog pre {
+  overflow-x: auto;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.blog pre code {
+  padding: 0;
+  background: none;
+}
+.blog img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 18px 0;
+  border-radius: 10px;
+}
+.blog hr {
+  margin: 28px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.blog table {
+  width: 100%;
+  margin: 0 0 14px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.blog th,
+.blog td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.blog .meta {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.blog .meta time {
+  color: var(--text-muted);
+}
+.blog .capa {
+  margin: 24px 0 0;
+}
+.blog .capa img {
+  margin: 0;
+  width: 100%;
+}
+.blog .lista {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.blog .lista li {
+  margin: 0 0 22px;
+}
+.blog .lista h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.blog .lista p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.blog .vazio {
+  margin-top: 24px;
+  color: var(--text-muted);
+}
+.blog .corpo {
+  margin-top: 28px;
+}
+.blog .voltar {
+  margin: 40px 0 0;
+  font-size: 14px;
+}
+@media (max-width: 1199px) {
+  .blog {
+    padding: 84px 24px 96px;
+  }
+  .blog h1 {
+    font-size: 30px;
+    font-stretch: 100%;
+  }
+  .blog p,
+  .blog li {
+    font-size: 16px;
+  }
+}

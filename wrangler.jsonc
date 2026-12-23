@@ -1,6 +1,11 @@
 {
   // Cloudflare Workers com arquivos estáticos. Sem rotas: o domínio não é tocado.
   // O Worker (src/worker.ts) só põe `noindex` no endereço de teste (workers.dev); no domínio, passa os arquivos.
+  //
+  // `run_worker_first` é uma lista: o Worker roda nas páginas, no robots.txt, no sitemap e no RSS, e NÃO roda nos
+  // arquivos que nunca precisam dele (o JS, o CSS e as imagens otimizadas em /_astro/, as fontes e as imagens da
+  // raiz). Esses arquivos são servidos direto, sem contar nos pedidos do Worker (o plano gratuito para em 100.000
+  // por dia). A regra com "!" sempre ganha. Os artigos do blog gravam as imagens em /_astro/, então ficam de fora.
   "name": "moodpost-site",
   "main": "src/worker.ts",
   "send_metrics": false,
@@ -8,7 +13,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": true,
+    "run_worker_first": ["/*", "!/_astro/*", "!/fonts/*", "!/*.png", "!/*.svg", "!/*.ico"],
     "not_found_handling": "404-page"
   }
 }

@@ -6,16 +6,21 @@
   "description": "O site do Moodpost, o trailer em moodpost.com.br",
   "scripts": {
     "dev": "astro dev",
+    "conferir:blog": "node scripts/conferir-blog.ts",
+    "prebuild": "npm run conferir:blog",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test src/scripts/*.test.ts",
-    "deploy": "astro build && wrangler deploy"
+    "test": "node --test src/scripts/*.test.ts src/*.test.ts",
+    "teste:blog": "node --test tests/blog/*.test.ts",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
     "astro": "7.5.1",
     "gsap": "3.15.1"
   },
   "devDependencies": {
-    "wrangler": "4.173.1"
+    "wrangler": "4.173.1",
+    "yaml": "2.9.1"
   }
 }

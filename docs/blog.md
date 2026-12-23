@@ -1,0 +1,118 @@
+# O blog do site
+
+O blog oficial mora neste site, em `/blog/`, e o Moodpost publica nele gravando o artigo e as imagens no repositório (decidido em 22/12/2026). Este documento é o contrato: o que o repositório espera de cada artigo e o que o Moodpost precisa respeitar ao gravar. As regras moram em `moodpost.json` (o contrato lido por máquina) e em `src/scripts/blog-regras.ts` (o esquema dos campos).
+
+O desenho das páginas vem depois, do canvas de telas. Hoje o blog é só HTML semântico com os tokens do site, e o site não tem link para ele.
+
+## Onde fica cada coisa
+
+```
+src/content/blog/
+  <endereco>/            o nome da pasta é o endereço: /blog/<endereco>/
+    index.md             o artigo (sempre .md, nunca .mdx)
+    capa.png             as imagens ficam na mesma pasta
+    2-ab12cd34.webp
+moodpost.json            o contrato
+```
+
+- O **endereço** (nome da pasta) tem só minúsculas sem acento, números e hífen entre as partes, com até 100 caracteres, e não pode ser um dos endereços reservados do contrato.
+- O arquivo é sempre `index.md`. Não existe rascunho: tudo o que está na pasta vai ao ar no próximo deploy.
+- As imagens ficam ao lado do `index.md` e saem otimizadas em `/_astro/` (o GIF vira WebP e continua animado).
+
+## O contrato: `moodpost.json`
+
+```json
+{
+  "version": 1,
+  "articlesDir": "src/content/blog",
+  "blogUrl": "https://moodpost.com.br/blog/",
+  "reserved": ["rss.xml", "page", "pagina", "categoria", "tag", "feed", "index", "admin"],
+  "categories": [{ "id": "novidades", "name": "Novidades" }]
+}
+```
+
+- `version`: a versão do contrato. Hoje é `1`. Mudou o formato, sobe o número, e o Moodpost confere antes de gravar.
+- `articlesDir`: a pasta dos artigos, a partir da raiz do repositório.
+- `blogUrl`: o endereço público do blog, com a barra final. O endereço de um artigo é `blogUrl` mais o nome da pasta, mais uma barra.
+- `reserved`: endereços que nenhuma pasta pode ter.
+- `categories`: a lista de categorias, cada uma com `id` (o que vai no artigo) e `name` (o que o leitor lê). **A categoria `novidades` é só um exemplo.** Os nomes finais vêm do Jurgen.
+
+Quem muda o contrato muda o repositório: o Moodpost lê o `moodpost.json` do site antes de gravar um artigo.
+
+## Os campos do artigo (front matter)
+
+O `index.md` começa com um bloco YAML entre duas linhas `---`. Qualquer campo fora desta lista derruba o build.
+
+| Campo | Obrigatório | O que é |
+| --- | --- | --- |
+| `title` | sim | O título (até 200 caracteres) |
+| `description` | não | A descrição para buscadores e compartilhamento (até 300 caracteres). Sem ela, vale o começo do texto |
+| `date` | sim | A data de publicação |
+| `updated` | não | A data da última atualização. Não pode ser anterior a `date`. Aparece junto da data de publicação |
+| `category` | sim | Um `id` da lista de categorias do contrato |
+| `cover` | não | A capa, uma imagem da própria pasta (`./capa.png`) |
+| `coverAlt` | não | O texto alternativo da capa. **Só vale junto de `cover`** (sozinho é erro). Capa sem `coverAlt` passa, com aviso |
+| `moodpostId` | não | O id do artigo no Moodpost, para o artigo escrito à mão ficar de fora. Não pode se repetir entre artigos |
+
+**As datas.** `2026-12-22` vale como o dia, no fuso de São Paulo. Com hora, o fuso é obrigatório: `2026-12-22T14:30:00-03:00` (ou `Z`). Hora sem fuso é ambígua e derruba o build.
+
+Exemplo:
+
+```markdown
+---
+title: "O que mudou no Moodpost em dezembro"
+description: As novidades do mês, em poucas linhas.
+date: 2026-12-22
+category: novidades
+cover: ./capa.png
+coverAlt: O canvas do Moodpost com três posts conectados.
+moodpostId: 8f1c2a4e
+---
+Texto do artigo em Markdown.
+```
+
+## O Markdown seguro
+
+O Astro 7 repassa HTML cru e links `javascript:` do Markdown sem tratamento. Por isso o site filtra o texto (`src/scripts/markdown-seguro.ts`):
+
+- **HTML cru** (`<script>`, `<img onerror>`, `<iframe>`, comentários) é removido. O texto que o Moodpost grava precisa sair escapado, para o `<` do leitor continuar `<`.
+- **Links** só valem com `http`, `https`, âncora (`#`) e caminho do site (começa com uma barra, não com duas). O resto perde o link e fica o texto. Links externos ganham `rel="noopener noreferrer"`.
+- **Imagens** só valem se forem da pasta do artigo, relativas (`./2-ab12cd34.webp`, que é como o Moodpost grava). Imagem remota, com barra inicial ou com `..` é removida da página. Imagem por referência (`![x][ref]`) também.
+- **Sem pontuação automática.** Dois hifens continuam dois hifens, e as aspas continuam como foram escritas.
+- Imagem sem texto alternativo passa, e o HTML sai com `alt` vazio.
+
+## Erro e aviso
+
+`npm run conferir:blog` confere todos os artigos contra o esquema e o contrato. Ele roda sozinho antes do `npm run build` (e do `npm run deploy`).
+
+Só é **erro** (o build não roda) o que quebraria a página ou deixaria o artigo ambíguo, porque um build quebrado impede todos os artigos seguintes de irem ao ar:
+
+- campo desconhecido, ausente ou inválido, `coverAlt` sem `cover`, `updated` antes de `date`;
+- categoria que não está no contrato;
+- endereço inválido ou reservado, pasta sem `index.md`;
+- `cover` que não existe na pasta, ou imagem citada no texto que não existe;
+- `moodpostId` repetido.
+
+É **aviso** (o build passa) todo o resto:
+
+- imagem sem texto alternativo, capa sem `coverAlt`;
+- HTML cru, link não aceito, imagem remota ou por referência (tudo isso é removido da página);
+- imagem acima de 5 MB, arquivo estranho na pasta do artigo.
+
+## SEO
+
+- Cada artigo tem título, descrição, canonical, Open Graph e Twitter. A imagem de compartilhamento vem da capa (1200 por 630, em JPG). Sem capa, vale a `og.png` do site.
+- O JSON-LD é um `BlogPosting` com `datePublished` e `dateModified` (a data de atualização, ou a de publicação).
+- O `sitemap.xml` lista a `/blog/` e cada artigo, com `lastmod`. Com zero artigos, a `/blog/` fica fora do sitemap e com `noindex`.
+- O feed é `/blog/rss.xml`.
+- Todos os endereços têm barra final (`trailingSlash: 'always'`).
+
+## O Worker e o endereço de teste
+
+O `wrangler.jsonc` roda o Worker só nas páginas, no `robots.txt`, no sitemap e no RSS (`run_worker_first` é uma lista, e a regra com `!` sempre ganha). O JS, o CSS, as imagens otimizadas em `/_astro/`, as fontes e as imagens da raiz são servidos direto, sem contar nos pedidos do Worker (o plano gratuito para em 100.000 por dia). O Worker só serve para pôr `noindex` no endereço de teste (`workers.dev`). Um teste (`src/wrangler.test.ts`) guarda essa lista.
+
+## Os testes
+
+- `npm test`: as regras, o filtro, o SEO, o sitemap, o Worker (rápido).
+- `npm run teste:blog`: monta o site de verdade com cada cenário de `tests/blog/` e confere o HTML. Os cenários são `completo` (artigo com tudo, GIF, capa sem `coverAlt`, imagem sem texto alternativo e imagem relativa), `hostil` (texto malicioso), `campo-errado`, `alt-sem-capa` e `vazio`.
+- Os artigos de teste **nunca** ficam em `src/content/blog/`: essa pasta é só do que vai ao ar.

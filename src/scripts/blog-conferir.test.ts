@@ -79,3 +79,16 @@ test('um artigo com campo errado não esconde os erros dos redirecionamentos', (
   assert.ok(r.erros.some((e) => /campo desconhecido/.test(e)));
   assert.ok(r.erros.some((e) => /que não existe/.test(e)));
 });
+
+test('título, descrição e coverAlt longos são aviso, e não erro', () => {
+  const longo = (n: number) => 'x'.repeat(n);
+  const md = `---\ntitle: ${longo(250)}\ndescription: ${longo(320)}\ndate: 2026-12-20\ncategory: novidades\ncover: ./capa.png\ncoverAlt: ${longo(320)}\n---\nTexto.\n`;
+  const raiz = montar({ longo: md });
+  writeFileSync(join(raiz, 'blog', 'longo', 'capa.png'), 'x');
+  const r = rodar(raiz);
+  assert.deepEqual(r.erros, []);
+  assert.equal(r.avisos.length, 3);
+  assert.match(r.avisos.join('\n'), /"title" tem 250 caracteres, e o recomendado é até 200/);
+  assert.match(r.avisos.join('\n'), /"description" tem 320 caracteres, e o recomendado é até 300/);
+  assert.match(r.avisos.join('\n'), /"coverAlt" tem 320 caracteres, e o recomendado é até 300/);
+});

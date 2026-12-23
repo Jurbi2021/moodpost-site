@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { parse as lerYaml } from 'yaml';
 import { z } from 'astro/zod';
-import { criarEsquema, erroDeEndereco, errosDoContrato, type Contrato } from './blog-regras.ts';
+import { camposLongosDemais, criarEsquema, erroDeEndereco, errosDoContrato, type Contrato } from './blog-regras.ts';
 import { avisosDoMarkdown } from './markdown-seguro.ts';
 import { errosDosRedirecionamentos } from './blog-redirects.ts';
 
@@ -76,6 +76,9 @@ export function conferirBlog(raiz: string, contrato: Contrato, pasta = contrato.
     } catch (e) {
       erros.push(`${quem}/index.md: o front matter não é um YAML válido (${(e as Error).message.split('\n')[0]}).`);
       continue;
+    }
+    for (const l of camposLongosDemais(dados)) {
+      avisos.push(`${quem}/index.md: "${l.campo}" tem ${l.tamanho} caracteres, e o recomendado é até ${l.limite}. O texto vai ao ar inteiro, mas buscadores e redes podem cortá-lo.`);
     }
     const lido = esquema.safeParse(dados ?? {});
     if (!lido.success) {

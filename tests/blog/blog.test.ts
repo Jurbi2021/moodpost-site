@@ -255,6 +255,25 @@ test('o GA4 continua no build de produção', () => {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// resumo longo: título, descrição e coverAlt acima do recomendado passam (só avisam), sem derrubar o build.
+// ---------------------------------------------------------------------------------------------------------------
+test('resumo longo: o build do site inteiro passa, o texto vai ao ar inteiro e a conferência só avisa', () => {
+  const r = montar('resumo-longo');
+  assert.equal(r.ok, true, r.log);
+  const h = ler(r.saida, 'blog/resumo-longo/index.html');
+  const descricao = /<meta name="description" content="([^"]*)"/.exec(h)![1];
+  assert.ok(descricao.length > 300, `a descrição de ${descricao.length} caracteres vai inteira`);
+  assert.ok(/<h1>(Um título bem longo ?)+<\/h1>/.test(h));
+  assert.match(h, /<meta property="og:image:alt" content="Um texto alternativo da capa longo demais/);
+  const c = conferirBlog(raiz, contrato, 'tests/blog/resumo-longo');
+  assert.deepEqual(c.erros, []);
+  assert.equal(c.avisos.length, 3);
+  assert.match(c.avisos.join('\n'), /"title" tem 259 caracteres/);
+  assert.match(c.avisos.join('\n'), /"description" tem 369 caracteres/);
+  assert.match(c.avisos.join('\n'), /"coverAlt" tem 332 caracteres/);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // campo errado: derruba o build, de propósito.
 // ---------------------------------------------------------------------------------------------------------------
 test('campo errado derruba o build, e a mensagem diz qual', () => {
@@ -290,6 +309,9 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     assert.match(h, /<meta name="robots" content="noindex">/);
     assert.doesNotMatch(h, /rel="canonical"/);
     assert.match(h, /Ainda não há artigos/);
+    const frase = 'Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais.';
+    assert.ok(h.includes(`<meta name="description" content="${frase}">`), 'a descrição da /blog/ não é a de produto');
+    assert.ok(ler(r.saida, 'blog/rss.xml').includes(`<description>${frase}</description>`), 'a do RSS também');
     assert.equal((h.match(/<article>/g) ?? []).length, 0);
     const s = ler(r.saida, 'sitemap.xml');
     assert.doesNotMatch(s, /\/blog\//);

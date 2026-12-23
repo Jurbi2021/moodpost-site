@@ -68,13 +68,13 @@ O `index.md` começa com um bloco YAML entre duas linhas `---`. Qualquer campo f
 
 | Campo | Obrigatório | O que é |
 | --- | --- | --- |
-| `title` | sim | O título (até 200 caracteres) |
-| `description` | não | A descrição para buscadores e compartilhamento (até 300 caracteres). Sem ela, vale o começo do texto |
+| `title` | sim | O título (recomendado: até 200 caracteres) |
+| `description` | não | A descrição para buscadores e compartilhamento (recomendado: até 300 caracteres). Sem ela, vale o começo do texto |
 | `date` | sim | A data de publicação |
 | `updated` | não | A data da última atualização. Não pode ser anterior a `date`. Aparece junto da data de publicação |
 | `category` | sim | Um `id` da lista de categorias do contrato |
 | `cover` | não | A capa, uma imagem da própria pasta (`./capa.png`) |
-| `coverAlt` | não | O texto alternativo da capa. **Só vale junto de `cover`** (sozinho é erro). Capa sem `coverAlt` passa, com aviso |
+| `coverAlt` | não | O texto alternativo da capa (recomendado: até 300 caracteres). **Só vale junto de `cover`** (sozinho é erro). Capa sem `coverAlt` passa, com aviso |
 | `moodpostId` | não | O id do artigo no Moodpost, para o artigo escrito à mão ficar de fora. Não pode se repetir entre artigos |
 
 **As datas.** `2026-12-22` vale como o dia, no fuso de São Paulo. Com hora, o fuso é obrigatório: `2026-12-22T14:30:00-03:00` (ou `Z`). Hora sem fuso é ambígua e derruba o build.
@@ -120,6 +120,7 @@ Só é **erro** (o build não roda) o que quebraria a página ou deixaria o arti
 
 - imagem sem texto alternativo, capa sem `coverAlt`;
 - HTML cru, link não aceito, imagem remota ou por referência (tudo isso é removido da página);
+- `title` acima de 200 caracteres, `description` ou `coverAlt` acima de 300: o texto vai ao ar inteiro, e só buscadores e redes podem cortá-lo (um limite de tamanho no esquema derrubaria o build do site inteiro por causa de um resumo longo);
 - imagem acima de 5 MB, arquivo estranho na pasta do artigo.
 
 ## Endereço que não existe
@@ -144,5 +145,5 @@ O `wrangler.jsonc` roda o Worker só nas páginas (é aí que ele faz os redirec
 ## Os testes
 
 - `npm test`: as regras, o filtro, o SEO, o sitemap, os redirecionamentos, a conferência (em pastas temporárias) e o Worker (rápido).
-- `npm run teste:blog`: monta o site de verdade com cada cenário de `tests/blog/` e confere o HTML. Os cenários são `completo` (artigo com tudo, GIF, capa sem `coverAlt`, imagem sem texto alternativo e imagem relativa), `hostil` (texto malicioso), `campo-errado`, `alt-sem-capa` e `vazio`. O `completo` tem quatro artigos, para a página de erro do blog mostrar só os três mais recentes.
+- `npm run teste:blog`: monta o site de verdade com cada cenário de `tests/blog/` e confere o HTML. Os cenários são `completo` (artigo com tudo, GIF, capa sem `coverAlt`, imagem sem texto alternativo e imagem relativa), `hostil` (texto malicioso), `resumo-longo`, `campo-errado`, `alt-sem-capa` e `vazio`. O `completo` tem quatro artigos, para a página de erro do blog mostrar só os três mais recentes.
 - Os artigos de teste **nunca** ficam em `src/content/blog/`: essa pasta é só do que vai ao ar.

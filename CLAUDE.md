@@ -28,7 +28,7 @@ As regras de movimento do app (as oito animações) **não valem aqui**. O site 
 
 - **A `main` vai ao ar sozinha a cada mudança**, assim que o Jurgen ligar o build da Cloudflare (Workers Builds, com a `main` como branch de produção). Por isso nada vai para a `main` sem ele mandar.
 - **Trabalhe na branch `desenvolvimento`** e empurre só ela. A junção na `main` espera a revisão e o "ok" do Jurgen. Nunca faça push na `main`, nunca apague branch.
-- **Os artigos do blog entram pela `main`.** O Moodpost grava cada artigo direto nela, para ir ao ar. Por isso a `main` anda na frente da `desenvolvimento` em arquivos de `src/content/blog/`: antes de começar um passo, traga a `main` para a `desenvolvimento` (`git merge origin/main`).
+- **Os artigos do blog entram pela `main`.** O Moodpost grava cada artigo direto nela, para ir ao ar, e grava também `src/data/blog-redirects.json` (os redirecionamentos de artigos tirados do ar). Por isso a `main` anda na frente da `desenvolvimento` em `src/content/blog/` e em `src/data/blog-redirects.json`: antes de começar um passo, traga a `main` para a `desenvolvimento` (`git merge origin/main`).
 - A `producao-1` é antiga e pode ser esquecida (a `main` tem tudo o que ela tem).
 - O `npm run deploy` à mão continua existindo e passa pelo `conferir:blog`, como o build.
 

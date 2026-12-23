@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'astro/zod';
-import { criarEsquema, errosDoContrato, erroDeEndereco, formatarData, normalizarData, type Contrato } from './blog-regras.ts';
+import { camposLongosDemais, criarEsquema, errosDoContrato, erroDeEndereco, formatarData, LIMITES_DE_TAMANHO, normalizarData, type Contrato } from './blog-regras.ts';
 
 const contrato: Contrato = {
   version: 1,
@@ -99,4 +99,29 @@ test('o moodpost.json do site: as seis categorias finais, o 404 reservado e o ar
   ]);
   assert.ok(real.reserved.includes('404'), 'o endereço 404 é da página de erro do blog');
   assert.equal(real.redirectsFile, 'src/data/blog-redirects.json');
+});
+
+test('tamanho de título, descrição e coverAlt não é erro do esquema (resumo longo não derruba o build)', () => {
+  const longo = (n: number) => 'x'.repeat(n);
+  const r = esquema.safeParse({
+    ...base,
+    title: longo(250),
+    description: longo(320),
+    cover: './capa.png',
+    coverAlt: longo(320),
+  });
+  assert.equal(r.success, true);
+  assert.equal(esquema.safeParse({ ...base, title: longo(5000) }).success, true);
+});
+
+test('os campos acima do recomendado viram aviso, com o tamanho de cada um', () => {
+  assert.deepEqual(LIMITES_DE_TAMANHO, { title: 200, description: 300, coverAlt: 300 });
+  assert.deepEqual(camposLongosDemais({ title: 'a'.repeat(200), description: 'b'.repeat(300), coverAlt: 'c'.repeat(300) }), [], 'no limite não avisa');
+  assert.deepEqual(camposLongosDemais({ title: 'a'.repeat(201), description: 'b'.repeat(320), coverAlt: 'c'.repeat(301) }), [
+    { campo: 'title', tamanho: 201, limite: 200 },
+    { campo: 'description', tamanho: 320, limite: 300 },
+    { campo: 'coverAlt', tamanho: 301, limite: 300 },
+  ]);
+  assert.deepEqual(camposLongosDemais({ title: 5, description: null }), []);
+  assert.deepEqual(camposLongosDemais(null), []);
 });

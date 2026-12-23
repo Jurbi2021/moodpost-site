@@ -7,7 +7,7 @@ export const GET: APIRoute = async () => {
   const xml = montarRss(
     {
       titulo: 'Blog do Moodpost',
-      descricao: 'Novidades e bastidores do Moodpost, o agendador de posts num canvas.',
+      descricao: 'Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais.',
       endereco: enderecoDoBlog,
       feed: new URL('rss.xml', enderecoDoBlog).href,
     },

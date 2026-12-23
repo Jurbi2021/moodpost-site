@@ -16,6 +16,26 @@ export const VERSAO_DO_CONTRATO = 1;
 export const ENDERECO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ENDERECO_MAX = 100;
 
+/**
+ * Os tamanhos que o `conferir:blog` avisa quando passam. NÃO são erro do esquema: um resumo longo derrubaria o
+ * build do site inteiro, e no Moodpost resumo longo é só aviso. O texto longo vai ao ar como está.
+ */
+export const LIMITES_DE_TAMANHO = { title: 200, description: 300, coverAlt: 300 } as const;
+
+/** Os campos de texto que passaram do tamanho recomendado, com o tamanho de cada um. */
+export function camposLongosDemais(dados: unknown): { campo: keyof typeof LIMITES_DE_TAMANHO; tamanho: number; limite: number }[] {
+  if (typeof dados !== 'object' || dados === null) return [];
+  const o = dados as Record<string, unknown>;
+  const achados: { campo: keyof typeof LIMITES_DE_TAMANHO; tamanho: number; limite: number }[] = [];
+  for (const campo of Object.keys(LIMITES_DE_TAMANHO) as (keyof typeof LIMITES_DE_TAMANHO)[]) {
+    const v = o[campo];
+    if (typeof v === 'string' && v.trim().length > LIMITES_DE_TAMANHO[campo]) {
+      achados.push({ campo, tamanho: v.trim().length, limite: LIMITES_DE_TAMANHO[campo] });
+    }
+  }
+  return achados;
+}
+
 /** Confere o `moodpost.json`. Devolve as mensagens de erro (vazio quando está certo). */
 export function errosDoContrato(c: unknown): string[] {
   const erros: string[] = [];
@@ -103,13 +123,13 @@ export function criarEsquema(z: typeof import('astro/zod').z, contrato: Pick<Con
   const ids = contrato.categories.map((c) => c.id) as [string, ...string[]];
   return z
     .strictObject({
-      title: z.string().trim().min(1, 'O título não pode ficar vazio.').max(200),
-      description: z.string().trim().min(1).max(300).optional(),
+      title: z.string().trim().min(1, 'O título não pode ficar vazio.'),
+      description: z.string().trim().min(1).optional(),
       date: data,
       updated: data.optional(),
       category: z.enum(ids, { error: `A categoria tem de ser uma destas: ${ids.join(', ')}.` }),
       cover: imagem.optional(),
-      coverAlt: z.string().trim().min(1).max(300).optional(),
+      coverAlt: z.string().trim().min(1).optional(),
       moodpostId: z.string().trim().min(1).max(100).optional(),
     })
     .superRefine((d, ctx) => {

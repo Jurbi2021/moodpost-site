@@ -48,7 +48,7 @@ O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de 
 
 ## O artigo
 
-- **O autor:** "Por Jürgen, criador do Moodpost", igual em todos os artigos, com o nome ligado ao perfil dele no LinkedIn. Não é campo do artigo, e o Moodpost não envia nada. No JSON-LD, o `author` passa a ser `Person`, com o mesmo nome e o mesmo `url`; o `publisher` continua sendo o Moodpost. Sem o endereço do perfil, o nome sai sem link e sem `url`.
+- **O autor:** "Por Jürgen, criador do Moodpost", igual em todos os artigos, com o nome ligado ao perfil dele, `https://www.linkedin.com/in/jurgen-bergallo/`. Não é campo do artigo, e o Moodpost não envia nada. No JSON-LD, o `author` passa a ser `Person`, com o mesmo nome e o mesmo `url`; o `publisher` continua sendo o Moodpost.
 - **O tempo de leitura:** calculado no build, a 200 palavras por minuto, arredondado, com o mínimo de 1 min. Não conta código, texto alternativo nem endereço de link.
 - **O índice:** os `h2` do artigo, a partir de três. No celular, vira a linha de progresso no topo, sem os nomes.
 - **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás.

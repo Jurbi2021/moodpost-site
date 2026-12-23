@@ -12,7 +12,7 @@ O blog se chama **Entre nós**. "Node", em português, é nó, e o nome é desen
 
 - Na página (texto do Jürgen, 23/12/2026), a frase de apoio é "O que postar, como e por quê." e, ao lado, em `--text-muted`, "A rotina de quem planeja, publica e quer ver o conteúdo gerar resultado."
 - Descrição para o Google, o compartilhamento e o RSS, as duas frases juntas: "O que postar, como e por quê. A rotina de quem planeja, publica e quer ver o conteúdo gerar resultado."
-- `<title>` da página inicial, também no compartilhamento: "Blog Entre nós: conteúdo e planejamento | Moodpost". O nome do RSS continua "Entre nós, o blog do Moodpost", e o `<title>` do artigo não muda.
+- `<title>` da página inicial, também no compartilhamento: "Blog Entre nós: conteúdo e planejamento | Moodpost". O nome do RSS continua "Entre nós, o blog do Moodpost", e o `<title>` dos artigos e das categorias é o nome, com a barra: "Cinco formatos de post para testar em janeiro | Moodpost" (antes, com vírgula).
 - No cabeçalho das páginas do blog, "Blog Entre nós" fica no lugar do "Em breve" e leva a `/blog/`, com "Blog" em `--text-muted` e "Entre nós" em `--text`, numa pílula só. É para quem chega pelo Google direto num artigo saber onde está.
 - No resto do site, o cabeçalho ganha o mesmo link depois do "Em breve", sem fundo, **só quando existir ao menos um artigo no ar**. Sem artigo, ele fica como hoje.
 

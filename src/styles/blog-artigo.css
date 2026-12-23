@@ -167,6 +167,60 @@
   color: var(--text);
 }
 
+/* o trecho já lido, por cima da linha; quem mede é o `blog-artigo.ts` */
+.indice li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: -8px;
+  left: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--categoria);
+  transform: scaleY(var(--cheio, 0));
+  transform-origin: top;
+}
+.indice .marca {
+  transition:
+    background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.indice li.lido .marca {
+  border-color: var(--categoria);
+  background: var(--categoria);
+}
+.indice li.atual a {
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .indice .marca {
+    transition: none;
+  }
+}
+/* a linha do topo, no lugar do índice nas telas sem ele */
+.progresso {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .progresso.ligado {
+    display: block;
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: var(--border);
+  }
+  .progresso span {
+    display: block;
+    height: 100%;
+    background: var(--categoria);
+    transform: scaleX(var(--lido, 0));
+    transform-origin: left;
+  }
+}
+
 /* ---- O texto ---- */
 .corpo {
   grid-column: 2;
@@ -410,6 +464,47 @@
 @media (scripting: enabled) and (min-width: 1440px) {
   .com-nota > .nota {
     --vao: 60px;
+  }
+}
+
+/* ---- A nota chega ligada (item 5): a linha sai do parágrafo, e a nota aparece quando ela encaixa ----
+   As classes são do `blog-artigo.ts`. Sem ele, a nota está sempre inteira. */
+.nota.espera {
+  border-color: transparent;
+  background: transparent;
+}
+.nota.espera > p,
+.nota.espera:not(.solta)::after {
+  opacity: 0;
+}
+.nota.espera .fio-baixo path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+}
+.nota.espera .fio-margem {
+  clip-path: inset(-4px 100% -4px -4px);
+}
+.nota.chega {
+  transition:
+    border-color 0.25s cubic-bezier(0.35, 0, 0, 1) 0.38s,
+    background-color 0.25s cubic-bezier(0.35, 0, 0, 1) 0.38s;
+}
+.nota.chega > p,
+.nota.chega::after {
+  transition: opacity 0.25s cubic-bezier(0.35, 0, 0, 1) 0.38s;
+}
+.nota.chega .fio-baixo path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.35, 0, 0, 1);
+}
+.nota.chega .fio-margem {
+  clip-path: inset(-4px);
+  transition: clip-path 0.4s cubic-bezier(0.35, 0, 0, 1);
+}
+@media print {
+  .nota.espera > p {
+    opacity: 1;
   }
 }
 

@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
+import Mergulho from '../../components/Mergulho.astro';
 import NomeDoBlog from '../../components/NomeDoBlog.astro';
 import Categorias from '../../components/Categorias.astro';
 import ListaDeArtigos from '../../components/ListaDeArtigos.astro';
@@ -16,6 +17,7 @@ const artigos = await listarArtigos();
 ---
 <Base title={BLOG.titulo} description={BLOG.descricao} noindex={artigos.length === 0}>
   <link slot="head" rel="alternate" type="application/rss+xml" title={BLOG.titulo} href="/blog/rss.xml" />
+  <Mergulho slot="head" />
   <Cabecalho href="/" blog />
   <main class="inicio">
     <header class="topo">

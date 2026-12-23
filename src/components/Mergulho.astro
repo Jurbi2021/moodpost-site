@@ -1,0 +1,21 @@
+---
+// O mergulho na capa (docs/movimento.md, "O blog", item 2), no `<head>` das páginas do blog. A regra que liga a
+// passagem fica no próprio HTML: o navegador decide se ela acontece quando o corpo da página nova começa, e uma
+// folha de estilo de fora pode ainda não ter chegado. Quem pede menos movimento abre direto.
+interface Props {
+  /** na página do artigo, o token da cor da categoria: a cor de que a capa se enche enquanto cresce */
+  cor?: string;
+}
+const { cor } = Astro.props;
+---
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>
+{cor && <style is:inline set:html={`:root { --mergulho: var(--${cor}); }`} />}
+<script>
+  import '../scripts/blog-mergulho.ts';
+</script>

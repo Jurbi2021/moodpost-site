@@ -65,7 +65,7 @@ export const ARTE: Record<string, string[]> = {
 <rect class="mv c" x="372" y="60" width="176" height="312" rx="26" fill="{fundo}" stroke="{fundo}" stroke-width="7"/>
 <path class="ln" pathLength="1" d="M-10 408 C120 440 120 266 190 266 S300 210 320 210 C420 210 420 216 460 216" stroke="{fundo}" stroke-width="9" fill="none" stroke-linecap="round"/>
 <clipPath id="{id}">
-<rect x="376" y="60" width="172" height="312"/>
+<rect class="mv c" x="376" y="60" width="172" height="312"/>
 </clipPath>
 <path pathLength="1" d="M320 210 C420 210 420 216 460 216" stroke="{cor}" stroke-width="9" fill="none" stroke-linecap="round" clip-path="url(#{id})"/>
 <circle cx="190" cy="266" r="11" fill="{cor}" stroke="{fundo}" stroke-width="7"/>
@@ -77,7 +77,7 @@ export const ARTE: Record<string, string[]> = {
 <rect class="mv b" x="458" y="240" width="92" height="132" rx="20" fill="{sombra}" stroke="{fundo}" stroke-width="7"/>
 <path class="ln" pathLength="1" d="M170 224 C250 224 230 142 330 142 S520 142 504 306" stroke="{fundo}" stroke-width="9" fill="none" stroke-linecap="round"/>
 <clipPath id="{id}">
-<rect x="84" y="72" width="166" height="302"/>
+<rect class="mv a" x="84" y="72" width="166" height="302"/>
 </clipPath>
 <path pathLength="1" d="M170 224 C250 224 230 142 330 142" stroke="{cor}" stroke-width="9" fill="none" stroke-linecap="round" clip-path="url(#{id})"/>
 <circle cx="170" cy="224" r="13" fill="{cor}"/>

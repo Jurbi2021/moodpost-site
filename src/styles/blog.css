@@ -351,6 +351,7 @@ a.linha {
   --dura-fio: 0.35s;
   --espera-fio: 0.08s;
   --seta: 3px;
+  --afasta: 1;
 }
 .card:has(> a:focus-visible) {
   border-color: var(--categoria);
@@ -375,6 +376,7 @@ a.linha {
     --dura-fio: 0.35s;
     --espera-fio: 0.08s;
     --seta: 3px;
+    --afasta: 1;
   }
   .card:hover {
     border-color: var(--categoria);
@@ -401,6 +403,69 @@ a.linha {
   .bola {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* ---- As peças do desenho da capa se afastam, no máximo 12 px (item 4) ---- */
+.capa .mv {
+  transform: translate(calc(var(--afasta, 0) * var(--mx, 0px)), calc(var(--afasta, 0) * var(--my, 0px)));
+  transition: transform 0.5s cubic-bezier(0.35, 0, 0, 1);
+}
+.capa .mv.a {
+  --mx: -10px;
+  --my: 8px;
+}
+.capa .mv.b {
+  --mx: 4px;
+  --my: -12px;
+}
+.capa .mv.c {
+  --mx: 0px;
+  --my: -9px;
+}
+/* a marca de Novidades é desenhada 15 vezes maior: o mesmo deslocamento, na escala dela */
+.capa g .mv.b {
+  --mx: 0.27px;
+  --my: -0.8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .capa .mv {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---- O mergulho na capa (item 2): a capa cresce até virar a faixa, e o resto some ----
+   Só entre páginas do blog, e só para quem não pede menos movimento (quem liga é o `Mergulho.astro`). */
+@media (prefers-reduced-motion: no-preference) {
+  .faixa {
+    view-transition-name: capa;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.5s;
+  }
+  /* como no mergulho do trailer: a capa se enche da cor enquanto cresce, e só então a faixa aparece nela. Trocando
+     uma imagem direto pela outra, o desenho aparece dobrado */
+  ::view-transition-group(capa) {
+    overflow: clip;
+    border-radius: 24px;
+    background: var(--mergulho);
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.825, 0, 0.15, 1);
+  }
+  ::view-transition-old(capa),
+  ::view-transition-new(capa) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 0.16s;
+    animation-timing-function: linear;
+  }
+  ::view-transition-old(capa) {
+    animation-delay: 0.08s;
+  }
+  ::view-transition-new(capa) {
+    animation-delay: 0.32s;
   }
 }
 

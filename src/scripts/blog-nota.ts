@@ -45,7 +45,7 @@ const desenho = (value: string): No => ({ type: 'raw', value });
 
 // Na margem, a linha é esticada do parágrafo até a nota; as portas são do CSS. Embaixo do parágrafo, ela desce.
 const FIO_DA_MARGEM = '<svg class="fio-margem" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path d="M0 0 C57 0 41 100 100 100" vector-effect="non-scaling-stroke"/></svg>';
-const FIO_DE_BAIXO = '<svg class="fio-baixo" aria-hidden="true" width="40" height="64" viewBox="0 0 40 64" fill="none"><path d="M8 7 C8 40 10 44 33 44"/><circle cx="8" cy="8" r="5"/></svg>';
+const FIO_DE_BAIXO = '<svg class="fio-baixo" aria-hidden="true" width="40" height="64" viewBox="0 0 40 64" fill="none"><path pathLength="1" d="M8 7 C8 40 10 44 33 44"/><circle cx="8" cy="8" r="5"/></svg>';
 const MARCA = '<svg class="nota-marca" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="6"/><circle cx="16" cy="8" r="2.6"/><path d="M6.5 16.5l3.5-4 3 3 2-2 2.5 3"/></svg>';
 
 /** Uma cópia dos nós sem os primeiros `n` caracteres de texto; o que fica vazio por causa disso some. */

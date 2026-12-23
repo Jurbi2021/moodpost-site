@@ -26,6 +26,22 @@
   gap: 32px;
 }
 
+/* ---- O nome se liga (docs/movimento.md, "O blog", item 1): 900 ms contando a espera, uma vez ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .nome .liga path {
+    stroke-dasharray: 1;
+    animation: liga 0.75s cubic-bezier(0.35, 0, 0, 1) 0.15s backwards;
+  }
+}
+@keyframes liga {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* o alto de uma página de categoria: o nome e a frase */
 .abre-categoria {
   display: flex;
@@ -335,12 +351,14 @@
   border-color: var(--categoria);
   box-shadow: 0 0 0 1px var(--categoria);
   --seta: 3px;
+  --afasta: 1;
 }
 @media (hover: hover) {
   .destaque:hover {
     border-color: var(--categoria);
     box-shadow: 0 0 0 1px var(--categoria);
     --seta: 3px;
+    --afasta: 1;
   }
 }
 .ultimos {

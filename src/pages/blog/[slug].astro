@@ -6,6 +6,7 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
+import Mergulho from '../../components/Mergulho.astro';
 import Capa from '../../components/Capa.astro';
 import CardDoArtigo from '../../components/CardDoArtigo.astro';
 import '../../styles/blog.css';
@@ -65,7 +66,10 @@ const jsonLd = montarBlogPosting({
     <link rel="alternate" type="application/rss+xml" title={BLOG.titulo} href="/blog/rss.xml" />
     <script type="application/ld+json" set:html={jsonLd}></script>
   </Fragment>
+  <Mergulho slot="head" cor={aparenciaDaCategoria(data.category).cor} />
   <Cabecalho href="/" blog />
+  {/* nas telas sem o índice, a linha do topo mostra quanto falta */}
+  {indice.length > 0 && <div class="progresso" aria-hidden="true" style={cor}><span></span></div>}
   <main class="blog"><article>
       <header class:list={['faixa', { 'com-capa': data.cover }]} style={cor}>
         <div class="faixa-texto">
@@ -122,5 +126,6 @@ const jsonLd = montarBlogPosting({
   <Rodape />
   <script>
     import '../../scripts/blog-nota-margem.ts';
+    import '../../scripts/blog-artigo.ts';
   </script>
 </Base>

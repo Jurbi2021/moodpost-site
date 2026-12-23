@@ -523,3 +523,20 @@ test('um artigo: só a categoria dele tem página', () => {
   const r = montar('um');
   assert.equal(readdirSync(join(r.saida, 'blog/categoria')).length, 1);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// os movimentos: a passagem entre páginas só no blog, e nada escondido no HTML.
+// ---------------------------------------------------------------------------------------------------------------
+test('vitrine: o mergulho é só das páginas do blog, e o artigo diz a cor de que a capa se enche', () => {
+  const r = montar('vitrine');
+  const artigo = 'blog/cinco-formatos-de-post-para-testar-em-janeiro/index.html';
+  for (const p of ['blog/index.html', 'blog/categoria/formatos/index.html', 'blog/404.html', artigo]) {
+    assert.match(ler(r.saida, p), /@view-transition\s*\{\s*navigation: auto;/, p);
+  }
+  for (const p of ['index.html', 'privacidade/index.html', '404.html']) assert.doesNotMatch(ler(r.saida, p), /view-transition/, p);
+  const h = ler(r.saida, artigo);
+  assert.match(h, /:root \{ --mergulho: var\(--type-image\); \}/);
+  // a linha do topo existe só no artigo com índice, e as notas saem inteiras no HTML
+  assert.match(h, /<div class="progresso" aria-hidden="true"/);
+  assert.doesNotMatch(h, /class="nota[^"]*espera/);
+});

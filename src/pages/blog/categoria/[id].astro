@@ -4,6 +4,7 @@
 import Base from '../../../layouts/Base.astro';
 import Cabecalho from '../../../components/Cabecalho.astro';
 import Rodape from '../../../components/Rodape.astro';
+import Mergulho from '../../../components/Mergulho.astro';
 import Categorias from '../../../components/Categorias.astro';
 import ListaDeArtigos from '../../../components/ListaDeArtigos.astro';
 import '../../../styles/blog.css';
@@ -26,6 +27,7 @@ const daCategoria = artigos.filter((a) => a.data.category === id);
 ---
 <Base title={`${nome}, ${BLOG.nome}`} description={frase ?? BLOG.descricao}>
   <link slot="head" rel="alternate" type="application/rss+xml" title={BLOG.titulo} href="/blog/rss.xml" />
+  <Mergulho slot="head" />
   <Cabecalho href="/" blog />
   <main class="inicio">
     <header class="topo">

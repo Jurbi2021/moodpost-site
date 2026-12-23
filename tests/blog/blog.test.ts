@@ -57,7 +57,10 @@ test('o GA4 continua no build de produção', () => {
       assert.ok(existsSync(join(r.saida, f)), f);
     }
     const lista = ler(r.saida, 'blog/index.html');
-    assert.equal((lista.match(/class="card[ "]/g) ?? []).length, 4);
+    // o mais novo é o destaque e os três seguintes, os cards; cada um é um link só
+    const pecas = [...lista.matchAll(/<article class="(destaque|card)"[\s\S]*?<\/article>/g)];
+    assert.deepEqual(pecas.map((m) => m[1]), ['destaque', 'card', 'card', 'card']);
+    for (const [html] of pecas) assert.equal((html.match(/<a /g) ?? []).length, 1);
     assert.doesNotMatch(lista, /name="robots" content="noindex"/);
     assert.ok(lista.indexOf('Um artigo com tudo') < lista.indexOf('Uma capa sem') && lista.indexOf('Uma capa sem') < lista.indexOf('Uma imagem sem') && lista.indexOf('Uma imagem sem') < lista.indexOf('O quarto artigo'), 'do mais novo ao mais antigo');
   });
@@ -442,3 +445,30 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     assert.deepEqual(links, ['carrossel-ou-video-curto', 'o-que-postar-quando-nada-aconteceu-na-semana', 'um-mes-de-posts-planejado-em-uma-tarde']);
   });
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// o link do blog no cabeçalho do site principal: só quando há um artigo no ar.
+// ---------------------------------------------------------------------------------------------------------------
+const PAGINAS_DO_SITE = ['index.html', 'privacidade/index.html'];
+const cabecalho = (html: string) => /<header class="cabecalho[\s\S]*?<\/header>/.exec(html)![0];
+
+test('um artigo: o site principal mostra "Blog Entre nós" depois do "Em breve"', () => {
+  const r = montar('um');
+  assert.equal(r.ok, true, r.log);
+  for (const p of PAGINAS_DO_SITE) {
+    const c = cabecalho(ler(r.saida, p));
+    assert.match(c, /Em breve<\/span>\s*<a class="ao-blog" href="\/blog\/"><span class="antes">Blog<\/span> Entre nós<\/a>/, p);
+  }
+});
+
+test('zero artigos: o cabeçalho do site principal fica como antes, e o do blog tem o nome', () => {
+  const r = montar('vazio');
+  for (const p of PAGINAS_DO_SITE) {
+    const c = cabecalho(ler(r.saida, p));
+    assert.match(c, /Em breve/, p);
+    assert.doesNotMatch(c, /\/blog\//, p);
+  }
+  const c = cabecalho(ler(r.saida, 'blog/index.html'));
+  assert.match(c, /<a class="ao-blog atual" href="\/blog\/"><span class="antes">Blog<\/span> Entre nós<\/a>/);
+  assert.doesNotMatch(c, /Em breve/);
+});

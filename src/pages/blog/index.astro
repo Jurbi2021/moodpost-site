@@ -37,12 +37,15 @@ const mais = resto.slice(3);
     {!destaque && <SemArtigos />}
     {destaque && <CardDoArtigo artigo={destaque} versao={versao(destaque.id)} tipo="destaque" />}
     {fileira.length > 0 && (
-      <div class="fileira">
-        {fileira.map((a) => <CardDoArtigo artigo={a} versao={versao(a.id)} tipo="card" />)}
-      </div>
+      <section class="ultimos">
+        <h2>Últimos artigos</h2>
+        <div class="fileira">
+          {fileira.map((a) => <CardDoArtigo artigo={a} versao={versao(a.id)} tipo="card" />)}
+        </div>
+      </section>
     )}
     {mais.length > 0 && (
-      <section class="mais">
+      <section class="painel">
         <h2>Mais artigos</h2>
         <ul>
           {mais.map((a) => (

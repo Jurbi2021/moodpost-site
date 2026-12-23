@@ -1,8 +1,11 @@
 ---
-// O cabeçalho do desenho, em pílula: a marca e, ao lado, o "Em breve" (no blog, o nome dele, com o link). Sem menu.
+// O cabeçalho do desenho, em pílula: a marca e, ao lado, o "Em breve"; no blog, "Blog Entre nós" no lugar dele.
+// No resto do site, o link do blog aparece depois do "Em breve" só quando existe ao menos um artigo no ar.
 import '../styles/comum.css';
 import { BLOG } from '../scripts/blog-marca.ts';
+import { listarArtigos } from '../scripts/blog-colecao.ts';
 const { href = '#abertura', blog = false } = Astro.props;
+const temArtigo = !blog && (await listarArtigos()).length > 0;
 ---
 <header class:list={['cabecalho', { 'do-blog': blog }]}>
   <a href={href}>
@@ -14,5 +17,8 @@ const { href = '#abertura', blog = false } = Astro.props;
     Moodpost
   </a>
   <span class="divisor" aria-hidden="true"></span>
-  {blog ? <a class="entre" href="/blog/">{BLOG.nome}</a> : <span class="embreve">Em breve</span>}
+  {!blog && <span class="embreve">Em breve</span>}
+  {(blog || temArtigo) && (
+    <a class:list={['ao-blog', { atual: blog }]} href="/blog/"><span class="antes">Blog</span> {BLOG.nome}</a>
+  )}
 </header>

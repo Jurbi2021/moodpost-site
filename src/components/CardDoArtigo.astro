@@ -1,7 +1,9 @@
 ---
-// Um artigo numa lista, em três tamanhos: o destaque, o card da fileira e a linha de "Mais artigos".
+// Um artigo numa lista, em três formatos: o destaque (um painel), o card em node e a linha do painel de "Mais
+// artigos" (design/telas/blog-inicio.dc.html). Cada um é um link só; o nome do link é o título.
 import CapaDoArtigo from './CapaDoArtigo.astro';
 import Meta from './Meta.astro';
+import Seta from './Seta.astro';
 import { aparenciaDaCategoria } from '../scripts/blog-marca.ts';
 import { descricaoDoArtigo, type Artigo } from '../scripts/blog-colecao.ts';
 
@@ -9,49 +11,58 @@ interface Props {
   artigo: Artigo;
   versao: number;
   tipo: 'destaque' | 'card' | 'linha';
-  /** o nível do título do card: 2 na página inicial, 3 debaixo de "Continue lendo" */
-  nivel?: 2 | 3;
 }
-const { artigo: a, versao, tipo, nivel = 2 } = Astro.props;
-const Titulo = `h${nivel}` as 'h2' | 'h3';
+const { artigo: a, versao, tipo } = Astro.props;
 const href = `/blog/${a.id}/`;
+const titulo = `titulo-${a.id}`;
 const cor = `--categoria: var(--${aparenciaDaCategoria(a.data.category).cor})`;
 ---
 {tipo === 'destaque' && (
-  <article class="card destaque" style={cor}>
-    <a class="capa-link" href={href} tabindex="-1" aria-hidden="true">
-      <CapaDoArtigo artigo={a} versao={versao} larguras={[640, 960, 1280]} tamanhos="(min-width: 1100px) 640px, 100vw" />
-    </a>
-    <div class="miolo">
-      <div class="titulo">
-        <svg class="fio" aria-hidden="true" width="110" height="120" viewBox="0 0 110 120" fill="none">
-          <path d="M11 110 C64 110 44 12 92 12" stroke-width="3" />
+  <article class="destaque" style={cor}>
+    <a href={href} aria-labelledby={titulo}>
+      <CapaDoArtigo artigo={a} versao={versao} larguras={[640, 960, 1280]} tamanhos="(min-width: 1000px) 640px, 100vw" />
+      <div class="miolo">
+        <svg class="fio" aria-hidden="true" width="98" height="120" viewBox="0 0 98 120" fill="none">
+          <path d="M11 110 C58 110 38 12 82 12" stroke-width="3" />
           <circle class="porta" cx="11" cy="110" r="7" stroke-width="3" />
-          <circle class="ponta" cx="96" cy="12" r="6" />
+          <circle class="ponta" cx="86" cy="12" r="6" />
         </svg>
-        <h2><a href={href}>{a.data.title}</a></h2>
+        <p class="rotulo">Mais recente</p>
+        <h2 id={titulo}>{a.data.title}</h2>
+        <p class="resumo">{descricaoDoArtigo(a)}</p>
+        <Meta artigo={a} comLeitura />
+        <span class="botao">Ler artigo<Seta /></span>
       </div>
-      <p class="resumo">{descricaoDoArtigo(a)}</p>
-      <Meta artigo={a} comLeitura />
-    </div>
+    </a>
   </article>
 )}
 {tipo === 'card' && (
   <article class="card" style={cor}>
-    <a href={href}>
-      <CapaDoArtigo artigo={a} versao={versao} larguras={[400, 640, 800]} tamanhos="(min-width: 960px) 405px, 100vw" />
-      <Titulo>{a.data.title}</Titulo>
+    <a href={href} aria-labelledby={titulo}>
+      <CapaDoArtigo artigo={a} versao={versao} larguras={[400, 640, 800]} tamanhos="(min-width: 720px) 405px, 100vw" />
+      <div class="texto">
+        <h3 id={titulo}>{a.data.title}</h3>
+        <div class="pe">
+          <Meta artigo={a} />
+          <span class="bola" aria-hidden="true"><Seta /></span>
+        </div>
+      </div>
     </a>
-    <Meta artigo={a} />
+    <span class="porta entrada" aria-hidden="true"></span>
+    <span class="porta saida" aria-hidden="true"></span>
   </article>
 )}
 {tipo === 'linha' && (
-  <a class="card linha" href={href} style={cor}>
+  <a class="linha" href={href} style={cor} aria-labelledby={titulo}>
+    <span class="porta entrada" aria-hidden="true"></span>
     <CapaDoArtigo artigo={a} versao={versao} larguras={[124, 248]} tamanhos="124px" />
-    <div class="miolo">
-      <h3>{a.data.title}</h3>
-      <p class="resumo">{descricaoDoArtigo(a)}</p>
+    <div class="textos">
+      <div class="miolo">
+        <h3 id={titulo}>{a.data.title}</h3>
+        <p class="resumo">{descricaoDoArtigo(a)}</p>
+      </div>
+      <Meta artigo={a} />
     </div>
-    <Meta artigo={a} />
+    <span class="bola" aria-hidden="true"><Seta /></span>
   </a>
 )}

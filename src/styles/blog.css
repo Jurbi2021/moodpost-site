@@ -29,7 +29,8 @@ body:has(.inicio, .blog > header) {
   height: 24px;
   margin: 0 4px;
 }
-.cabecalho.do-blog a.entre {
+.cabecalho.do-blog a.ao-blog {
+  gap: 5px;
   padding: 0 14px;
   background: var(--surface-2);
   font-size: 14px;
@@ -79,15 +80,16 @@ body:has(.inicio, .blog > header) {
 }
 
 
-/* ---- Os cards de artigo: na página inicial e no "Continue lendo" ---- */
+/* ---- Os cards de artigo (design/telas/blog-inicio.dc.html) ---- */
 .card a,
-a.card {
+a.linha {
   color: var(--text);
   text-decoration: none;
 }
-.card h2,
 .card h3,
-.card p {
+.card p,
+.linha h3,
+.linha p {
   margin: 0;
 }
 /* o ponto na cor da categoria, sempre ao lado do nome dela */
@@ -98,7 +100,7 @@ a.card {
   border-radius: 50%;
   background: var(--categoria);
 }
-.card .meta {
+.meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -107,51 +109,184 @@ a.card {
   line-height: 1.4;
   color: var(--text-muted);
 }
-.card .meta .categoria {
+.meta .categoria {
   color: var(--text);
 }
-.card .capa {
+.card .capa,
+.linha .capa {
   display: block;
-  width: 100%;
-  height: auto;
   aspect-ratio: 4 / 3;
-  border-radius: 20px;
   object-fit: cover;
 }
+.seta {
+  flex: none;
+}
+.bola {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+}
+/* as portas do node: só aparecem com o cursor ou o foco */
+.porta.entrada,
+.porta.saida {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border: 3px solid var(--categoria);
+  border-radius: 50%;
+  transform: scale(0);
+  pointer-events: none;
+}
+.porta.entrada {
+  left: -8px;
+  background: var(--categoria);
+}
+.porta.saida {
+  right: -8px;
+  background: var(--bg);
+}
 
-/* a fileira: a coluna mantém a largura mesmo com um card só */
+/* a fileira: três colunas, mesmo com um card só */
 .fileira {
+  --vao: 32px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 56px 32px;
+  gap: 56px var(--vao);
 }
-.fileira .card {
+.card {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
   min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--chrome);
 }
-.fileira .card > a {
+.card > a {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 16px;
+  min-width: 0;
+  border-radius: 14px;
 }
-.fileira h2,
-.fileira h3 {
-  font-size: 24px;
+.card .capa {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.card .texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 10px 8px;
+}
+.card h3 {
+  font-size: 23px;
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.22;
   text-wrap: pretty;
 }
+.card .pe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---- "Mais artigos": o painel, mais claro que os cards, com as linhas ---- */
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 18px 12px;
+  border-radius: 32px;
+  background: var(--surface-2);
+}
+.painel > h2 {
+  margin: 0;
+  padding: 0 14px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.painel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.painel li {
+  padding: 6px 0;
+}
+.painel li + li {
+  border-top: 1px solid color-mix(in srgb, var(--border-strong) 38%, transparent);
+}
+.linha {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px 28px;
+  padding: 14px 20px 14px 14px;
+  border-radius: 18px;
+}
+.linha .capa {
+  flex: none;
+  width: 124px;
+  height: 93px;
+  border-radius: 12px;
+}
+.linha .textos {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  min-width: 0;
+}
+.linha .miolo {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.linha .meta {
+  flex: 0 0 270px;
+}
+.linha h3 {
+  font-size: clamp(18px, 1.55vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.linha .resumo {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.linha .bola {
+  background: var(--surface-pressed);
+}
 
 /* três colunas de 720px para cima, com o título menor nas mais estreitas; abaixo disso, uma */
 @media (min-width: 720px) and (max-width: 999px) {
   .fileira {
-    gap: 40px 16px;
+    --vao: 16px;
+    gap: 40px var(--vao);
   }
-  .fileira h2,
-  .fileira h3 {
+  .card h3 {
     font-size: 18px;
     line-height: 1.3;
   }
@@ -159,21 +294,30 @@ a.card {
 @media (max-width: 719px) {
   .fileira {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 }
-@media (max-width: 639px) {
-  .fileira {
-    gap: 28px;
+@media (max-width: 699px) {
+  .painel {
+    padding: 20px 10px 8px;
+    border-radius: 24px;
   }
-  .fileira .card,
-  .fileira .card > a {
-    gap: 14px;
+  .painel > h2 {
+    padding: 0 10px;
   }
-  .fileira h2,
-  .fileira h3 {
-    font-size: 26px;
-    font-weight: 500;
-    font-stretch: 100%;
-    line-height: 1.16;
+  .linha {
+    gap: 16px;
+    padding: 10px;
+  }
+  .linha .capa {
+    width: 92px;
+    height: 92px;
+  }
+  .linha .meta {
+    flex: 1 1 100%;
+  }
+  .linha .resumo,
+  .linha .bola {
+    display: none;
   }
 }

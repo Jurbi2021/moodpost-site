@@ -67,6 +67,18 @@
   background: var(--accent);
 }
 
+/* "Blog Entre nós": sem fundo no resto do site; nas páginas do blog, a pílula dele (blog.css) */
+.cabecalho a.ao-blog {
+  gap: 5px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.cabecalho .antes {
+  color: var(--text-muted);
+}
+
 @media (max-width: 1199px) {
   /* o cabeçalho do celular: a pílula menor (telas 1 a 13) */
   .cabecalho {
@@ -101,5 +113,18 @@
   .cabecalho .embreve::before {
     width: 6px;
     height: 6px;
+  }
+  .cabecalho a.ao-blog {
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  .cabecalho .embreve {
+    padding: 0 8px;
+  }
+  .cabecalho a.ao-blog {
+    padding: 0 4px;
   }
 }

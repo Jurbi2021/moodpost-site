@@ -112,7 +112,7 @@ const jsonLd = montarBlogPosting({
       <section class="continue">
         <h2>Continue lendo</h2>
         <div class="fileira">
-          {seguintes.map((a) => <CardDoArtigo artigo={a} versao={versoes.get(a.id) ?? 0} tipo="card" nivel={3} />)}
+          {seguintes.map((a) => <CardDoArtigo artigo={a} versao={versoes.get(a.id) ?? 0} tipo="card" />)}
         </div>
       </section>
     )}

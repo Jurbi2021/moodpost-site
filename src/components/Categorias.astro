@@ -14,10 +14,10 @@ const lista = categoriasDaFileira(categorias, artigos.map((a) => a.data.category
 ---
 {lista.length > 0 && (
   <nav class="categorias" aria-label="Categorias">
-    <a href="/blog/" aria-current={atual ? undefined : 'page'}>Todos</a>
+    <a href="/blog/" aria-current={atual ? undefined : 'page'}><span class="face">Todos</span></a>
     {lista.map((c) => (
       <a href={`/blog/categoria/${c.id}/`} aria-current={atual === c.id ? 'page' : undefined} style={`--categoria: var(--${aparenciaDaCategoria(c.id).cor})`}>
-        <span class="ponto" aria-hidden="true"></span>{c.name}
+        <span class="face"><span class="ponto" aria-hidden="true"></span>{c.name}</span>
       </a>
     ))}
   </nav>

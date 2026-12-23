@@ -1,0 +1,24 @@
+---
+// A fileira de categorias: "Todos" e as categorias que têm artigo (só quando são pelo menos duas).
+import { aparenciaDaCategoria } from '../scripts/blog-marca.ts';
+import { categorias, type Artigo } from '../scripts/blog-colecao.ts';
+import { categoriasDaFileira } from '../scripts/blog-lista.ts';
+
+interface Props {
+  artigos: Artigo[];
+  /** o id da categoria da página; sem ele, "Todos" é a atual */
+  atual?: string;
+}
+const { artigos, atual } = Astro.props;
+const lista = categoriasDaFileira(categorias, artigos.map((a) => a.data.category));
+---
+{lista.length > 0 && (
+  <nav class="categorias" aria-label="Categorias">
+    <a href="/blog/" aria-current={atual ? undefined : 'page'}>Todos</a>
+    {lista.map((c) => (
+      <a href={`/blog/categoria/${c.id}/`} aria-current={atual === c.id ? 'page' : undefined} style={`--categoria: var(--${aparenciaDaCategoria(c.id).cor})`}>
+        <span class="ponto" aria-hidden="true"></span>{c.name}
+      </a>
+    ))}
+  </nav>
+)}

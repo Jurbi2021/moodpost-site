@@ -1,0 +1,18 @@
+---
+// A linha de um artigo nas listas: o ponto na cor da categoria, o nome dela, a data e, no destaque, o tempo de leitura.
+import { nomeDaCategoria, type Artigo } from '../scripts/blog-colecao.ts';
+import { formatarData, isoDaData } from '../scripts/blog-regras.ts';
+import { tempoDeLeitura } from '../scripts/blog-lista.ts';
+
+interface Props {
+  artigo: Artigo;
+  comLeitura?: boolean;
+}
+const { artigo: a, comLeitura = false } = Astro.props;
+---
+<p class="meta">
+  <span class="ponto" aria-hidden="true"></span>
+  <span class="categoria">{nomeDaCategoria(a.data.category)}</span>
+  <time datetime={isoDaData(a.data.date)}>{formatarData(a.data.date)}</time>
+  {comLeitura && <span class="leitura">{tempoDeLeitura(a.body ?? '')} min de leitura</span>}
+</p>

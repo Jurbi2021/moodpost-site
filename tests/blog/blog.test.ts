@@ -57,7 +57,7 @@ test('o GA4 continua no build de produção', () => {
       assert.ok(existsSync(join(r.saida, f)), f);
     }
     const lista = ler(r.saida, 'blog/index.html');
-    assert.equal((lista.match(/<article>/g) ?? []).length, 4);
+    assert.equal((lista.match(/class="card[ "]/g) ?? []).length, 4);
     assert.doesNotMatch(lista, /name="robots" content="noindex"/);
     assert.ok(lista.indexOf('Um artigo com tudo') < lista.indexOf('Uma capa sem') && lista.indexOf('Uma capa sem') < lista.indexOf('Uma imagem sem') && lista.indexOf('Uma imagem sem') < lista.indexOf('O quarto artigo'), 'do mais novo ao mais antigo');
   });

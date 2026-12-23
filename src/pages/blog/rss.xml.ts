@@ -1,13 +1,14 @@
 import type { APIRoute } from 'astro';
 import { listarArtigos, enderecoDoArtigo, enderecoDoBlog, descricaoDoArtigo } from '../../scripts/blog-colecao.ts';
 import { montarRss } from '../../scripts/blog-seo.ts';
+import { BLOG } from '../../scripts/blog-marca.ts';
 
 export const GET: APIRoute = async () => {
   const artigos = await listarArtigos();
   const xml = montarRss(
     {
-      titulo: 'Blog do Moodpost',
-      descricao: 'Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais.',
+      titulo: BLOG.titulo,
+      descricao: BLOG.descricao,
       endereco: enderecoDoBlog,
       feed: new URL('rss.xml', enderecoDoBlog).href,
     },

@@ -1,0 +1,20 @@
+---
+// A capa de um artigo numa lista: a imagem que veio com ele ou o desenho da categoria. Nos dois casos ela é
+// enfeite ali (o título do link já diz o que é), por isso o texto alternativo fica para a página do artigo.
+import { Image } from 'astro:assets';
+import Capa from './Capa.astro';
+import type { Artigo } from '../scripts/blog-colecao.ts';
+
+interface Props {
+  artigo: Artigo;
+  versao: number;
+  larguras: number[];
+  tamanhos: string;
+}
+const { artigo, versao, larguras, tamanhos } = Astro.props;
+---
+{artigo.data.cover ? (
+  <Image class="capa" src={artigo.data.cover} alt="" widths={larguras} sizes={tamanhos} />
+) : (
+  <Capa categoria={artigo.data.category} versao={versao} />
+)}

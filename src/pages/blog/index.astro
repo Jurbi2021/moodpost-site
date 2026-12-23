@@ -1,33 +1,54 @@
 ---
-// A lista dos artigos. Sem artigo, a página existe, mas fica fora dos buscadores e do sitemap.
+// A página inicial do "Entre nós": o artigo mais novo é o destaque, do segundo ao quarto vão para a fileira e do
+// quinto em diante, para "Mais artigos". Sem artigo, a página existe, mas fica fora dos buscadores e do sitemap.
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
+import NomeDoBlog from '../../components/NomeDoBlog.astro';
+import Categorias from '../../components/Categorias.astro';
+import CardDoArtigo from '../../components/CardDoArtigo.astro';
+import SemArtigos from '../../components/SemArtigos.astro';
 import '../../styles/blog.css';
-import ResumoDoArtigo from '../../components/ResumoDoArtigo.astro';
-import { listarArtigos } from '../../scripts/blog-colecao.ts';
+import { BLOG } from '../../scripts/blog-marca.ts';
+import { listarArtigos, versoesDasCapas } from '../../scripts/blog-colecao.ts';
 
 const artigos = await listarArtigos();
+const versoes = versoesDasCapas(artigos);
+const versao = (id: string) => versoes.get(id) ?? 0;
+const [destaque, ...resto] = artigos;
+const fileira = resto.slice(0, 3);
+const mais = resto.slice(3);
 ---
-<Base
-  title="Blog, Moodpost"
-  description="Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais."
-  noindex={artigos.length === 0}
->
-  <link slot="head" rel="alternate" type="application/rss+xml" title="Blog do Moodpost" href="/blog/rss.xml" />
+<Base title={BLOG.titulo} description={BLOG.descricao} noindex={artigos.length === 0}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={BLOG.titulo} href="/blog/rss.xml" />
   <Cabecalho href="/" blog />
-  <main class="blog">
-    <header>
-      <h1>Blog</h1>
+  <main class="inicio">
+    <header class="topo">
+      <div class="abre">
+        <NomeDoBlog />
+        <div class="apoio">
+          <p class="frase">{BLOG.frase}</p>
+          <p class="descricao">{BLOG.descricao}</p>
+        </div>
+      </div>
+      <Categorias artigos={artigos} />
     </header>
-    {artigos.length === 0 ? (
-      <p class="vazio">Ainda não há artigos por aqui.</p>
-    ) : (
-      <ul class="lista">
-        {artigos.map((a) => (
-          <li><ResumoDoArtigo artigo={a} /></li>
-        ))}
-      </ul>
+    {!destaque && <SemArtigos />}
+    {destaque && <CardDoArtigo artigo={destaque} versao={versao(destaque.id)} tipo="destaque" />}
+    {fileira.length > 0 && (
+      <div class="fileira">
+        {fileira.map((a) => <CardDoArtigo artigo={a} versao={versao(a.id)} tipo="card" />)}
+      </div>
+    )}
+    {mais.length > 0 && (
+      <section class="mais">
+        <h2>Mais artigos</h2>
+        <ul>
+          {mais.map((a) => (
+            <li><CardDoArtigo artigo={a} versao={versao(a.id)} tipo="linha" /></li>
+          ))}
+        </ul>
+      </section>
     )}
   </main>
   <Rodape />

@@ -1,0 +1,14 @@
+---
+// O nome "Entre nós" desenhado como dois nodes ligados. É o `h1` da página inicial, e o texto é lido inteiro
+// ("Entre nós"): as portas e a conexão são enfeite. A conexão nasce ligada; o movimento de ligar vem depois.
+import { BLOG } from '../scripts/blog-marca.ts';
+const [entre, nos] = BLOG.nomeEmDuas;
+---
+<h1 class="nome">
+  <span class="no entre">{entre}<span class="porta" aria-hidden="true"></span></span>
+  <svg class="liga" aria-hidden="true" viewBox="0 0 170 176" fill="none">
+    <path pathLength="1" d="M12 88 C40 88 38 46 66 46 C100 46 72 130 106 130 C134 130 130 88 158 88" stroke="var(--text)" stroke-width="7" />
+  </svg>
+  <span class="espaco"> </span>
+  <span class="no nos">{nos}<span class="porta" aria-hidden="true"></span></span>
+</h1>

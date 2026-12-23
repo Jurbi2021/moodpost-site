@@ -1,12 +1,11 @@
 ---
-// A página inicial do "Entre nós": o artigo mais novo é o destaque, do segundo ao quarto vão para a fileira e do
-// quinto em diante, para "Mais artigos". Sem artigo, a página existe, mas fica fora dos buscadores e do sitemap.
+// A página inicial do "Entre nós". Sem artigo, ela existe, mas fica fora dos buscadores e do sitemap.
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
 import NomeDoBlog from '../../components/NomeDoBlog.astro';
 import Categorias from '../../components/Categorias.astro';
-import CardDoArtigo from '../../components/CardDoArtigo.astro';
+import ListaDeArtigos from '../../components/ListaDeArtigos.astro';
 import SemArtigos from '../../components/SemArtigos.astro';
 import '../../styles/blog.css';
 import '../../styles/blog-inicio.css';
@@ -14,11 +13,6 @@ import { BLOG } from '../../scripts/blog-marca.ts';
 import { listarArtigos, versoesDasCapas } from '../../scripts/blog-colecao.ts';
 
 const artigos = await listarArtigos();
-const versoes = versoesDasCapas(artigos);
-const versao = (id: string) => versoes.get(id) ?? 0;
-const [destaque, ...resto] = artigos;
-const fileira = resto.slice(0, 3);
-const mais = resto.slice(3);
 ---
 <Base title={BLOG.titulo} description={BLOG.descricao} noindex={artigos.length === 0}>
   <link slot="head" rel="alternate" type="application/rss+xml" title={BLOG.titulo} href="/blog/rss.xml" />
@@ -34,26 +28,8 @@ const mais = resto.slice(3);
       </div>
       <Categorias artigos={artigos} />
     </header>
-    {!destaque && <SemArtigos />}
-    {destaque && <CardDoArtigo artigo={destaque} versao={versao(destaque.id)} tipo="destaque" />}
-    {fileira.length > 0 && (
-      <section class="ultimos">
-        <h2>Últimos artigos</h2>
-        <div class="fileira">
-          {fileira.map((a) => <CardDoArtigo artigo={a} versao={versao(a.id)} tipo="card" />)}
-        </div>
-      </section>
-    )}
-    {mais.length > 0 && (
-      <section class="painel">
-        <h2>Mais artigos</h2>
-        <ul>
-          {mais.map((a) => (
-            <li><CardDoArtigo artigo={a} versao={versao(a.id)} tipo="linha" /></li>
-          ))}
-        </ul>
-      </section>
-    )}
+    {artigos.length === 0 && <SemArtigos />}
+    <ListaDeArtigos artigos={artigos} versoes={versoesDasCapas(artigos)} />
   </main>
   <Rodape />
 </Base>

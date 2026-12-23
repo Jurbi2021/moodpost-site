@@ -15,6 +15,7 @@ import { formatarData, formatarAtualizacao, isoDaData } from '../../scripts/blog
 import { tempoDeLeitura, continueLendo } from '../../scripts/blog-lista.ts';
 import { aparenciaDaCategoria, BLOG } from '../../scripts/blog-marca.ts';
 import { montarBlogPosting } from '../../scripts/blog-seo.ts';
+import { nomeDaImagem, versaoDaImagem } from '../../scripts/blog-compartilhar.ts';
 
 export async function getStaticPaths() {
   const artigos = await listarArtigos();
@@ -41,15 +42,16 @@ const cor = `--categoria: var(--${aparenciaDaCategoria(data.category).cor})`;
 
 // A capa vira a imagem de compartilhamento (1200 × 630, em JPG: os rastreadores não leem WebP de forma confiável).
 const capaOg = data.cover ? await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : null;
+// Sem capa, vale o desenho da categoria, na mesma versão que aparece na página.
+const desenhoOg = `/og/${nomeDaImagem(data.category, versaoDaImagem(data.category, versoes.get(artigo.id) ?? 0))}.jpg`;
 const ogImage = capaOg
   ? { url: new URL(capaOg.src, site).href, alt: data.coverAlt ?? '', width: 1200, height: 630 }
-  : undefined;
-const imagemDoJsonLd = ogImage?.url ?? new URL('/og.png', site).href;
+  : { url: new URL(desenhoOg, site).href, alt: `Desenho da categoria ${nomeDaCategoria(data.category)}, do blog ${BLOG.nome}.`, width: 1200, height: 630 };
 const jsonLd = montarBlogPosting({
   titulo: data.title,
   descricao,
   endereco,
-  imagem: imagemDoJsonLd,
+  imagem: ogImage.url,
   publicado: data.date,
   atualizado: data.updated,
   site,

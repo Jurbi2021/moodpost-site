@@ -126,16 +126,17 @@ Só é **erro** (o build não roda) o que quebraria a página ou deixaria o arti
 
 ## Endereço que não existe
 
-Um endereço de `/blog/` que não existe responde **404 de verdade**, com a página `src/pages/blog/404.astro`: a frase "Esse endereço não existe, ou o artigo mudou de lugar." e os três artigos mais recentes (com o link "Todos os artigos"). Sem artigos, só a frase e o link para a página inicial. A página é `noindex`.
+Um endereço de `/blog/` que não existe responde **404 de verdade**, com a página `src/pages/blog/404.astro`: a frase "Esse endereço não existe, ou o artigo mudou de lugar." um botão "Ver todos os artigos" e os três artigos mais recentes, com o Moody. Sem artigos, o botão leva à página inicial. A página é `noindex`.
 
 - A Cloudflare responde 404 com o `404.html` mais próximo do endereço pedido, subindo as pastas. Por isso, depois do build, uma integração do Astro (`src/scripts/integracao-blog.ts`) move `blog/404/index.html` para `blog/404.html` e apaga a pasta `blog/404/`.
 - Os endereços fora de `/blog/` continuam com a 404 do resto do site (`src/pages/404.astro`), que não mudou. O endereço `404` é reservado, para nenhum artigo ocupar o lugar da página.
 
 ## SEO
 
-- Cada artigo tem título, descrição, canonical, Open Graph e Twitter. A imagem de compartilhamento vem da capa (1200 por 630, em JPG). Sem capa, vale a `og.png` do site.
+- Cada artigo tem título, descrição, canonical, Open Graph e Twitter. A imagem de compartilhamento vem da capa (1200 por 630, em JPG). Sem capa, vale o desenho da categoria, em `/og/blog-<categoria>-<versao>.jpg`, gerado em todo build com as cores dos tokens (`src/scripts/blog-compartilhar.ts`); uma categoria nova no contrato ganha a dela sozinha.
 - O JSON-LD é um `BlogPosting` com `datePublished` e `dateModified` (a data de atualização, ou a de publicação). O `author` é uma `Person`, com o nome e o perfil de quem escreve (`src/scripts/blog-marca.ts`), e o `publisher` é o Moodpost.
-- O `sitemap.xml` lista a `/blog/` e cada artigo, com `lastmod`. Com zero artigos, a `/blog/` fica fora do sitemap e com `noindex`.
+- Cada categoria com artigo tem a página `/blog/categoria/<id>/`, com canonical. Sem artigo, a página não existe.
+- O `sitemap.xml` lista a `/blog/`, cada artigo e cada categoria com artigo, com `lastmod`. Com zero artigos, a `/blog/` fica fora do sitemap e com `noindex`.
 - O feed é `/blog/rss.xml`.
 - Todos os endereços têm barra final (`trailingSlash: 'always'`).
 

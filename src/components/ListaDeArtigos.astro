@@ -1,0 +1,36 @@
+---
+// Os artigos de uma página de lista (a inicial e as de categoria): o mais novo é o destaque, do segundo ao quarto
+// vão para a fileira e do quinto em diante, para "Mais artigos". As partes vazias não aparecem.
+import CardDoArtigo from './CardDoArtigo.astro';
+import type { Artigo } from '../scripts/blog-colecao.ts';
+
+interface Props {
+  artigos: Artigo[];
+  /** a versão do desenho de cada artigo, contada com todos os artigos do blog */
+  versoes: Map<string, number>;
+}
+const { artigos, versoes } = Astro.props;
+const versao = (id: string) => versoes.get(id) ?? 0;
+const [destaque, ...resto] = artigos;
+const fileira = resto.slice(0, 3);
+const mais = resto.slice(3);
+---
+{destaque && <CardDoArtigo artigo={destaque} versao={versao(destaque.id)} tipo="destaque" />}
+{fileira.length > 0 && (
+  <section class="ultimos">
+    <h2>Últimos artigos</h2>
+    <div class="fileira">
+      {fileira.map((a) => <CardDoArtigo artigo={a} versao={versao(a.id)} tipo="card" />)}
+    </div>
+  </section>
+)}
+{mais.length > 0 && (
+  <section class="painel">
+    <h2>Mais artigos</h2>
+    <ul>
+      {mais.map((a) => (
+        <li><CardDoArtigo artigo={a} versao={versao(a.id)} tipo="linha" /></li>
+      ))}
+    </ul>
+  </section>
+)}

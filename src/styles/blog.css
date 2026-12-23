@@ -1,7 +1,7 @@
 /* O blog, "Entre nós" (docs/blog-visual.md; design/telas/blog-*.dc.html). Só os tokens do site. */
 /* A grade de pontos, com a mesma força até o fim do rodapé, na página inicial e na de erro. O artigo não tem
    grade (docs/blog-visual.md, "O fundo"). */
-body:has(.inicio, .blog > header) {
+body:has(.inicio, .erro) {
   background-image: radial-gradient(var(--canvas-dot) 1.6px, transparent 1.6px);
   background-size: 28px 28px;
 }
@@ -267,7 +267,7 @@ a.linha {
   min-width: 0;
 }
 .linha .meta {
-  flex: 0 0 270px;
+  flex: 0 0 290px;
 }
 .linha h3 {
   font-size: clamp(18px, 1.55vw, 22px);

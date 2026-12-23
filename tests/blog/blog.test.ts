@@ -138,7 +138,11 @@ test('o GA4 continua no build de produção', () => {
     assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/privacidade\/<\/loc><\/url>/);
     assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/blog\/<\/loc><lastmod>/);
     assert.match(s, /<loc>https:\/\/moodpost\.com\.br\/blog\/artigo-completo\/<\/loc><lastmod>2026-12-21T13:30:00.000Z<\/lastmod>/);
-    assert.equal((s.match(/<url>/g) ?? []).length, 7);
+    // as três fixas, os artigos e as categorias que têm artigo
+    const categorias = [...s.matchAll(/blog\/categoria\/([a-z-]+)\/<\/loc><lastmod>/g)].map((m) => m[1]);
+    assert.ok(categorias.length >= 1);
+    assert.equal((s.match(/<url>/g) ?? []).length, 7 + categorias.length);
+    for (const id of categorias) assert.ok(existsSync(join(r.saida, `blog/categoria/${id}/index.html`)), id);
     assert.doesNotMatch(s, /404/);
   });
 
@@ -173,11 +177,10 @@ test('o GA4 continua no build de produção', () => {
     const h = ler(r.saida, 'blog/404.html');
     assert.match(h, /<h1>Artigo não encontrado<\/h1>/);
     assert.match(h, /Esse endereço não existe, ou o artigo mudou de lugar\./);
-    assert.equal((h.match(/<article>/g) ?? []).length, 3, 'só os três mais recentes');
-    const links = [...h.matchAll(/<h2><a href="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(links, ['/blog/artigo-completo/', '/blog/capa-sem-alt/', '/blog/imagem-sem-alt/']);
+    const links = [...h.matchAll(/<a class="linha" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(links, ['/blog/artigo-completo/', '/blog/capa-sem-alt/', '/blog/imagem-sem-alt/'], 'só os três mais recentes');
     assert.ok(!h.includes('artigo-mais-antigo'), 'o quarto não aparece');
-    assert.match(h, /<a href="\/blog\/">Todos os artigos<\/a>/);
+    assert.match(h, /<a class="botao" href="\/blog\/"[^>]*>Ver todos os artigos<\/a>/);
     assert.match(h, /<meta name="robots" content="noindex">/);
     assert.doesNotMatch(h, /rel="canonical"/);
   });
@@ -330,9 +333,8 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     const h = ler(r.saida, 'blog/404.html');
     assert.match(h, /<h1>Artigo não encontrado<\/h1>/);
     assert.match(h, /Esse endereço não existe, ou o artigo mudou de lugar\./);
-    assert.match(h, /<p class="voltar"><a href="\/">Voltar ao início<\/a><\/p>/);
-    assert.equal((h.match(/<article>/g) ?? []).length, 0);
-    assert.doesNotMatch(h, /Todos os artigos|<ul/);
+    assert.match(h, /<a class="botao" href="\/"[^>]*>Voltar ao início<\/a>/);
+    assert.doesNotMatch(h, /class="linha"|Ver todos os artigos|<ul/);
     assert.match(h, /<meta name="robots" content="noindex">/);
     assert.ok(!existsSync(join(r.saida, 'blog/404')));
   });
@@ -488,4 +490,36 @@ test('vitrine: cada etiqueta tem o desenho dela e cada card, as duas portas', ()
     assert.match(card, /porta entrada/);
     assert.match(card, /porta saida/);
   }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// as categorias e a imagem de compartilhamento de quem não tem capa.
+// ---------------------------------------------------------------------------------------------------------------
+test('vitrine: cada categoria com artigo tem a sua página, só com os artigos dela', () => {
+  const r = montar('vitrine');
+  assert.equal(r.ok, true, r.log);
+  const h = ler(r.saida, 'blog/categoria/formatos/index.html');
+  assert.match(h, /<link rel="canonical" href="https:\/\/moodpost\.com\.br\/blog\/categoria\/formatos\/">/);
+  assert.match(h, /<h1[^>]*>Formatos<\/h1>\s*<p[^>]*>Carrossel, vídeo, texto, imagem: qual usar e como montar\.<\/p>/);
+  assert.match(h, /<a href="\/blog\/categoria\/formatos\/" class="aberta" aria-current="page"/);
+  const artigos = [...h.matchAll(/<a (?:class="linha" )?href="\/blog\/(?!categoria)([a-z0-9-]+)\/"/g)].map((m) => m[1]);
+  assert.deepEqual(artigos, ['cinco-formatos-de-post-para-testar-em-janeiro', 'carrossel-ou-video-curto']);
+  assert.ok(!existsSync(join(r.saida, 'blog/categoria/receitas')));
+});
+
+test('vitrine: sem capa, a imagem de compartilhamento é o desenho da categoria, com a cor dela', async () => {
+  const r = montar('vitrine');
+  const h = ler(r.saida, 'blog/cinco-formatos-de-post-para-testar-em-janeiro/index.html');
+  const og = /og:image" content="https:\/\/moodpost\.com\.br\/(og\/blog-formatos-[01]\.jpg)"/.exec(h)![1];
+  const { data, info } = await sharp(join(r.saida, og)).raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([info.width, info.height], [1200, 630]);
+  const cor = /--type-image: #([0-9A-Fa-f]{6});/.exec(readFileSync(join(raiz, 'src/styles/tokens.css'), 'utf8'))![1];
+  const i = (8 * info.width + 8) * info.channels;
+  [0, 1, 2].forEach((c) => assert.ok(Math.abs(data[i + c] - parseInt(cor.slice(c * 2, c * 2 + 2), 16)) <= 6, `canal ${c}`));
+  assert.equal(readdirSync(join(r.saida, 'og')).length, 11);
+});
+
+test('um artigo: só a categoria dele tem página', () => {
+  const r = montar('um');
+  assert.equal(readdirSync(join(r.saida, 'blog/categoria')).length, 1);
 });

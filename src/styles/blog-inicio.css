@@ -26,6 +26,26 @@
   gap: 32px;
 }
 
+/* o alto de uma página de categoria: o nome e a frase */
+.abre-categoria {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.abre-categoria h1 {
+  font-size: clamp(36px, 5vw, 72px);
+  font-weight: 450;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+.abre-categoria p {
+  max-width: 48ch;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 /* o nome: dois nodes ligados */
 .nome {
   display: flex;

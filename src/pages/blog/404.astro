@@ -1,34 +1,62 @@
 ---
 // A página de erro dos endereços de /blog/ que não existem (ela responde 404 de verdade: ver
-// `src/scripts/integracao-blog.ts`). Com artigos, mostra os três mais recentes; sem artigos, só a frase e o link
-// para a página inicial. A 404 do resto do site (`src/pages/404.astro`) não muda.
+// `src/scripts/integracao-blog.ts`). O Moody com uma conexão que não chegou a lugar nenhum, a frase, um botão e os
+// três artigos mais recentes (design/telas/blog-celular.dc.html). A 404 do resto do site não muda.
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
-import ResumoDoArtigo from '../../components/ResumoDoArtigo.astro';
+import CardDoArtigo from '../../components/CardDoArtigo.astro';
 import '../../styles/blog.css';
 import '../../styles/blog-erro.css';
-import { listarArtigos } from '../../scripts/blog-colecao.ts';
+import { listarArtigos, versoesDasCapas } from '../../scripts/blog-colecao.ts';
 
-const recentes = (await listarArtigos()).slice(0, 3);
+const artigos = await listarArtigos();
+const versoes = versoesDasCapas(artigos);
+const recentes = artigos.slice(0, 3);
 ---
 <Base title="Artigo não encontrado, Moodpost" description="Este endereço do blog não existe." noindex>
   <Cabecalho href="/" blog />
-  <main class="blog">
-    <header>
-      <h1>Artigo não encontrado</h1>
-    </header>
-    <p class="vazio">Esse endereço não existe, ou o artigo mudou de lugar.</p>
+  <main class="erro">
+    <svg class="arte" aria-hidden="true" viewBox="0 0 364 170" fill="none">
+      <svg x="6" y="40" width="230" height="149" viewBox="0 -14 96 62" overflow="visible">
+        <defs>
+          <radialGradient id="moody-erro" cx="40%" cy="32%" r="72%">
+            <stop offset="0" stop-color="#F6F7FF"></stop>
+            <stop offset="0.6" stop-color="#C3C9FF"></stop>
+            <stop offset="1" stop-color="#8F99F2"></stop>
+          </radialGradient>
+        </defs>
+        <path d="M33.5 24 C25 24 22 9 12 8 M33.5 24 C25 24 22 39 12 40 M62.5 24 C72 24 82 22 96 20 M62.5 24 C71 24 74 39 84 40" stroke="#7C87EC" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="96" cy="20" r="2.6" fill="#7C87EC" />
+        <circle cx="48" cy="24" r="15" fill="url(#moody-erro)" />
+        <circle cx="33.5" cy="24" r="3" fill="#7C87EC" />
+        <circle cx="62.5" cy="24" r="3" fill="#7C87EC" />
+        <g transform="translate(1.4 -0.6)">
+          <circle cx="44.2" cy="22.4" r="2.3" fill="#2A2A33" />
+          <circle cx="54.2" cy="22.4" r="2.3" fill="#2A2A33" />
+        </g>
+        <circle cx="48.5" cy="30" r="2.2" stroke="#2A2A33" stroke-width="2" />
+      </svg>
+      <g transform="translate(214 20)">
+        <path d="M12 94 C50 88 60 130 92 112 S96 40 126 34" stroke="var(--accent)" stroke-width="3" />
+        <circle cx="129" cy="33" r="7" fill="var(--bg)" stroke="var(--accent)" stroke-width="3" />
+      </g>
+    </svg>
+    <h1>Artigo não encontrado</h1>
+    <p class="texto">Esse endereço não existe, ou o artigo mudou de lugar.</p>
     {recentes.length === 0 ? (
-      <p class="voltar"><a href="/">Voltar ao início</a></p>
+      <a class="botao" href="/">Voltar ao início</a>
     ) : (
       <>
-        <ul class="lista">
-          {recentes.map((a) => (
-            <li><ResumoDoArtigo artigo={a} /></li>
-          ))}
-        </ul>
-        <p class="voltar"><a href="/blog/">Todos os artigos</a></p>
+        <a class="botao" href="/blog/">Ver todos os artigos</a>
+        <section class="painel">
+          <h2 class="so-leitor">Artigos recentes</h2>
+          <ul>
+            {recentes.map((a) => (
+              <li><CardDoArtigo artigo={a} versao={versoes.get(a.id) ?? 0} tipo="linha" /></li>
+            ))}
+          </ul>
+        </section>
       </>
     )}
   </main>

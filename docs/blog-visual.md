@@ -41,6 +41,15 @@ O `moodpost.json` continua só com `id` e `name`. A cor, o desenho e a frase de 
 - Sem `cover`, o desenho da categoria, em SVG no HTML, decorativo (`aria-hidden`). Cada desenho tem duas versões, menos o de Novidades, e elas se alternam pela ordem de publicação dentro da categoria.
 - A imagem de compartilhamento de um artigo sem `cover` é o mesmo desenho, em JPG de 1200 × 630, gerado no build. Ela substitui o `og.png` só nos artigos.
 
+## O fundo
+
+Corrigido em 23/12/2026: a grade de pontos das telas sumia aos poucos no meio da página, e o fundo parecia escurecer.
+
+- O fundo é uma cor só, `--bg`, da primeira à última linha. Sem degradê, sem sombra nas bordas e sem máscara.
+- A página inicial, as de categoria e a 404 têm a grade de pontos em `--canvas-dot`, com a mesma força na página inteira, até o fim do rodapé, como a página de privacidade.
+- O artigo não tem a grade em nenhuma parte, também da primeira à última linha.
+- Na passagem da lista para o artigo, a grade some junto com o resto da lista, sem clarear nem escurecer o fundo.
+
 ## A página inicial
 
 - O artigo mais novo é o destaque; do segundo ao quarto, a fileira; do quinto em diante, a lista "Mais artigos".

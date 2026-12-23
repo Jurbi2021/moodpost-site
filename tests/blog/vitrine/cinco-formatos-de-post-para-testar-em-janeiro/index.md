@@ -43,4 +43,6 @@ Publique cada formato várias vezes antes de decidir. Um post só diz mais sobre
 
 Depois, compare os que têm assuntos parecidos e olhe uma coisa por vez: se você quer ser guardado, olhe os salvamentos; se quer conversa, os comentários.
 
+**No Moodpost:** O [Desempenho](/blog/) guarda os números de cada post, e a comparação fica *a um clique*.
+
 E, se nenhum dos cinco funcionar, você também aprendeu algo: o seu público está ali por outro motivo, e vale perguntar qual é.

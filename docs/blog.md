@@ -121,7 +121,8 @@ Só é **erro** (o build não roda) o que quebraria a página ou deixaria o arti
 - imagem sem texto alternativo, capa sem `coverAlt`;
 - HTML cru, link não aceito, imagem remota ou por referência (tudo isso é removido da página);
 - `title` acima de 200 caracteres, `description` ou `coverAlt` acima de 300: o texto vai ao ar inteiro, e só buscadores e redes podem cortá-lo (um limite de tamanho no esquema derrubaria o build do site inteiro por causa de um resumo longo);
-- imagem acima de 5 MB, arquivo estranho na pasta do artigo.
+- imagem acima de 5 MB, arquivo estranho na pasta do artigo;
+- mais de duas notas "No Moodpost" no mesmo artigo (`docs/blog-visual.md`, "A nota").
 
 ## Endereço que não existe
 

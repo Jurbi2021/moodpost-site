@@ -92,3 +92,13 @@ test('título, descrição e coverAlt longos são aviso, e não erro', () => {
   assert.match(r.avisos.join('\n'), /"description" tem 320 caracteres, e o recomendado é até 300/);
   assert.match(r.avisos.join('\n'), /"coverAlt" tem 320 caracteres, e o recomendado é até 300/);
 });
+
+test('aviso: mais de duas notas "No Moodpost" no mesmo artigo, sem erro', () => {
+  const nota = '\nNo Moodpost: uma nota.\n';
+  const duas = montar({ duas: artigo() + nota + nota });
+  assert.deepEqual(rodar(duas).avisos, []);
+  const r = rodar(montar({ tres: artigo() + nota + nota + nota }));
+  assert.deepEqual(r.erros, []);
+  assert.equal(r.avisos.length, 1);
+  assert.match(r.avisos[0], /3 notas "No Moodpost"/);
+});

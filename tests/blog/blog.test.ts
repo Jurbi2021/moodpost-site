@@ -418,6 +418,16 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     assert.equal(linha, '4 de janeiro de 2027 · Atualizado em 11 de janeiro · 2 min de leitura');
   });
 
+  test('artigo: o parágrafo "No Moodpost:" vira um aside logo depois do parágrafo de cima', () => {
+    const c = corpo(h);
+    assert.equal((c.match(/<aside class="nota" aria-label="No Moodpost">/g) ?? []).length, 2);
+    assert.match(c, /<div class="com-nota"><p>Publique cada formato[^<]*<\/p><aside class="nota"/);
+    assert.ok(!c.includes('No Moodpost:'), 'o começo vira o título da nota');
+    const texto = /<p class="nota-texto">([\s\S]*?)<\/p>/g;
+    const [, segunda] = [...c.matchAll(texto)].map((m) => m[1]);
+    assert.match(segunda, /^O <a href="\/blog\/">Desempenho<\/a> guarda .* <em>a um clique<\/em>\.$/);
+  });
+
   test('artigo: o índice aparece com três seções ou mais, com os links para elas', () => {
     const indice = /<nav class="indice"[\s\S]*?<\/nav>/.exec(h)![0];
     const links = [...indice.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);

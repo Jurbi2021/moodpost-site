@@ -8,6 +8,7 @@ import { z } from 'astro/zod';
 import { camposLongosDemais, criarEsquema, erroDeEndereco, errosDoContrato, type Contrato } from './blog-regras.ts';
 import { avisosDoMarkdown } from './markdown-seguro.ts';
 import { errosDosRedirecionamentos } from './blog-redirects.ts';
+import { contarNotas } from './blog-nota.ts';
 
 export const IMAGEM_GRANDE = 5 * 1024 * 1024;
 const EXTENSOES_DE_IMAGEM = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.svg']);
@@ -117,6 +118,8 @@ export function conferirBlog(raiz: string, contrato: Contrato, pasta = contrato.
     if (a.imagensRemotas.length) avisos.push(`${quem}/index.md: imagem fora da pasta (${a.imagensRemotas.join(', ')}). Ela é removida da página.`);
     if (a.imagensPorReferencia) avisos.push(`${quem}/index.md: imagem por referência não é aceita. Ela é removida da página.`);
     if (a.html) avisos.push(`${quem}/index.md: o texto tem HTML cru. Ele é removido da página.`);
+    const notas = contarNotas(partes.corpo);
+    if (notas > 2) avisos.push(`${quem}/index.md: ${notas} notas "No Moodpost". O recomendado é até duas por artigo.`);
     if (a.links.length) avisos.push(`${quem}/index.md: link não aceito (${a.links.join(', ')}). Só valem http, https, âncora e caminho do site. O link é removido e o texto fica.`);
   }
 

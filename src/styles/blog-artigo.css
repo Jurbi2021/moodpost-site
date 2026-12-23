@@ -258,10 +258,12 @@
 }
 /* a imagem tem 14px a mais que o espaço normal, em cima e embaixo. É respiro do parágrafo, e não margem da
    imagem: a margem se fundiria com a dos vizinhos e sumiria */
-.corpo > p:has(> img) {
+.corpo > p:has(> img),
+.corpo > .com-nota > p:has(> img) {
   padding: 14px 0;
 }
-.corpo > p > img {
+.corpo > p > img,
+.corpo > .com-nota > p > img {
   margin: 0;
 }
 .corpo hr {
@@ -281,6 +283,134 @@
   padding: 6px 10px;
   border-bottom: 1px solid var(--border);
   text-align: left;
+}
+
+/* ---- A nota "No Moodpost" ----
+   Embaixo do parágrafo por padrão. Onde a margem cabe, e com JavaScript, ela vai para o lado do parágrafo já na
+   primeira pintura; o script só empurra uma nota quando ela encostaria na de cima (`--desce`). */
+.com-nota {
+  position: relative;
+}
+.com-nota > p {
+  margin: 0 0 18px;
+}
+.nota {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 0 34px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.com-nota > .nota + .nota {
+  margin-top: 16px;
+}
+.nota.solta {
+  margin-left: 0;
+}
+.nota p {
+  margin: 0;
+}
+.nota .nota-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.nota .nota-texto {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.nota-marca {
+  flex: none;
+}
+.nota-marca rect,
+.nota-marca path {
+  stroke: var(--text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nota-marca circle {
+  fill: var(--accent);
+}
+/* a linha e as portas */
+.nota svg path {
+  fill: none;
+}
+.nota .fio-baixo,
+.nota .fio-margem {
+  position: absolute;
+  overflow: visible;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.nota .fio-baixo {
+  top: -21px;
+  left: -35px;
+}
+.nota .fio-baixo circle {
+  fill: var(--bg);
+}
+.nota .fio-margem {
+  display: none;
+}
+/* a porta que recebe, na borda esquerda da nota */
+.nota:not(.solta)::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (scripting: enabled) and (min-width: 1280px) {
+  .com-nota > .nota {
+    --vao: 40px;
+    position: absolute;
+    top: var(--desce, 0px);
+    left: calc(100% + var(--vao));
+    width: min(260px, calc(min(100vw, 1360px) - 1040px - var(--vao)));
+    margin: 0;
+  }
+  .com-nota > .nota .fio-baixo {
+    display: none;
+  }
+  /* da primeira linha do parágrafo até a porta da nota, por mais que ela tenha descido */
+  .com-nota > .nota .fio-margem {
+    display: block;
+    top: calc(14px - var(--desce, 0px));
+    right: 100%;
+    width: calc(var(--vao) - 4px);
+    height: calc(var(--desce, 0px) + 10px);
+  }
+  .com-nota > .nota::before {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    top: calc(8px - var(--desce, 0px));
+    right: calc(100% + var(--vao) - 10px);
+    width: 12px;
+    height: 12px;
+    border: 2.5px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+}
+@media (scripting: enabled) and (min-width: 1440px) {
+  .com-nota > .nota {
+    --vao: 60px;
+  }
 }
 
 /* ---- Continue lendo ---- */

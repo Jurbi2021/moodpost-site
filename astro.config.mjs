@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mdastSeguro, hastSeguro } from './src/scripts/markdown-seguro.ts';
+import { hastNota } from './src/scripts/blog-nota.ts';
 import { paginaDeErroDoBlog } from './src/scripts/integracao-blog.ts';
 
 // Site estático: o HTML sai pronto e o JavaScript só entra onde houver movimento.
@@ -17,7 +18,8 @@ export default defineConfig({
     processor: satteri({
       features: { smartPunctuation: false },
       mdastPlugins: [mdastSeguro],
-      hastPlugins: [hastSeguro],
+      // a nota vem depois: ela só reorganiza o que o filtro deixou passar
+      hastPlugins: [hastSeguro, hastNota],
     }),
   },
 });

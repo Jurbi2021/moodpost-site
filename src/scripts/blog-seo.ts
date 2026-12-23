@@ -1,11 +1,12 @@
 // O SEO do blog: a descrição de reserva, o JSON-LD (BlogPosting) e o rss.xml. Sem biblioteca, como o sitemap.
+import { semNotas } from './blog-nota.ts';
 
 const escaparXml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 /** O começo do texto, sem a marcação do Markdown, para quando o artigo não tem `description`. */
 export function descricaoDoTexto(markdown: string, max = 155): string {
-  const limpo = markdown
+  const limpo = semNotas(markdown)
     .replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<[^>]*>/g, ' ')

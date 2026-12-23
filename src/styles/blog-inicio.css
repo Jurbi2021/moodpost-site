@@ -1,0 +1,390 @@
+/* A página inicial do "Entre nós" (design/telas/blog-inicio.dc.html e as telas 1 e 2 de blog-celular). */
+.inicio {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  padding: 156px 40px 72px;
+}
+.inicio h1,
+.inicio h2,
+.inicio h3,
+.inicio p {
+  margin: 0;
+}
+.inicio a {
+  color: var(--text);
+  text-decoration: none;
+}
+.topo {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.abre {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* o nome: dois nodes ligados */
+.nome {
+  display: flex;
+  align-items: center;
+  font-size: clamp(44px, 8.2vw, 118px);
+  font-weight: 450;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.nome .no {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 1.46em;
+  box-sizing: border-box;
+  padding: 0 0.32em;
+  border: 0.042em solid var(--no);
+  border-radius: 0.29em;
+  background: var(--bg);
+}
+.nome .entre {
+  --no: var(--type-image);
+}
+.nome .nos {
+  --no: var(--type-carousel);
+}
+.nome .porta {
+  position: absolute;
+  top: 50%;
+  width: 0.22em;
+  height: 0.22em;
+  box-sizing: border-box;
+  margin-top: -0.11em;
+  border: 0.042em solid var(--no);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.nome .entre .porta {
+  right: -0.13em;
+}
+.nome .nos .porta {
+  left: -0.13em;
+  background: var(--no);
+}
+.nome .liga {
+  flex: none;
+  width: 1.44em;
+  height: 1.49em;
+  margin: 0 -0.017em;
+}
+.nome .espaco {
+  width: 0;
+  overflow: hidden;
+}
+.apoio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 40px;
+}
+.apoio .frase {
+  font-size: 26px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.apoio .descricao {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* a fileira de categorias */
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.categorias a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.categorias a:hover {
+  background: var(--surface-2);
+}
+.categorias a[aria-current='page'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* o destaque */
+.destaque {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+  align-items: center;
+}
+.destaque .capa-link {
+  display: block;
+}
+.destaque .capa {
+  aspect-ratio: 640 / 520;
+  border-radius: 28px;
+}
+.destaque .miolo {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: 32px 0 32px 96px;
+}
+.destaque .titulo {
+  position: relative;
+}
+/* a conexão sai da borda da capa e chega à primeira linha do título */
+.destaque .fio {
+  position: absolute;
+  top: 12px;
+  left: -107px;
+  stroke: var(--categoria);
+}
+.destaque .fio .porta {
+  fill: var(--bg);
+}
+.destaque .fio .ponta {
+  fill: var(--categoria);
+  stroke: none;
+}
+.destaque h2 {
+  font-size: clamp(28px, 3.19vw, 46px);
+  font-weight: 450;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.destaque .resumo {
+  max-width: 38ch;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+.destaque .meta {
+  font-size: 15px;
+}
+
+/* "Mais artigos" */
+.mais {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.mais > h2 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.mais ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mais li {
+  border-top: 1px solid var(--border);
+}
+.linha {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 18px 0;
+}
+.linha .capa {
+  width: 124px;
+  height: 93px;
+  border-radius: 12px;
+}
+.linha .miolo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.linha h3 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.linha .resumo {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* sem nenhum artigo */
+.sem-artigos p {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.arte-vazia {
+  position: relative;
+  width: min(542px, 100%);
+  aspect-ratio: 542 / 150;
+  margin-bottom: 16px;
+}
+.arte-vazia svg {
+  position: absolute;
+  overflow: visible;
+}
+.arte-vazia .moody {
+  top: 6.7%;
+  left: 0;
+  width: 35.06%;
+}
+.arte-vazia .rumo {
+  top: 0;
+  left: 33.6%;
+  width: 66.4%;
+}
+
+@media (max-width: 1099px) {
+  .inicio {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+  .destaque .miolo {
+    padding: 20px 0 0;
+  }
+  .destaque .fio {
+    display: none;
+  }
+  .linha {
+    grid-template-columns: 124px minmax(0, 1fr);
+  }
+  .linha .capa {
+    grid-row: 1 / 3;
+  }
+}
+/* duas colunas sem a conexão: só o respiro entre a capa e o texto */
+@media (min-width: 1000px) and (max-width: 1099px) {
+  .destaque .miolo {
+    padding: 32px 0 32px 32px;
+  }
+}
+/* uma coluna só: a capa na proporção dos cards */
+@media (max-width: 999px) {
+  .destaque .capa {
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (max-width: 639px) {
+  .inicio {
+    gap: 28px;
+    padding-top: 108px;
+    padding-bottom: 48px;
+  }
+  .topo {
+    gap: 28px;
+  }
+  .abre {
+    gap: 18px;
+  }
+  /* 44px no desenho (390 px de tela); em tela mais estreita ele encolhe para caber, sem rolagem de lado */
+  .nome {
+    font-size: min(44px, 11.6vw);
+  }
+  .apoio {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .apoio .frase {
+    font-size: 21px;
+  }
+  .apoio .descricao {
+    font-size: 17px;
+  }
+  /* as categorias rolam para o lado; a folga em cima e embaixo guarda o contorno do foco */
+  .categorias {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: -5px -20px;
+    padding: 5px 20px;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .categorias a {
+    gap: 8px;
+    padding: 0 16px;
+  }
+  .destaque .miolo {
+    gap: 14px;
+    padding-top: 14px;
+  }
+  .destaque h2 {
+    font-size: 28px;
+    font-weight: 500;
+    font-stretch: 100%;
+    line-height: 1.16;
+  }
+  .destaque .resumo,
+  .destaque .leitura {
+    display: none;
+  }
+  .destaque .meta {
+    font-size: 14px;
+  }
+  .mais {
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .mais > h2 {
+    font-size: 22px;
+  }
+  .linha {
+    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 8px 16px;
+    padding: 16px 0;
+  }
+  .linha .capa {
+    width: 92px;
+    height: 92px;
+  }
+  .linha .ponto {
+    width: 8px;
+    height: 8px;
+  }
+  .linha .miolo {
+    align-self: end;
+  }
+  .linha .meta {
+    align-self: start;
+    column-gap: 6px;
+    row-gap: 2px;
+    font-size: 13px;
+  }
+  .linha h3 {
+    font-size: 18px;
+  }
+  .linha .resumo {
+    display: none;
+  }
+}

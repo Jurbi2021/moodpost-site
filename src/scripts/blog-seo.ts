@@ -30,6 +30,7 @@ export interface DadosDoJsonLd {
   publicado: Date;
   atualizado?: Date;
   site: string;
+  autor: { nome: string; url: string };
 }
 
 /** O JSON-LD do artigo, já como texto seguro para ir dentro de um `<script type="application/ld+json">`. */
@@ -44,7 +45,7 @@ export function montarBlogPosting(d: DadosDoJsonLd): string {
     dateModified: (d.atualizado ?? d.publicado).toISOString(),
     mainEntityOfPage: { '@type': 'WebPage', '@id': d.endereco },
     inLanguage: 'pt-BR',
-    author: { '@type': 'Organization', name: 'Moodpost', url: d.site },
+    author: { '@type': 'Person', name: d.autor.nome, url: d.autor.url },
     publisher: {
       '@type': 'Organization',
       name: 'Moodpost',

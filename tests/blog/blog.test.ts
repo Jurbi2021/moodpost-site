@@ -89,7 +89,8 @@ test('o GA4 continua no build de produção', () => {
   test('completo: as duas datas aparecem, e a atualização só quando existe', () => {
     const h = ler(r.saida, 'blog/artigo-completo/index.html');
     assert.match(h, /<time datetime="2026-12-20T15:00:00.000Z">20 de dezembro de 2026<\/time>/);
-    assert.match(h, /Atualizado em <time datetime="2026-12-21T13:30:00.000Z">21 de dezembro de 2026<\/time>/);
+    // sem o ano: é o mesmo ano da publicação
+    assert.match(h, /Atualizado em <time datetime="2026-12-21T13:30:00.000Z">21 de dezembro<\/time>/);
     assert.doesNotMatch(ler(r.saida, 'blog/capa-sem-alt/index.html'), /Atualizado em/);
   });
 
@@ -390,5 +391,44 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     assert.match(js, /classList\.add\('js-abertura', 'camera'\)/);
     assert.match(js, /ScrollTrigger/);
     assert.doesNotMatch(css, /\.rodape|\.do-blog|\.blog\b/);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// a página do artigo: o que o app e o leitor precisam dela.
+// ---------------------------------------------------------------------------------------------------------------
+{
+  let r: ReturnType<typeof montar>;
+  let h = '';
+  before(() => {
+    r = montar('vitrine');
+    h = ler(r.saida, 'blog/cinco-formatos-de-post-para-testar-em-janeiro/index.html');
+  });
+
+  test('artigo: o texto fica sozinho no elemento de classe "corpo"', () => {
+    assert.match(h, /<main class="blog"><article>/);
+    const c = corpo(h);
+    assert.match(c, /Janeiro é um mês bom para experimentar\./);
+    for (const fora of ['Continue lendo', 'criador do Moodpost', 'Neste artigo']) assert.ok(!c.includes(fora), fora);
+  });
+
+  test('artigo: o autor, o tempo de leitura e o "Atualizado em" sem o ano repetido', () => {
+    assert.match(h, /Por <a href="https:\/\/www\.linkedin\.com\/in\/jurgen-bergallo\/"[^>]*>Jürgen<\/a>, criador do Moodpost/);
+    const linha = /<span class="quando">([\s\S]*?)<\/p>/.exec(h)![1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    assert.equal(linha, '4 de janeiro de 2027 · Atualizado em 11 de janeiro · 2 min de leitura');
+  });
+
+  test('artigo: o índice aparece com três seções ou mais, com os links para elas', () => {
+    const indice = /<nav class="indice"[\s\S]*?<\/nav>/.exec(h)![0];
+    const links = [...indice.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(links.length, 6);
+    for (const id of links) assert.ok(corpo(h).includes(`id="${id}"`), id);
+    assert.doesNotMatch(ler(r.saida, 'blog/carrossel-ou-video-curto/index.html'), /class="indice"/);
+  });
+
+  test('artigo: "Continue lendo" traz três, primeiro da mesma categoria, sem o próprio', () => {
+    const s = /<section class="continue">[\s\S]*?<\/section>/.exec(h)![0];
+    const links = [...s.matchAll(/href="\/blog\/([^/"]+)\/"/g)].map((m) => m[1]);
+    assert.deepEqual(links, ['carrossel-ou-video-curto', 'o-que-postar-quando-nada-aconteceu-na-semana', 'um-mes-de-posts-planejado-em-uma-tarde']);
   });
 }

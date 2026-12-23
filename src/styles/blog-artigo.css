@@ -1,0 +1,415 @@
+/* A página de um artigo (design/telas/blog-artigo.dc.html e as telas 4 a 7 de blog-celular). Sem a grade de
+   pontos, e nada aqui anima o texto. */
+.blog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 88px;
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  padding: 88px 40px 96px;
+}
+/* a faixa por cima; embaixo, o índice, o texto e, à direita, a margem */
+.blog > article {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 680px) minmax(0, 1fr);
+  column-gap: 60px;
+  row-gap: 72px;
+  align-items: start;
+}
+
+/* ---- A faixa ---- */
+.faixa {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  min-height: 560px;
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--categoria);
+  color: var(--bg);
+}
+.faixa a {
+  color: var(--bg);
+  text-underline-offset: 0.2em;
+}
+.faixa a:focus-visible {
+  outline-color: var(--bg);
+}
+.faixa-texto {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 560px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  min-width: 0;
+  padding: 56px 0 52px 56px;
+}
+.faixa-categoria {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.faixa-categoria .ponto {
+  width: 10px;
+  height: 10px;
+  background: var(--bg);
+}
+.faixa-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.faixa h1 {
+  margin: 0;
+  font-size: clamp(34px, 4.31vw, 62px);
+  font-weight: 450;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.faixa-resumo {
+  max-width: 36ch;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.assinatura {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+/* o desenho da categoria ou a capa que veio com o artigo */
+.faixa > .capa {
+  display: block;
+  flex: 1 1 480px;
+  min-width: 0;
+  min-height: 320px;
+  margin: 0;
+}
+.faixa > svg.capa {
+  width: 100%;
+  height: auto;
+}
+.faixa.com-capa .faixa-texto {
+  flex-basis: 50%;
+  padding-right: 44px;
+}
+.faixa.com-capa > figure {
+  position: relative;
+  flex-basis: 50%;
+}
+.faixa.com-capa > figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- O índice (os `h2`, a partir de três) ---- */
+.indice {
+  position: sticky;
+  top: 40px;
+  grid-column: 1;
+}
+.indice ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indice li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.indice .marca {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  margin-top: 4px;
+  border: 2.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg);
+}
+/* a linha que liga cada marca à próxima */
+.indice li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: -8px;
+  left: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.indice a {
+  padding: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.indice a:hover {
+  color: var(--text);
+}
+
+/* ---- O texto ---- */
+.corpo {
+  grid-column: 2;
+  min-width: 0;
+  font-size: 19px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+.corpo > * {
+  margin: 0 0 18px;
+}
+.corpo > :last-child {
+  margin-bottom: 0;
+}
+.corpo p {
+  text-wrap: pretty;
+}
+.corpo h2,
+.corpo h3,
+.corpo h4 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  scroll-margin-top: 40px;
+}
+.corpo h2 {
+  margin-top: 46px;
+  font-size: 30px;
+}
+.corpo h3 {
+  margin-top: 32px;
+  font-size: 23px;
+}
+.corpo h4 {
+  font-size: 19px;
+}
+.corpo > h2:first-child,
+.corpo > h3:first-child {
+  margin-top: 0;
+}
+.corpo ul,
+.corpo ol {
+  padding-left: 24px;
+}
+.corpo li {
+  margin-bottom: 6px;
+}
+.corpo li > p {
+  margin: 0 0 8px;
+}
+.corpo a {
+  color: var(--text);
+  text-underline-offset: 0.2em;
+}
+.corpo strong {
+  font-weight: 500;
+}
+.corpo blockquote {
+  padding-left: 16px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-muted);
+}
+.corpo blockquote p {
+  margin: 0 0 10px;
+}
+.corpo code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  font-size: 0.9em;
+}
+.corpo pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 15px;
+}
+.corpo pre code {
+  padding: 0;
+  background: none;
+}
+.corpo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px 0;
+  border-radius: 18px;
+}
+.corpo hr {
+  margin: 28px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.corpo table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.corpo th,
+.corpo td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+/* ---- Continue lendo ---- */
+.continue {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.continue > h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 450;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
+
+/* o desenho e a capa continuam ao lado do título até 1100 px */
+@media (max-width: 1199px) {
+  .faixa-texto {
+    flex-basis: 520px;
+  }
+}
+/* em tablet eles vão para baixo, com a altura limitada para não tomarem a tela */
+@media (min-width: 640px) and (max-width: 1099px) {
+  .faixa > svg.capa {
+    flex-basis: 100%;
+    max-height: 360px;
+    margin-bottom: 24px;
+  }
+  .faixa.com-capa > figure {
+    height: 420px;
+  }
+}
+
+/* Abaixo de 1100 px não cabe o índice ao lado: o texto fica sozinho, no centro. */
+@media (max-width: 1099px) {
+  .blog {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+  .blog > article {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+  .indice {
+    display: none;
+  }
+  .corpo {
+    grid-column: 1;
+    box-sizing: border-box;
+    width: min(680px, 100%);
+    justify-self: center;
+  }
+  .faixa-texto {
+    padding: 28px 24px;
+  }
+  .faixa.com-capa .faixa-texto,
+  .faixa.com-capa > figure {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 639px) {
+  .faixa.com-capa > figure {
+    aspect-ratio: 4 / 3;
+  }
+  .blog {
+    gap: 56px;
+    padding-top: 80px;
+    padding-bottom: 48px;
+  }
+  .blog > article {
+    row-gap: 28px;
+  }
+  /* a faixa quase de ponta a ponta, com o desenho embaixo do título */
+  .faixa {
+    min-height: 0;
+    margin: 0 -8px;
+    border-radius: 24px;
+  }
+  .faixa-texto {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 14px 20px 0;
+  }
+  .faixa.com-capa .faixa-texto {
+    padding-right: 20px;
+    padding-bottom: 20px;
+  }
+  .faixa > svg.capa {
+    flex-basis: 100%;
+    min-height: 0;
+    aspect-ratio: 640 / 400;
+  }
+  .faixa-categoria {
+    font-size: 15px;
+  }
+  .faixa h1 {
+    font-size: 34px;
+  }
+  .faixa-titulo {
+    gap: 14px;
+  }
+  .faixa-resumo {
+    font-size: 17px;
+  }
+  .assinatura {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .quando {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .atualizado {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .atualizado .separador {
+    display: none;
+  }
+  .corpo {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .corpo h2 {
+    margin-top: 36px;
+    font-size: 25px;
+  }
+  .corpo h3 {
+    font-size: 21px;
+  }
+  .continue {
+    gap: 24px;
+  }
+  .continue > h2 {
+    font-size: 28px;
+  }
+}

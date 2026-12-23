@@ -1,13 +1,19 @@
 ---
-// Um artigo: `/blog/<endereco>/`. Só HTML semântico e os tokens do site.
+// Um artigo: `/blog/<endereco>/`. A faixa na cor da categoria, o índice, o texto e o "Continue lendo"
+// (design/telas/blog-artigo.dc.html). O texto fica no elemento de classe `corpo`, que o app lê num teste dele.
 import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import Rodape from '../../components/Rodape.astro';
+import Capa from '../../components/Capa.astro';
+import CardDoArtigo from '../../components/CardDoArtigo.astro';
 import '../../styles/blog.css';
-import { listarArtigos, enderecoDoArtigo, descricaoDoArtigo, nomeDaCategoria, type Artigo } from '../../scripts/blog-colecao.ts';
-import { formatarData, isoDaData } from '../../scripts/blog-regras.ts';
+import '../../styles/blog-artigo.css';
+import { listarArtigos, enderecoDoArtigo, descricaoDoArtigo, nomeDaCategoria, versoesDasCapas, type Artigo } from '../../scripts/blog-colecao.ts';
+import { formatarData, formatarAtualizacao, isoDaData } from '../../scripts/blog-regras.ts';
+import { tempoDeLeitura, continueLendo } from '../../scripts/blog-lista.ts';
+import { aparenciaDaCategoria, BLOG } from '../../scripts/blog-marca.ts';
 import { montarBlogPosting } from '../../scripts/blog-seo.ts';
 
 export async function getStaticPaths() {
@@ -17,11 +23,21 @@ export async function getStaticPaths() {
 
 const { artigo } = Astro.props as { artigo: Artigo };
 const { data } = artigo;
-const { Content } = await render(artigo);
+const { Content, headings } = await render(artigo);
+
+// o índice: os `h2` do artigo, só a partir de três
+const secoes = headings.filter((h) => h.depth === 2);
+const indice = secoes.length >= 3 ? secoes : [];
+
+const todos = await listarArtigos();
+const versoes = versoesDasCapas(todos);
+const resumido = (a: Artigo) => ({ id: a.id, categoria: a.data.category, data: a.data.date, artigo: a });
+const seguintes = continueLendo(resumido(artigo), todos.map(resumido)).map((r) => r.artigo);
 
 const endereco = enderecoDoArtigo(artigo);
 const descricao = descricaoDoArtigo(artigo);
 const site = String(Astro.site);
+const cor = `--categoria: var(--${aparenciaDaCategoria(data.category).cor})`;
 
 // A capa vira a imagem de compartilhamento (1200 × 630, em JPG: os rastreadores não leem WebP de forma confiável).
 const capaOg = data.cover ? await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : null;
@@ -37,42 +53,69 @@ const jsonLd = montarBlogPosting({
   publicado: data.date,
   atualizado: data.updated,
   site,
+  autor: BLOG.autor,
 });
 ---
 <Base title={`${data.title}, Moodpost`} description={descricao} ogType="article" ogImage={ogImage}>
   <Fragment slot="head">
     <meta property="article:published_time" content={isoDaData(data.date)} />
     {data.updated && <meta property="article:modified_time" content={isoDaData(data.updated)} />}
-    <link rel="alternate" type="application/rss+xml" title="Blog do Moodpost" href="/blog/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={BLOG.titulo} href="/blog/rss.xml" />
     <script type="application/ld+json" set:html={jsonLd}></script>
   </Fragment>
   <Cabecalho href="/" blog />
-  <main class="blog">
-    <article>
-      <header>
-        <h1>{data.title}</h1>
-        <p class="meta">
-          <time datetime={isoDaData(data.date)}>{formatarData(data.date)}</time>
-          {data.updated && (
-            <>
-              {' · Atualizado em '}
-              <time datetime={isoDaData(data.updated)}>{formatarData(data.updated)}</time>
-            </>
-          )}
-          {' · '}
-          {nomeDaCategoria(data.category)}
-        </p>
-        {data.cover && (
+  <main class="blog"><article>
+      <header class:list={['faixa', { 'com-capa': data.cover }]} style={cor}>
+        <div class="faixa-texto">
+          <a class="faixa-categoria" href={`/blog/categoria/${data.category}/`}>
+            <span class="ponto" aria-hidden="true"></span>{nomeDaCategoria(data.category)}
+          </a>
+          <div class="faixa-titulo">
+            <h1>{data.title}</h1>
+            {data.description && <p class="faixa-resumo">{data.description}</p>}
+          </div>
+          <p class="assinatura">
+            Por <a href={BLOG.autor.url} rel="author noopener" target="_blank">{BLOG.autor.nome}</a>, {BLOG.autor.assinatura}<br />
+            {/* no celular o "Atualizado em" desce para uma linha própria, depois do tempo de leitura (blog-celular) */}
+            <span class="quando">
+              <time datetime={isoDaData(data.date)}>{formatarData(data.date)}</time>
+              {data.updated && (
+                <span class="atualizado">
+                  <span class="separador">{' · '}</span>Atualizado em <time datetime={isoDaData(data.updated)}>{formatarAtualizacao(data.updated, data.date)}</time>
+                </span>
+              )}
+              <span class="leitura">{`\u00a0· ${tempoDeLeitura(artigo.body ?? '')} min de leitura`}</span>
+            </span>
+          </p>
+        </div>
+        {data.cover ? (
           <figure class="capa">
-            <Image src={data.cover} alt={data.coverAlt ?? ''} widths={[480, 800, 1360]} sizes="(min-width: 728px) 680px, 100vw" loading="eager" fetchpriority="high" />
+            <Image src={data.cover} alt={data.coverAlt ?? ''} widths={[480, 800, 1280]} sizes="(min-width: 1100px) 640px, 100vw" loading="eager" fetchpriority="high" />
           </figure>
+        ) : (
+          <Capa categoria={data.category} versao={versoes.get(artigo.id) ?? 0} faixa />
         )}
       </header>
+      {indice.length > 0 && (
+        <nav class="indice" aria-label="Neste artigo" style={cor}>
+          <ol>
+            {indice.map((h) => (
+              <li><span class="marca" aria-hidden="true"></span><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
       <div class="corpo">
         <Content />
-      </div>
-    </article>
-    <p class="voltar"><a href="/blog/">Todos os artigos</a></p>
+      </div></article>
+    {seguintes.length > 0 && (
+      <section class="continue">
+        <h2>Continue lendo</h2>
+        <div class="fileira">
+          {seguintes.map((a) => <CardDoArtigo artigo={a} versao={versoes.get(a.id) ?? 0} tipo="card" nivel={3} />)}
+        </div>
+      </section>
+    )}
   </main>
   <Rodape />
 </Base>

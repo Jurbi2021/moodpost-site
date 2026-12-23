@@ -37,3 +37,9 @@ export function categoriasDaFileira<T extends { id: string }>(doContrato: T[], c
   const usadas = doContrato.filter((c) => comArtigo.includes(c.id));
   return usadas.length >= 2 ? usadas : [];
 }
+
+/** "Continue lendo": até três artigos, primeiro os da mesma categoria, depois os mais novos, sem o atual. */
+export function continueLendo<T extends { id: string; categoria: string; data: Date }>(atual: T, todos: T[], quantos = 3): T[] {
+  const outros = todos.filter((a) => a.id !== atual.id).sort((x, y) => y.data.getTime() - x.data.getTime() || x.id.localeCompare(y.id));
+  return [...outros.filter((a) => a.categoria === atual.categoria), ...outros.filter((a) => a.categoria !== atual.categoria)].slice(0, quantos);
+}

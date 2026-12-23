@@ -62,6 +62,7 @@ Corrigido em 23/12/2026: a grade de pontos das telas sumia aos poucos no meio da
 - **O autor:** "Por Jürgen, criador do Moodpost", igual em todos os artigos, com o nome ligado ao perfil dele, `https://www.linkedin.com/in/jurgen-bergallo/`. Não é campo do artigo, e o Moodpost não envia nada. No JSON-LD, o `author` passa a ser `Person`, com o mesmo nome e o mesmo `url`; o `publisher` continua sendo o Moodpost.
 - **O tempo de leitura:** calculado no build, a 200 palavras por minuto, arredondado, com o mínimo de 1 min. Não conta código, texto alternativo nem endereço de link.
 - **O índice:** os `h2` do artigo, a partir de três. No celular, vira a linha de progresso no topo, sem os nomes, também só a partir de três.
+- **A faixa em telas médias:** o desenho (ou a capa) fica ao lado do título a partir de 1100px; entre 640 e 1099px ele vai para baixo do título, com a altura limitada, para não tomar a tela.
 - **O elemento do texto** mantém a classe `corpo`: o app monta o site num teste e lê o texto dali.
 - **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás.
 - **Continue lendo:** três artigos, primeiro os da mesma categoria, depois os mais novos, sem repetir o atual.

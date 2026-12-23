@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'astro/zod';
-import { camposLongosDemais, criarEsquema, errosDoContrato, erroDeEndereco, formatarData, LIMITES_DE_TAMANHO, normalizarData, type Contrato } from './blog-regras.ts';
+import { camposLongosDemais, formatarAtualizacao, criarEsquema, errosDoContrato, erroDeEndereco, formatarData, LIMITES_DE_TAMANHO, normalizarData, type Contrato } from './blog-regras.ts';
 
 const contrato: Contrato = {
   version: 1,
@@ -124,4 +124,12 @@ test('os campos acima do recomendado viram aviso, com o tamanho de cada um', () 
   ]);
   assert.deepEqual(camposLongosDemais({ title: 5, description: null }), []);
   assert.deepEqual(camposLongosDemais(null), []);
+});
+
+test('o "Atualizado em" só leva o ano quando é outro ano, pelo calendário de São Paulo', () => {
+  const d = (s: string) => new Date(s);
+  assert.equal(formatarAtualizacao(d('2027-01-11T12:00:00-03:00'), d('2027-01-04T12:00:00-03:00')), '11 de janeiro');
+  assert.equal(formatarAtualizacao(d('2027-01-02T12:00:00-03:00'), d('2026-12-30T12:00:00-03:00')), '2 de janeiro de 2027');
+  // 31/12 às 23h em São Paulo já é 2027 em UTC
+  assert.equal(formatarAtualizacao(d('2026-12-31T23:00:00-03:00'), d('2026-12-20T12:00:00-03:00')), '31 de dezembro');
 });

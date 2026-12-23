@@ -133,7 +133,7 @@ Um endereço de `/blog/` que não existe responde **404 de verdade**, com a pág
 ## SEO
 
 - Cada artigo tem título, descrição, canonical, Open Graph e Twitter. A imagem de compartilhamento vem da capa (1200 por 630, em JPG). Sem capa, vale a `og.png` do site.
-- O JSON-LD é um `BlogPosting` com `datePublished` e `dateModified` (a data de atualização, ou a de publicação).
+- O JSON-LD é um `BlogPosting` com `datePublished` e `dateModified` (a data de atualização, ou a de publicação). O `author` é uma `Person`, com o nome e o perfil de quem escreve (`src/scripts/blog-marca.ts`), e o `publisher` é o Moodpost.
 - O `sitemap.xml` lista a `/blog/` e cada artigo, com `lastmod`. Com zero artigos, a `/blog/` fica fora do sitemap e com `noindex`.
 - O feed é `/blog/rss.xml`.
 - Todos os endereços têm barra final (`trailingSlash: 'always'`).

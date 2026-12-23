@@ -147,6 +147,13 @@ export function formatarData(d: Date): string {
   return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(d);
 }
 
+/** A data do "Atualizado em": sem o ano quando é o mesmo ano da publicação. */
+export function formatarAtualizacao(atualizado: Date, publicado: Date): string {
+  const ano = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 4);
+  if (ano(atualizado) !== ano(publicado)) return formatarData(atualizado);
+  return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(atualizado);
+}
+
 /** A data no formato do `datetime` e do JSON-LD. */
 export function isoDaData(d: Date): string {
   return d.toISOString();

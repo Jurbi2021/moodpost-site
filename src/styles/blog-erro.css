@@ -1,0 +1,88 @@
+/* A página de erro do blog, ainda sem o desenho (entra na parte 5). */
+.blog {
+  box-sizing: border-box;
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 120px 24px 96px;
+}
+.blog h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 450;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+.blog h2 {
+  margin: 32px 0 8px;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.blog p,
+.blog li {
+  font-size: 17px;
+  line-height: 1.65;
+}
+.blog p {
+  margin: 0 0 14px;
+}
+.blog ul,
+.blog ol {
+  margin: 0 0 14px;
+  padding-left: 24px;
+}
+.blog li {
+  margin-bottom: 6px;
+}
+.blog a {
+  color: var(--text);
+  text-underline-offset: 0.2em;
+}
+.blog .meta {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.blog .meta time {
+  color: var(--text-muted);
+}
+.blog .lista {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.blog .lista li {
+  margin: 0 0 22px;
+}
+.blog .lista h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.blog .lista p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.blog .vazio {
+  margin-top: 24px;
+  color: var(--text-muted);
+}
+.blog .voltar {
+  margin: 40px 0 0;
+  font-size: 14px;
+}
+@media (max-width: 1199px) {
+  .blog {
+    padding: 84px 24px 96px;
+  }
+  .blog h1 {
+    font-size: 30px;
+    font-stretch: 100%;
+  }
+  .blog p,
+  .blog li {
+    font-size: 16px;
+  }
+}
+

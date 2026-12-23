@@ -9,8 +9,11 @@ interface Props {
   artigo: Artigo;
   versao: number;
   tipo: 'destaque' | 'card' | 'linha';
+  /** o nível do título do card: 2 na página inicial, 3 debaixo de "Continue lendo" */
+  nivel?: 2 | 3;
 }
-const { artigo: a, versao, tipo } = Astro.props;
+const { artigo: a, versao, tipo, nivel = 2 } = Astro.props;
+const Titulo = `h${nivel}` as 'h2' | 'h3';
 const href = `/blog/${a.id}/`;
 const cor = `--categoria: var(--${aparenciaDaCategoria(a.data.category).cor})`;
 ---
@@ -37,7 +40,7 @@ const cor = `--categoria: var(--${aparenciaDaCategoria(a.data.category).cor})`;
   <article class="card" style={cor}>
     <a href={href}>
       <CapaDoArtigo artigo={a} versao={versao} larguras={[400, 640, 800]} tamanhos="(min-width: 960px) 405px, 100vw" />
-      <h2>{a.data.title}</h2>
+      <Titulo>{a.data.title}</Titulo>
     </a>
     <Meta artigo={a} />
   </article>

@@ -21,10 +21,13 @@ test('o JSON-LD leva as duas datas e não deixa um título fechar o <script>', (
     publicado: new Date('2026-12-20T15:00:00Z'),
     atualizado: new Date('2026-12-21T15:00:00Z'),
     site: 'https://moodpost.com.br/',
+    autor: { nome: 'Jürgen', url: 'https://www.linkedin.com/in/jurgen-bergallo/' },
   });
   assert.doesNotMatch(texto, /[<>&]/);
   const j = JSON.parse(texto);
   assert.equal(j['@type'], 'BlogPosting');
+  assert.deepEqual(j.author, { '@type': 'Person', name: 'Jürgen', url: 'https://www.linkedin.com/in/jurgen-bergallo/' });
+  assert.equal(j.publisher.name, 'Moodpost');
   assert.equal(j.headline, 'Um </script><script>alert(1)</script> & "título"');
   assert.equal(j.datePublished, '2026-12-20T15:00:00.000Z');
   assert.equal(j.dateModified, '2026-12-21T15:00:00.000Z');
@@ -33,7 +36,7 @@ test('o JSON-LD leva as duas datas e não deixa um título fechar o <script>', (
 
 test('sem atualização, dateModified é a data de publicação', () => {
   const j = JSON.parse(
-    montarBlogPosting({ titulo: 't', descricao: 'd', endereco: 'https://x.com/a/', imagem: 'https://x.com/i.png', publicado: new Date('2026-01-01T00:00:00Z'), site: 'https://x.com/' }),
+    montarBlogPosting({ titulo: 't', descricao: 'd', endereco: 'https://x.com/a/', imagem: 'https://x.com/i.png', publicado: new Date('2026-01-01T00:00:00Z'), site: 'https://x.com/', autor: { nome: 'A', url: 'https://x.com/a' } }),
   );
   assert.equal(j.dateModified, j.datePublished);
 });

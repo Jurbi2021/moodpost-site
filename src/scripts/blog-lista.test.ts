@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tempoDeLeitura, ordemNaCategoria, categoriasDaFileira } from './blog-lista.ts';
+import { tempoDeLeitura, ordemNaCategoria, categoriasDaFileira, continueLendo } from './blog-lista.ts';
 
 const palavras = (n: number) => Array.from({ length: n }, () => 'palavra').join(' ');
 
@@ -32,4 +32,11 @@ test('a fileira de categorias pede duas com artigo, na ordem do contrato', () =>
   assert.deepEqual(categoriasDaFileira(contrato, []), []);
   assert.deepEqual(categoriasDaFileira(contrato, ['formatos', 'formatos']), []);
   assert.deepEqual(categoriasDaFileira(contrato, ['novidades', 'tendencias']).map((c) => c.id), ['tendencias', 'novidades']);
+});
+
+test('continue lendo: três, primeiro da mesma categoria, depois os mais novos, sem o atual', () => {
+  const a = (id: string, categoria: string, dia: number) => ({ id, categoria, data: new Date(Date.UTC(2026, 11, dia)) });
+  const todos = [a('atual', 'formatos', 10), a('velho-formato', 'formatos', 1), a('novo', 'novidades', 20), a('meio', 'tendencias', 15), a('antigo', 'ferramentas', 2)];
+  assert.deepEqual(continueLendo(todos[0], todos).map((x) => x.id), ['velho-formato', 'novo', 'meio']);
+  assert.deepEqual(continueLendo(todos[0], [todos[0]]), []);
 });

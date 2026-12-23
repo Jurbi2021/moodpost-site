@@ -1,6 +1,8 @@
 ---
 // A fileira de categorias: "Todos" e as categorias que têm artigo (só quando são pelo menos duas).
+import tokens from '../styles/tokens.css?raw';
 import { aparenciaDaCategoria } from '../scripts/blog-marca.ts';
+import { cenaDaCategoria } from '../scripts/blog-cenas.ts';
 import { categorias, type Artigo } from '../scripts/blog-colecao.ts';
 import { categoriasDaFileira } from '../scripts/blog-lista.ts';
 
@@ -11,13 +13,24 @@ interface Props {
 }
 const { artigos, atual } = Astro.props;
 const lista = categoriasDaFileira(categorias, artigos.map((a) => a.data.category));
+const etiquetas = [
+  { id: 'todos', nome: 'Todos', href: '/blog/', atual: !atual, cor: null },
+  ...lista.map((c) => ({ id: c.id, nome: c.name, href: `/blog/categoria/${c.id}/`, atual: atual === c.id, cor: aparenciaDaCategoria(c.id).cor })),
+].map((e) => ({ ...e, cena: cenaDaCategoria(e.id, tokens) }));
 ---
 {lista.length > 0 && (
   <nav class="categorias" aria-label="Categorias">
-    <a href="/blog/" aria-current={atual ? undefined : 'page'}><span class="face">Todos</span></a>
-    {lista.map((c) => (
-      <a href={`/blog/categoria/${c.id}/`} aria-current={atual === c.id ? 'page' : undefined} style={`--categoria: var(--${aparenciaDaCategoria(c.id).cor})`}>
-        <span class="face"><span class="ponto" aria-hidden="true"></span>{c.name}</span>
+    {etiquetas.map((e) => (
+      <a
+        href={e.href}
+        class:list={[{ aberta: e.atual && e.cor }]}
+        aria-current={e.atual ? 'page' : undefined}
+        style={e.cor ? `--categoria: var(--${e.cor})` : undefined}
+      >
+        {e.cena && (
+          <span class="assunto" aria-hidden="true" style={`width: ${e.cena.largura}px; margin-left: -${e.cena.largura / 2}px`} set:html={e.cena.miolo} />
+        )}
+        <span class="face">{e.cor && <span class="ponto" aria-hidden="true" />}{e.nome}</span>
       </a>
     ))}
   </nav>

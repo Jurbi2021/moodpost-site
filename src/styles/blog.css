@@ -112,6 +112,10 @@ a.linha {
 .meta .categoria {
   color: var(--text);
 }
+.meta time,
+.meta .leitura {
+  white-space: nowrap;
+}
 .card .capa,
 .linha .capa {
   display: block;
@@ -280,6 +284,126 @@ a.linha {
   background: var(--surface-pressed);
 }
 
+/* ---- Com o cursor ou o foco do teclado (docs/movimento.md, item 4) ----
+   O card e a linha acendem trocando estas variáveis; as peças dentro deles só as seguem. A ida usa as durações
+   de quem está aceso, e a volta é curta. Sem cursor, nada fica preso depois do toque. */
+.card,
+.linha {
+  transition:
+    border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card h3,
+.linha h3 {
+  text-decoration-line: underline;
+  text-decoration-color: var(--sublinhado, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.porta.entrada,
+.porta.saida {
+  transform: scale(var(--porta, 0));
+  transition: transform var(--dura-porta, 0.18s) var(--curva-porta, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.seta {
+  transform: translateX(var(--seta, 0));
+  transition: transform 0.3s cubic-bezier(0.35, 0, 0, 1);
+}
+.bola {
+  transition:
+    background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* a conexão corre até o card vizinho; o último da fileira liga com o anterior */
+.card::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(100% + 1px);
+  width: var(--vao);
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--categoria);
+  transform: scaleX(var(--fio, 0));
+  transform-origin: left;
+  transition: transform var(--dura-fio, 0.15s) cubic-bezier(0.35, 0, 0, 1) var(--espera-fio, 0s);
+  pointer-events: none;
+}
+.card:last-child::after {
+  right: calc(100% + 1px);
+  left: auto;
+  transform-origin: right;
+}
+.card:only-child::after {
+  display: none;
+}
+.card:has(> a:focus-visible),
+.linha:focus-visible {
+  box-shadow: 0 0 0 1px var(--categoria);
+  --sublinhado: currentColor;
+  --porta: 1;
+  --dura-porta: 0.3s;
+  --curva-porta: cubic-bezier(0.35, 0, 0, 1);
+  --fio: 1;
+  --dura-fio: 0.35s;
+  --espera-fio: 0.08s;
+  --seta: 3px;
+}
+.card:has(> a:focus-visible) {
+  border-color: var(--categoria);
+}
+.linha:focus-visible {
+  background: var(--surface-pressed);
+}
+.card:has(> a:focus-visible) .bola,
+.linha:focus-visible .bola {
+  background: var(--categoria);
+  color: var(--bg);
+}
+@media (hover: hover) {
+  .card:hover,
+  .linha:hover {
+    box-shadow: 0 0 0 1px var(--categoria);
+    --sublinhado: currentColor;
+    --porta: 1;
+    --dura-porta: 0.3s;
+    --curva-porta: cubic-bezier(0.35, 0, 0, 1);
+    --fio: 1;
+    --dura-fio: 0.35s;
+    --espera-fio: 0.08s;
+    --seta: 3px;
+  }
+  .card:hover {
+    border-color: var(--categoria);
+  }
+  .linha:hover {
+    background: var(--surface-pressed);
+  }
+  .card:hover .bola,
+  .linha:hover .bola {
+    background: var(--categoria);
+    color: var(--bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* tudo aparece de uma vez */
+  .card,
+  .card::after,
+  .card h3,
+  .linha,
+  .linha h3,
+  .porta.entrada,
+  .porta.saida,
+  .seta,
+  .bola {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
 /* três colunas de 720px para cima, com o título menor nas mais estreitas; abaixo disso, uma */
 @media (min-width: 720px) and (max-width: 999px) {
   .fileira {
@@ -295,6 +419,10 @@ a.linha {
   .fileira {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+  /* um embaixo do outro: não há conexão */
+  .card::after {
+    display: none;
   }
 }
 @media (max-width: 699px) {

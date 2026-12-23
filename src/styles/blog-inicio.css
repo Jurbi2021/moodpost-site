@@ -127,6 +127,84 @@
   background: var(--chrome);
   white-space: nowrap;
 }
+/* ---- O desenho que sai de trás da etiqueta (design/telas/blog-cursor.dc.html; docs/movimento.md, item 6).
+   Entra em 500 ms (Freio longo), cada peça com o seu atraso, e volta junto em 180 ms (Suave). ---- */
+.assunto {
+  position: absolute;
+  z-index: -1;
+  bottom: 40px;
+  left: 50%;
+  height: 84px;
+  pointer-events: none;
+}
+.assunto svg {
+  display: block;
+  overflow: visible;
+}
+.assunto .p {
+  opacity: 0;
+  transform: translateY(26px) scale(0.7);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.assunto .leque {
+  transform: translate(0, 40px) rotate(0) scale(0.7);
+}
+.assunto .enc {
+  transform: translate(var(--x), 24px);
+}
+.assunto .tr {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.categorias .face {
+  transition: border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* aceso: o foco do teclado, o cursor e a etiqueta da categoria aberta */
+.categorias a:focus-visible .face,
+.categorias a.aberta .face {
+  border-color: var(--categoria, var(--text));
+}
+.categorias a:focus-visible .p,
+.categorias a.aberta .p {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.5s cubic-bezier(0.35, 0, 0, 1) var(--d),
+    opacity 0.16s linear var(--d);
+}
+.categorias a:focus-visible .leque,
+.categorias a.aberta .leque {
+  transform: translate(var(--x), 0) rotate(var(--r));
+}
+.categorias a:focus-visible .tr,
+.categorias a.aberta .tr {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.35, 0, 0, 1) var(--d);
+}
+@media (hover: hover) {
+  .categorias a:hover .face {
+    border-color: var(--categoria, var(--text));
+  }
+  .categorias a:hover .p {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.5s cubic-bezier(0.35, 0, 0, 1) var(--d),
+      opacity 0.16s linear var(--d);
+  }
+  .categorias a:hover .leque {
+    transform: translate(var(--x), 0) rotate(var(--r));
+  }
+  .categorias a:hover .tr {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.35, 0, 0, 1) var(--d);
+  }
+}
 .categorias a[aria-current='page'] {
   color: var(--bg);
 }
@@ -227,6 +305,24 @@
   font-size: 16px;
   font-weight: 500;
 }
+/* com o cursor ou o foco: a borda na cor da categoria e a seta avança; sem sublinhado */
+.destaque {
+  transition:
+    border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.destaque:has(> a:focus-visible) {
+  border-color: var(--categoria);
+  box-shadow: 0 0 0 1px var(--categoria);
+  --seta: 3px;
+}
+@media (hover: hover) {
+  .destaque:hover {
+    border-color: var(--categoria);
+    box-shadow: 0 0 0 1px var(--categoria);
+    --seta: 3px;
+  }
+}
 .ultimos {
   display: flex;
   flex-direction: column;
@@ -303,9 +399,21 @@
     scroll-padding-inline: 20px;
     scrollbar-width: none;
   }
+  /* na página de uma categoria o desenho fica sempre para fora: a fileira reserva o lugar dele */
+  .categorias:has(.aberta) {
+    margin-top: -24px;
+    padding-top: 84px;
+  }
   .destaque {
     padding: 10px;
     border-radius: 26px;
+  }
+}
+/* janela estreita com cursor: o mesmo lugar, para o desenho de qualquer etiqueta */
+@media (max-width: 699px) and (hover: hover) {
+  .categorias {
+    margin-top: -24px;
+    padding-top: 84px;
   }
 }
 /* 44px no desenho (390 px de tela); em tela mais estreita o nome encolhe para caber, sem rolagem de lado */
@@ -317,5 +425,14 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* o desenho e a borda aparecem e somem de uma vez */
+  .assunto *,
+  .categorias .face,
+  .destaque {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
 }

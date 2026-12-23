@@ -472,3 +472,20 @@ test('zero artigos: o cabeçalho do site principal fica como antes, e o do blog 
   assert.match(c, /<a class="ao-blog atual" href="\/blog\/"><span class="antes">Blog<\/span> Entre nós<\/a>/);
   assert.doesNotMatch(c, /Em breve/);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// o cursor: cada etiqueta leva o seu desenho, sem script, e cada card tem as duas portas.
+// ---------------------------------------------------------------------------------------------------------------
+test('vitrine: cada etiqueta tem o desenho dela e cada card, as duas portas', () => {
+  const r = montar('vitrine');
+  assert.equal(r.ok, true, r.log);
+  const lista = ler(r.saida, 'blog/index.html');
+  const nav = /<nav class="categorias"[\s\S]*?<\/nav>/.exec(lista)![0];
+  assert.equal((nav.match(/<a /g) ?? []).length, 7);
+  assert.equal((nav.match(/class="assunto" aria-hidden="true"/g) ?? []).length, 7);
+  assert.doesNotMatch(nav, /\{[a-z]|<script/);
+  for (const [card] of lista.matchAll(/<article class="card"[\s\S]*?<\/article>/g)) {
+    assert.match(card, /porta entrada/);
+    assert.match(card, /porta saida/);
+  }
+});

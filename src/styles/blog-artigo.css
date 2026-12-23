@@ -256,6 +256,14 @@
   margin: 14px 0;
   border-radius: 18px;
 }
+/* a imagem tem 14px a mais que o espaço normal, em cima e embaixo. É respiro do parágrafo, e não margem da
+   imagem: a margem se fundiria com a dos vizinhos e sumiria */
+.corpo > p:has(> img) {
+  padding: 14px 0;
+}
+.corpo > p > img {
+  margin: 0;
+}
 .corpo hr {
   margin: 28px 0;
   border: 0;
@@ -303,9 +311,6 @@
     max-height: 360px;
     margin-bottom: 24px;
   }
-  .faixa.com-capa > figure {
-    height: 420px;
-  }
 }
 
 /* Abaixo de 1100 px não cabe o índice ao lado: o texto fica sozinho, no centro. */
@@ -334,11 +339,13 @@
   .faixa.com-capa > figure {
     flex-basis: 100%;
   }
-}
-@media (max-width: 639px) {
+  /* embaixo do título, a capa aparece na proporção dos cards */
   .faixa.com-capa > figure {
     aspect-ratio: 4 / 3;
+    min-height: 0;
   }
+}
+@media (max-width: 639px) {
   .blog {
     gap: 56px;
     padding-top: 80px;

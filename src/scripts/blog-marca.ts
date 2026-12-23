@@ -2,14 +2,21 @@
 // categoria. O `moodpost.json` continua só com `id` e `name`; a cor, o desenho e a frase são do site.
 // As cores são nomes de tokens de `src/styles/tokens.css`, sem o `--`.
 
+const FRASE = 'O que postar, como e por quê.';
+const APOIO = 'A rotina de quem planeja, publica e quer ver o conteúdo gerar resultado.';
+
 export const BLOG = {
   nome: 'Entre nós',
   /** o nome dentro dos dois nodes da página inicial */
   nomeEmDuas: ['Entre', 'nós'],
-  frase: 'O que postar, como e por quê.',
-  descricao: 'Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais.',
-  /** o `<title>` da página inicial e o nome do RSS */
-  titulo: 'Entre nós, o blog do Moodpost',
+  /** na página inicial, a frase de apoio e o texto ao lado dela */
+  frase: FRASE,
+  apoio: APOIO,
+  /** para a busca, o compartilhamento e o RSS: as duas juntas */
+  descricao: `${FRASE} ${APOIO}`,
+  /** o `<title>` da página inicial, também no compartilhamento */
+  titulo: 'Blog Entre nós: conteúdo e planejamento | Moodpost',
+  nomeDoRss: 'Entre nós, o blog do Moodpost',
   autor: { nome: 'Jürgen', assinatura: 'criador do Moodpost', url: 'https://www.linkedin.com/in/jurgen-bergallo/' },
   rodape: 'O Moodpost chega em breve. Acompanhe por aqui.',
   redes: [

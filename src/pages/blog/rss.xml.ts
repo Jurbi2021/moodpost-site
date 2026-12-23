@@ -7,7 +7,7 @@ export const GET: APIRoute = async () => {
   const artigos = await listarArtigos();
   const xml = montarRss(
     {
-      titulo: BLOG.titulo,
+      titulo: BLOG.nomeDoRss,
       descricao: BLOG.descricao,
       endereco: enderecoDoBlog,
       feed: new URL('rss.xml', enderecoDoBlog).href,

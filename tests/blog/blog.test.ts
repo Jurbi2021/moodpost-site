@@ -268,6 +268,7 @@ test('resumo longo: o build do site inteiro passa, o texto vai ao ar inteiro e a
   const r = montar('resumo-longo');
   assert.equal(r.ok, true, r.log);
   const h = ler(r.saida, 'blog/resumo-longo/index.html');
+  assert.match(h, /<title>(Um título bem longo ?)+ \| Moodpost<\/title>/);
   const descricao = /<meta name="description" content="([^"]*)"/.exec(h)![1];
   assert.ok(descricao.length > 300, `a descrição de ${descricao.length} caracteres vai inteira`);
   assert.ok(/<h1>(Um título bem longo ?)+<\/h1>/.test(h));
@@ -316,9 +317,21 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     assert.match(h, /<meta name="robots" content="noindex">/);
     assert.doesNotMatch(h, /rel="canonical"/);
     assert.match(h, /Ainda não há artigos/);
-    const frase = 'Tendências, formatos e ideias de post para quem cria conteúdo para redes sociais.';
-    assert.ok(h.includes(`<meta name="description" content="${frase}">`), 'a descrição da /blog/ não é a de produto');
-    assert.ok(ler(r.saida, 'blog/rss.xml').includes(`<description>${frase}</description>`), 'a do RSS também');
+    const titulo = 'Blog Entre nós: conteúdo e planejamento | Moodpost';
+    const frase = 'O que postar, como e por quê.';
+    const apoio = 'A rotina de quem planeja, publica e quer ver o conteúdo gerar resultado.';
+    const descricao = `${frase} ${apoio}`;
+    assert.ok(h.includes(`<title>${titulo}</title>`));
+    assert.ok(h.includes(`<meta property="og:title" content="${titulo}">`));
+    assert.ok(h.includes(`<meta name="description" content="${descricao}">`), 'a descrição da /blog/ não é a de produto');
+    assert.ok(h.includes(`<meta property="og:description" content="${descricao}">`));
+    // na página, a frase e o texto ao lado, sem repetir a frase
+    const corpo = h.slice(h.indexOf('<body'));
+    assert.equal(corpo.split(frase).length - 1, 1, 'a frase aparece uma vez só');
+    assert.equal(corpo.split(apoio).length - 1, 1);
+    const feed = ler(r.saida, 'blog/rss.xml');
+    assert.ok(feed.includes(`<description>${descricao}</description>`), 'a do RSS também');
+    assert.ok(feed.includes('<title>Entre nós, o blog do Moodpost</title>'), 'o RSS tem o nome dele');
     assert.equal((h.match(/<article>/g) ?? []).length, 0);
     const s = ler(r.saida, 'sitemap.xml');
     assert.doesNotMatch(s, /\/blog\//);
@@ -505,6 +518,7 @@ test('vitrine: cada etiqueta tem o desenho dela e cada card, as duas portas', ()
 test('vitrine: cada categoria com artigo tem a sua página, só com os artigos dela', () => {
   const r = montar('vitrine');
   assert.equal(r.ok, true, r.log);
+  assert.match(ler(r.saida, 'blog/categoria/formatos/index.html'), /<title>Formatos \| Moodpost<\/title>/);
   const h = ler(r.saida, 'blog/categoria/formatos/index.html');
   assert.match(h, /<link rel="canonical" href="https:\/\/moodpost\.com\.br\/blog\/categoria\/formatos\/">/);
   assert.match(h, /<h1[^>]*>Formatos<\/h1>\s*<p[^>]*>Carrossel, vídeo, texto, imagem: qual usar e como montar\.<\/p>/);

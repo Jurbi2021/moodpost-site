@@ -16,7 +16,7 @@ import { listarArtigos, versoesDasCapas } from '../../scripts/blog-colecao.ts';
 const artigos = await listarArtigos();
 ---
 <Base title={BLOG.titulo} description={BLOG.descricao} noindex={artigos.length === 0}>
-  <link slot="head" rel="alternate" type="application/rss+xml" title={BLOG.titulo} href="/blog/rss.xml" />
+  <link slot="head" rel="alternate" type="application/rss+xml" title={BLOG.nomeDoRss} href="/blog/rss.xml" />
   <Mergulho slot="head" />
   <Cabecalho href="/" blog />
   <main class="inicio">
@@ -25,7 +25,7 @@ const artigos = await listarArtigos();
         <NomeDoBlog />
         <div class="apoio">
           <p class="frase">{BLOG.frase}</p>
-          <p class="descricao">{BLOG.descricao}</p>
+          <p class="descricao">{BLOG.apoio}</p>
         </div>
       </div>
       <Categorias artigos={artigos} />

@@ -37,7 +37,7 @@ if (!raiz || !cena) {
     // nada a animar
     liberar();
     ponta.mostrar();
-    if (celular) ponta.progresso(1);
+    if (celular) ponta.parada();
   } else iniciar(cena, ponta);
 }
 

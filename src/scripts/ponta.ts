@@ -16,12 +16,16 @@ const ENCAIXE = 40; // a distância da porta do Post em que a ponta encaixa, em 
 const IDA_MS = 600; // pelo teclado, a ponta indo até o Post
 const DESCE = 110; // depois do encaixe, os dois passos do Moody para baixo, em pixels do desenho
 const DESCE_MS = 900;
-/** No celular o Post está logo abaixo da linha: ele sai para a direita e um pouco para cima, para fora da curva. */
-const SAI_CELULAR: Ponto = { x: 110, y: -44 };
-/** No celular, a ponta percorre este caminho enquanto a pessoa rola, da mão do Moody até perto do Post. */
-const GUIA_CELULAR: Ponto = { x: -148, y: 80 };
-/** Daqui em diante da pista o contorno do post acende e o anel pulsa na porta. */
+/** No celular, depois do encaixe na porta do Post, ele sai para cima e para a direita, sem cobrir o nome do node. */
+const SAI_CELULAR: Ponto = { x: 116, y: -108 };
+/** Sem a câmera (movimento reduzido, celular deitado) o quadro fica parado, com a ponta perto do Post. */
+const GUIA_PARADA: Ponto = { x: -148, y: 80 };
+/** No celular, a fração da permanência em que a ponta chega à porta do Post e encaixa. */
+const ENCAIXA_EM = 0.6;
+/** Daqui do caminho em diante o contorno do post acende e o anel pulsa na porta. */
 const PERTO_DA_PORTA = 0.7;
+/** Um avanço maior que isto de uma vez é salto (recarregar, link, mapa): não há caminhada para ver. */
+const SALTO = 0.4;
 
 export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   const q = <T extends Element>(s: string) => cena.querySelector<T>(s)!;
@@ -76,6 +80,10 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   /** no celular, quanto a ponta já andou da mão do Moody para perto do Post, em pixels do desenho */
   let guia: Ponto = { x: 0, y: 0 };
   let desenhado = '';
+  /** a porta do node medida fora do mergulho (nele o node cresce e a medida não vale) */
+  let ultimaDe: Ponto | null = null;
+  /** o último progresso da pista visto (nulo antes do primeiro) */
+  let visto: number | null = null;
 
   // o Moody: com movimento reduzido ele não está no motor, e só troca o desenho
   const moody = () => (reduzido ? null : obterMoody(svgMoody));
@@ -99,13 +107,16 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   }
 
   function desenhar() {
-    // no mergulho o node cresce, e a linha (que já está saindo) fica onde estava
-    if (cena.classList.contains('mergulhando')) return;
+    // no mergulho o node cresce, e a linha (que já está saindo) fica onde estava. A exceção é o encaixe do
+    // celular numa rolagem que pulou a permanência: a linha ainda precisa chegar à porta do Post
+    const mergulhando = cena.classList.contains('mergulhando');
+    if (mergulhando && !(celular && estado === 'encaixada' && ultimaDe)) return;
     const m = medir();
     if (!m) return;
+    const de = mergulhando ? ultimaDe! : (ultimaDe = m.de);
     if (estado === 'esperando') ponta = { x: mao.x + guia.x, y: mao.y + guia.y };
     if (estado === 'encaixada') ponta = m.post;
-    const d = caminhoConexao(m.de, ponta, m.sobra);
+    const d = caminhoConexao(de, ponta, m.sobra);
     if (d !== desenhado) linha.setAttribute('d', (desenhado = d));
     // o botão vai com a ponta (encaixada, o foco de quem usa o teclado fica na porta do Post)
     botao.style.left = `calc(${ponta.x.toFixed(2)} * var(--u))`;
@@ -116,6 +127,9 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
       anel.style.top = `calc(${m.post.y.toFixed(2)} * var(--u))`;
     }
   }
+
+  /** O encaixe feito por um salto da rolagem: o Moody já aparece na saída, sem andar. */
+  let semCaminhada = false;
 
   function mudar(evento: Evento) {
     const antes = estado;
@@ -151,8 +165,10 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
 
   /** A linha passa onde ele está: ele dá dois passos para baixo e fica contente ali (item 5). */
   function sairDaLinha() {
-    // no desktop ele dá dois passos para baixo; no celular, para a direita (o Post está logo abaixo)
+    // no desktop ele dá dois passos para baixo; no celular, sai da porta do Post para cima e para a direita
     const saida: Ponto = celular ? SAI_CELULAR : { x: 0, y: DESCE };
+    const porta = celular ? medir()?.post : undefined;
+    if (porta) guia = { x: porta.x - mao.x, y: porta.y - mao.y };
     const dist = Math.hypot(saida.x, saida.y);
     const descer = (f: number) =>
       (wrapMoody.style.transform = `translate(calc(${(guia.x + saida.x * f).toFixed(2)} * var(--u)), calc(${(guia.y + saida.y * f).toFixed(2)} * var(--u)))`);
@@ -164,6 +180,12 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
       return;
     }
     m.alvo = null;
+    if (semCaminhada) {
+      descer(1);
+      m.ficarEntre('contente', 'contente', 0);
+      m.caminhar();
+      return;
+    }
     const t0 = performance.now();
     const passo = (agora: number) => {
       const f = Math.min(1, Math.max(0, agora - t0) / DESCE_MS);
@@ -298,19 +320,42 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
   }
   anel?.addEventListener('click', ligar);
 
-  /**
-   * O progresso da pista (0 a 1), no celular: a rolagem leva a ponta, e o Moody junto, até perto do Post.
-   * Perto da porta o contorno acende e o anel pulsa. Só vale enquanto a ponta está na mão do Moody.
-   */
-  function progresso(f: number) {
-    if (!celular || estado !== 'esperando') return;
-    const k = freioLongo(Math.min(1, Math.max(0, f)));
-    guia = { x: GUIA_CELULAR.x * k, y: GUIA_CELULAR.y * k };
-    wrapMoody.style.transform = `translate(calc(${guia.x.toFixed(2)} * var(--u)), calc(${guia.y.toFixed(2)} * var(--u)))`;
-    const perto = f >= PERTO_DA_PORTA;
+  /** Põe o Moody e a ponta a `g` da posição de desenho dele, e acende o contorno e o anel quando perto. */
+  function guiar(g: Ponto, perto: boolean) {
+    guia = g;
+    wrapMoody.style.transform = `translate(calc(${g.x.toFixed(2)} * var(--u)), calc(${g.y.toFixed(2)} * var(--u)))`;
     post.classList.toggle('perto', perto);
     if (anel) anel.hidden = !perto;
     desenhar();
+  }
+
+  /**
+   * O progresso da pista (0 a 1), no celular: a rolagem leva a ponta, e o Moody junto, até a porta do Post,
+   * e em `ENCAIXA_EM` a conexão se encaixa na hora, sem animação por tempo (rolando rápido, ele sumiria
+   * antes de ela terminar). Encaixada, voltar a rolagem não desfaz.
+   */
+  function progresso(f: number) {
+    if (!celular) return;
+    const salto = visto === null || f - visto > SALTO;
+    visto = f;
+    if (estado === 'encaixada') return desenhar();
+    if (f >= ENCAIXA_EM) {
+      cancelAnimationFrame(quadro); // quem tocou no anel e continuou rolando: a ida termina aqui
+      semCaminhada = salto;
+      if (estado === 'esperando') mudar('ligar');
+      mudar('chegou');
+      desenhar();
+      return;
+    }
+    if (estado !== 'esperando') return;
+    const k = freioLongo(Math.max(0, f) / ENCAIXA_EM);
+    const m = medir();
+    if (m) guiar({ x: (m.post.x - mao.x) * k, y: (m.post.y - mao.y) * k }, k >= PERTO_DA_PORTA);
+  }
+
+  /** Sem a câmera, o celular mostra o quadro parado: a ponta perto do Post, o contorno aceso e o anel. */
+  function parada() {
+    if (celular && estado === 'esperando') guiar(GUIA_PARADA, true);
   }
 
   // o anel para de pulsar fora da tela
@@ -333,5 +378,6 @@ export function criarPonta(cena: HTMLElement, reduzido: boolean) {
       desenhar();
     },
     progresso,
+    parada,
   };
 }

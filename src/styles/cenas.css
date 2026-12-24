@@ -1474,9 +1474,12 @@ html.camera.celular #de-fora [data-m='2'] {
 }
 
 /* o texto do cartão do Texto no celular fica em seis linhas, com reticências (tela 7): o cartão não cresce
-   enquanto o texto é digitado */
+   enquanto o texto é digitado. O respiro de baixo é uma borda transparente: com `padding`, a sétima linha
+   aparecia pela metade dentro dele */
 @media (max-width: 1199px) {
   html #texto label {
+    padding-bottom: 0 !important;
+    border-bottom: calc(var(--tl-b, 20) * var(--u)) solid transparent;
     display: -webkit-box !important;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 6;
@@ -1718,12 +1721,18 @@ html.camera.celular #de-fora [data-m='2'] {
     grid-template-columns: minmax(calc(70 * var(--u)), max-content) 1fr max-content;
   }
   html :is(#post, #publicado) [data-post-card] > div > div:first-child {
-    height: auto;
+    height: auto !important; /* a altura está no próprio elemento: sem isto, a linha que quebra passa da divisória */
+    box-sizing: border-box;
+    gap: calc(8 * var(--u)) !important;
     min-height: calc(46 * var(--u));
     flex-wrap: wrap;
     padding-top: calc(6 * var(--u));
     padding-bottom: calc(6 * var(--u));
     row-gap: calc(4 * var(--u));
+  }
+  /* o espaçador não soma um segundo respiro: "Post #1" e o estado cabem na mesma linha */
+  html :is(#post, #publicado) [data-post-card] > div > div:first-child > span[style*='flex: 1'] {
+    margin-left: calc(-8 * var(--u));
   }
 }
 
@@ -1769,4 +1778,85 @@ html.camera.celular #de-fora [data-m='2'] {
   .link-cookies button:hover {
     color: var(--t-text);
   }
+}
+
+/* ==== O celular em tela baixa (docs/movimento.md, "O texto no celular") ==== */
+@media (max-width: 1199px) {
+  /* o Texto IA cresce com o texto, para cima, com a base no lugar: não empurra a Imagem IA */
+  html #criar .cena > [data-texto-ia] {
+    top: auto !important;
+    bottom: calc(844 * var(--u) - var(--ta-y) * var(--u) - 214 * var(--uc)) !important;
+  }
+  html #criar [data-texto-ia] [data-resultado] {
+    height: auto !important;
+    min-height: calc(132 * var(--uc));
+  }
+}
+/* Com a câmera, o quadro encolhe pela altura e sobra margem dos lados. O que tem texto e largura fixa usa essa
+   folga: só o quanto o quadro perdeu para a altura, e nada quando ele está no tamanho do desenho ou maior
+   (num tablet as margens são largas e o quadro não muda) */
+html.camera.celular .cena {
+  --folga: max(0px, min(var(--sx), 390px - 390 * var(--u)));
+}
+/* a Mídia: o cartão das redes alarga, e o node que espia vai junto, sem cobrir o texto um do outro */
+html.camera.celular #midia .cena {
+  --px-sx: calc(var(--folga) + min(var(--folga), 8 * var(--u)));
+}
+html.camera.celular #midia [data-cartao] {
+  width: calc(var(--ca-w) * var(--u) + var(--folga)) !important;
+}
+html.camera.celular #midia [data-cartao] > div[style*='border-top'] {
+  min-height: min(2.8em, 34 * var(--u));
+}
+html.camera.celular #midia [data-cartao] > div[data-rede-ig][style*='border-top'] {
+  min-height: min(4.6em, 56 * var(--u));
+}
+html.camera.celular #post [data-no-post] {
+  width: calc(var(--np-w) * var(--u) + var(--folga)) !important;
+}
+html.camera.celular #numeros .cena > .numeros-card,
+html.camera.celular #numeros .cena > .numeros-item {
+  margin-inline: calc(-1 * var(--folga));
+}
+/* e os cards sobem um pouco, para o último não ser cortado embaixo (menos respiro entre o texto e eles) */
+html.camera.celular #numeros .cena {
+  padding-top: calc(210 * var(--u) - var(--folga) * 0.35);
+}
+
+/* ==== O palco na tela inteira (docs/movimento.md, "No celular") ====
+   Com o palco em 100svh, sobrava uma faixa preta quando as barras do navegador se escondem. O palco vai a
+   100lvh, o conteúdo continua calculado e centrado em 100svh, e a sobra é só fundo. A pista mantém o mesmo
+   percurso de rolagem. Sem `dvh`, para o quadro não pular. */
+html.camera.celular :is(#abertura, #de-fora, #criar, #midia, #texto, #post, #publicado, #numeros, #fim)[data-celular] {
+  height: calc((var(--telas, 2) - 1) * 100svh + 100lvh);
+}
+html.camera.celular :is(#abertura, #de-fora, #criar, #midia, #texto, #post, #publicado, #numeros, #fim)[data-celular] .cena-wrap {
+  height: 100lvh;
+  box-sizing: border-box;
+  padding-bottom: calc(100lvh - 100svh);
+}
+html.camera.celular .secao[data-sobrepoe] {
+  margin-top: calc(-1 * ((var(--sobrepoe) - 1) * 100svh + 100lvh));
+}
+/* o painel do Fim desce até o fim do palco, e o que está nele não sai do lugar */
+html.camera.celular #fim .cena > [data-texto] {
+  bottom: calc(-1 * (var(--sy) + 100lvh - 100svh)) !important;
+  height: calc(var(--fm-h, 380) * var(--u) + var(--sy) + 100lvh - 100svh) !important;
+  padding-bottom: calc(100lvh - 100svh) !important;
+}
+
+/* No celular, o corpo do contorno do Post mora na caixa de dentro: o mergulho apaga o invólucro e guarda a
+   opacidade que encontra, e quem recarregava longe da abertura voltava a um Post apagado, já ligado */
+html.camera.celular #abertura .post-ghost {
+  opacity: 1;
+}
+html.camera.celular #abertura .post-ghost > div {
+  opacity: 0.32;
+  transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+html.camera.celular #abertura .post-ghost.perto > div {
+  opacity: 0.95;
+}
+html.camera.celular #abertura :is(.post-ghost.alvo, .post-ghost.ligado) > div {
+  opacity: 1;
 }

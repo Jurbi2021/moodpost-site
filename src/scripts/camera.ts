@@ -242,7 +242,7 @@ function paradasDoModo(): Parada[] {
 
 /** O que muda de tempo no celular, onde a câmera desce na vertical (alturas de tela de rolagem). */
 const CELULAR: Record<string, Partial<Parada>> = {
-  abertura: { permanencia: 1.2 }, // a rolagem leva a ponta do Moody até perto do Post
+  abertura: { permanencia: 1.6 }, // a rolagem leva a ponta do Moody até a porta do Post, onde ela encaixa
   'de-fora': { permanencia: 2 }, // os dois momentos: o Figma, depois o MCP
   criar: { permanencia: 0.8 },
 };
@@ -310,7 +310,8 @@ async function iniciar() {
     const ref = E[0];
     geo.u = ref.cena.offsetWidth / desenhoAtual().w;
     const x0 = (ref.palco.clientWidth - ref.cena.offsetWidth) / 2;
-    const y0 = (ref.palco.clientHeight - ref.cena.offsetHeight) / 2;
+    // no celular o palco vai até o fim da tela e o quadro fica centrado só na parte de cima (100svh)
+    const y0 = celular ? ref.cena.offsetTop : (ref.palco.clientHeight - ref.cena.offsetHeight) / 2;
     for (const e of E) {
       if (e.node) {
         // do centro do node ao centro da tela, e a escala que cobre a tela inteira
@@ -323,6 +324,10 @@ async function iniciar() {
     }
   }
   medir();
+
+  /** O fim de uma pista: a base dela na base do palco. No celular o palco é mais alto que a janela com as
+   * barras do navegador à vista, e "bottom bottom" terminaria no lugar errado. */
+  const fimDaPista = (palco: HTMLElement) => (celular ? () => `bottom ${palco.offsetHeight}px` : 'bottom bottom');
 
   // o salto do mapa: as paradas que ele só atravessa não contam como vistas, e a de chegada toca do começo
   let salto: Estado | null = null;
@@ -395,7 +400,7 @@ async function iniciar() {
             lista.ativar(i);
             itens.mostrar(i, animar);
           };
-          ScrollTrigger.create({ trigger: e.sec, start: 'top top', end: 'bottom bottom', onEnter: ler, onUpdate: ler, onRefresh: ler });
+          ScrollTrigger.create({ trigger: e.sec, start: 'top top', end: fimDaPista(e.palco), onEnter: ler, onUpdate: ler, onRefresh: ler });
         }
         // antes de a saída começar, o brinquedo já terminou (ou termina na hora)
         ScrollTrigger.create({
@@ -481,7 +486,7 @@ async function iniciar() {
 
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: e.sec, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: e.sec, start: 'top top', end: fimDaPista(e.palco), scrub: 0.5, invalidateOnRefresh: true },
       onUpdate: () => {
         e.prog = tl.progress();
         if (prox) e.cena.classList.toggle('mergulhando', e.prog > e.fSaida);
@@ -589,7 +594,7 @@ async function iniciar() {
       trigger: '#midia',
       endTrigger: '#post',
       start: 'top top',
-      end: 'bottom bottom',
+      end: fimDaPista(document.querySelector<HTMLElement>('#post .cena-wrap')!),
       onToggle: (self) => mapa.toggleAttribute('data-visivel', self.isActive),
     });
     const ids = ['midia', 'texto', 'post'];

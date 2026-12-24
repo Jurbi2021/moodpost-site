@@ -144,6 +144,17 @@ Um endereço de `/blog/` que não existe responde **404 de verdade**, com a pág
 
 O `wrangler.jsonc` roda o Worker só nas páginas (é aí que ele faz os redirecionamentos), no `robots.txt`, no sitemap e no RSS (`run_worker_first` é uma lista, e a regra com `!` sempre ganha). O JS, o CSS, as imagens otimizadas em `/_astro/`, as fontes e as imagens da raiz são servidos direto, sem contar nos pedidos do Worker (o plano gratuito para em 100.000 por dia). O Worker só serve para pôr `noindex` no endereço de teste (`workers.dev`). Um teste (`src/wrangler.test.ts`) guarda essa lista.
 
+## Conferir um deploy
+
+O mesmo commit pode ter dois checks da Cloudflare, com o mesmo nome: o da prévia (do push na `desenvolvimento`) e o da `main`. Liste todos os checks do commit e olhe o da `main`, que é o que publica:
+
+```
+gh api "repos/Jurbi2021/moodpost-site/commits/<sha>/check-runs?filter=all"
+```
+
+- O da `main` é o que começou depois do push nela, e pode aparecer só depois de o da prévia já ter terminado.
+- O check verde não quer dizer que o endereço novo já responde: pode levar um ou dois minutos.
+
 ## Os testes
 
 - `npm test`: as regras, o filtro, o SEO, o sitemap, os redirecionamentos, a conferência (em pastas temporárias) e o Worker (rápido).

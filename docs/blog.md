@@ -35,7 +35,8 @@ moodpost.json            o contrato
     { "id": "gestao-de-perfis", "name": "Gestão de perfis" },
     { "id": "ferramentas", "name": "Ferramentas" },
     { "id": "novidades", "name": "Novidades" }
-  ]
+  ],
+  "optionalFields": ["seoTitle"]
 }
 ```
 
@@ -45,6 +46,7 @@ moodpost.json            o contrato
 - `blogUrl`: o endereço público do blog, com a barra final. O endereço de um artigo é `blogUrl` mais o nome da pasta, mais uma barra.
 - `reserved`: endereços que nenhuma pasta pode ter.
 - `categories`: a lista de categorias, cada uma com `id` (o que vai no artigo) e `name` (o que o leitor lê). São seis: `tendencias` (Tendências), `ideias-de-post` (Ideias de post), `formatos` (Formatos), `gestao-de-perfis` (Gestão de perfis), `ferramentas` (Ferramentas) e `novidades` (Novidades).
+- `optionalFields` (25/12/2026): os campos opcionais do artigo que este site aceita além dos de sempre. O Moodpost só oferece e só grava um campo desta lista quando ele está aqui, porque um campo desconhecido derruba o build. A chave é opcional, e a `version` continua 1.
 
 Quem muda o contrato muda o repositório: o Moodpost lê o `moodpost.json` do site antes de gravar um artigo.
 
@@ -70,6 +72,7 @@ O `index.md` começa com um bloco YAML entre duas linhas `---`. Qualquer campo f
 | --- | --- | --- |
 | `title` | sim | O título (recomendado: até 200 caracteres) |
 | `description` | não | A descrição para buscadores e compartilhamento (recomendado: até 300 caracteres). Sem ela, vale o começo do texto |
+| `seoTitle` | não | O título só para a busca, no `<title>` da página (recomendado: até 50 caracteres, porque o site põe "\| Entre nós" depois). Sem ele, vale o `title` |
 | `date` | sim | A data de publicação |
 | `updated` | não | A data da última atualização. Não pode ser anterior a `date`. Aparece junto da data de publicação |
 | `category` | sim | Um `id` da lista de categorias do contrato |
@@ -120,7 +123,7 @@ Só é **erro** (o build não roda) o que quebraria a página ou deixaria o arti
 
 - imagem sem texto alternativo, capa sem `coverAlt`;
 - HTML cru, link não aceito, imagem remota ou por referência (tudo isso é removido da página);
-- `title` acima de 200 caracteres, `description` ou `coverAlt` acima de 300: o texto vai ao ar inteiro, e só buscadores e redes podem cortá-lo (um limite de tamanho no esquema derrubaria o build do site inteiro por causa de um resumo longo);
+- `title` acima de 200 caracteres, `seoTitle` acima de 50, `description` ou `coverAlt` acima de 300: o texto vai ao ar inteiro, e só buscadores e redes podem cortá-lo (um limite de tamanho no esquema derrubaria o build do site inteiro por causa de um resumo longo);
 - imagem acima de 5 MB, arquivo estranho na pasta do artigo;
 - mais de duas notas "No Moodpost" no mesmo artigo (`docs/blog-visual.md`, "A nota").
 
@@ -134,7 +137,7 @@ Um endereço de `/blog/` que não existe responde **404 de verdade**, com a pág
 ## SEO
 
 - Cada artigo tem título, descrição, canonical, Open Graph e Twitter. A imagem de compartilhamento vem da capa (1200 por 630, em JPG). Sem capa, vale o desenho da categoria, em `/og/blog-<categoria>-<versao>.jpg`, gerado em todo build com as cores dos tokens (`src/scripts/blog-compartilhar.ts`); uma categoria nova no contrato ganha a dela sozinha.
-- O JSON-LD é um `BlogPosting` com `datePublished` e `dateModified` (a data de atualização, ou a de publicação). O `author` é uma `Person`, com o nome e o perfil de quem escreve (`src/scripts/blog-marca.ts`), e o `publisher` é o Moodpost.
+- O JSON-LD é um `BlogPosting` com `datePublished` e `dateModified` (a data de atualização, ou a de publicação). O `author` é uma `Person`, com o nome e o perfil de quem escreve (`src/scripts/blog-marca.ts`), e o `publisher` é o Moodpost. Desde 25/12/2026, a página inicial do site declara, num JSON-LD só, o `WebSite` (`@id` `https://moodpost.com.br/#website`, com o nome "Moodpost", que é o que o Google mostra como nome do site) e a `Organization` (`@id` `https://moodpost.com.br/#organization`, com o nome, o endereço, o logo e os perfis de `blog-marca.ts` em `sameAs`), e o `publisher` do artigo leva o mesmo `@id` da `Organization`, com o nome e o logo.
 - Cada categoria com artigo tem a página `/blog/categoria/<id>/`, com canonical. Sem artigo, a página não existe.
 - O `sitemap.xml` lista a `/blog/`, cada artigo e cada categoria com artigo, com `lastmod`. Com zero artigos, a `/blog/` fica fora do sitemap e com `noindex`.
 - O feed é `/blog/rss.xml`.

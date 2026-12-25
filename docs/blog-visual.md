@@ -12,7 +12,8 @@ O blog se chama **Entre nós**. "Node", em português, é nó, e o nome é desen
 
 - Na página (texto do Jürgen, 23/12/2026), a frase de apoio é "O que postar, como e por quê." e, ao lado, em `--text-muted`, "A rotina de quem planeja, publica e quer ver o conteúdo gerar resultado."
 - Descrição para o Google, o compartilhamento e o RSS, as duas frases juntas: "O que postar, como e por quê. A rotina de quem planeja, publica e quer ver o conteúdo gerar resultado."
-- `<title>` da página inicial, também no compartilhamento: "Blog Entre nós: conteúdo e planejamento | Moodpost". O nome do RSS continua "Entre nós, o blog do Moodpost", e o `<title>` dos artigos e das categorias é o nome, com a barra: "Cinco formatos de post para testar em janeiro | Moodpost" (antes, com vírgula).
+- `<title>` da página inicial, também no compartilhamento: "Blog Entre nós: conteúdo e planejamento | Moodpost". O nome do RSS continua "Entre nós, o blog do Moodpost", e o `<title>` dos artigos e das categorias termina com o nome do blog: "Cinco formatos de post para testar em janeiro | Entre nós" (desde 25/12/2026; antes, "| Moodpost").
+- **O título de um artigo em cada lugar (25/12/2026):** o `<title>` usa o `seoTitle` do artigo e, sem ele, o `title`, os dois com "| Entre nós". O card das redes (`og:title` e `twitter:title`) usa sempre o `title`, também com "| Entre nós", para quem clica reconhecer a página. O `h1`, as listas, o RSS e o `headline` do JSON-LD usam o `title` puro. O `og:site_name` continua "Moodpost".
 - No cabeçalho das páginas do blog, "Blog Entre nós" fica no lugar do "Em breve" e leva a `/blog/`, com "Blog" em `--text-muted` e "Entre nós" em `--text`, numa pílula só. É para quem chega pelo Google direto num artigo saber onde está.
 - No resto do site, o cabeçalho ganha o mesmo link depois do "Em breve", sem fundo, **só quando existir ao menos um artigo no ar**. Sem artigo, ele fica como hoje.
 
@@ -98,19 +99,20 @@ Corrigido em 23/12/2026: a grade de pontos das telas sumia aos poucos no meio da
 
 ## O artigo
 
-- **O autor:** "Por Jürgen, criador do Moodpost", igual em todos os artigos, com o nome ligado ao perfil dele, `https://www.linkedin.com/in/jurgen-bergallo/`. Não é campo do artigo, e o Moodpost não envia nada. No JSON-LD, o `author` passa a ser `Person`, com o mesmo nome e o mesmo `url`; o `publisher` continua sendo o Moodpost.
+- **O autor:** "Por Jürgen, criador do Moodpost", igual em todos os artigos, com o nome ligado ao perfil dele, `https://www.linkedin.com/in/jurgen-bergallo/`. Não é campo do artigo, e o Moodpost não envia nada. No JSON-LD, o `author` passa a ser `Person`, com o mesmo nome e o mesmo `url`; o `publisher` continua sendo o Moodpost. Desde 25/12/2026, o artigo leva também `<meta name="author" content="Jürgen">`, que o LinkedIn lê; as outras páginas não levam.
 - **O tempo de leitura:** calculado no build, a 200 palavras por minuto, arredondado, com o mínimo de 1 min. Não conta código, texto alternativo nem endereço de link.
 - **O índice:** os `h2` do artigo, a partir de três. No celular, vira a linha de progresso no topo, sem os nomes, também só a partir de três.
 - **A faixa em telas médias:** o desenho (ou a capa) fica ao lado do título a partir de 1100px; entre 640 e 1099px ele vai para baixo do título, com a altura limitada, para não tomar a tela.
 - **O elemento do texto** mantém a classe `corpo`: o app monta o site num teste e lê o texto dali.
-- **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás.
+- **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás. Desde 25/12/2026, os parágrafos, as listas e as células de tabela ficam em `--text-reading` (`#CCCCD5`), um tom mais suave que o `--text`, porque o branco de antes cansava num texto longo: sobre o `--bg`, 12,3 para 1 (Lc 76 no APCA), contra 16,6 (Lc 95). Títulos, negrito, links e código continuam em `--text`, e a citação, em `--text-muted`. As telas ainda mostram o tom antigo. Vale só no corpo do artigo.
 - **Continue lendo:** três artigos, primeiro os da mesma categoria, depois os mais novos, sem repetir o atual.
 
 ## A nota "No Moodpost"
 
-Um parágrafo que começa com "No Moodpost:" (em negrito ou não) vira a nota, ligada ao parágrafo de cima. É regra do site: o Moodpost envia um parágrafo comum.
+Um parágrafo que começa com "No Moodpost:" ou "No Moodpost," (em negrito ou não) vira a nota, ligada ao parágrafo de cima. É regra do site: o Moodpost envia um parágrafo comum. A vírgula entrou em 25/12/2026: é o jeito natural de escrever, e o primeiro artigo saiu sem a nota por causa dela.
 
-- O começo "No Moodpost:" sai do texto e vira o título da nota. Links, negrito e itálico de dentro continuam.
+- O começo "No Moodpost:" ou "No Moodpost," sai do texto e vira o título da nota, sempre "No Moodpost". A primeira letra do que sobra fica maiúscula, mesmo dentro de negrito, itálico ou link: "No Moodpost, o planejamento de ideias" vira "O planejamento de ideias". Links, negrito e itálico de dentro continuam.
+- "No Moodpost" sem dois pontos nem vírgula logo depois ("No Moodpost você...") é um parágrafo comum.
 - No HTML, a nota é um `aside` logo depois do parágrafo, na ordem de leitura. A margem é só posição.
 - Quando a margem não cabe, ela desce para baixo do parágrafo, como no celular.
 - A nota não pula: em tela larga, o CSS já a põe na margem desde o começo, e o script só empurra a segunda quando as duas se encostam, medindo de novo quando as fontes e as imagens carregam e quando a janela muda de tamanho. Sem JavaScript, ela fica embaixo do parágrafo, decidido antes da primeira pintura.

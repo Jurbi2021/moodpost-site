@@ -104,14 +104,14 @@ Corrigido em 23/12/2026: a grade de pontos das telas sumia aos poucos no meio da
 - **O índice:** os `h2` do artigo, a partir de três. No celular, vira a linha de progresso no topo, sem os nomes, também só a partir de três.
 - **A faixa em telas médias:** o desenho (ou a capa) fica ao lado do título a partir de 1100px; entre 640 e 1099px ele vai para baixo do título, com a altura limitada, para não tomar a tela.
 - **O elemento do texto** mantém a classe `corpo`: o app monta o site num teste e lê o texto dali.
-- **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás. Desde 25/12/2026, os parágrafos, as listas e as células de tabela ficam em `--text-reading` (`#CCCCD5`), um tom mais suave que o `--text`, porque o branco de antes cansava num texto longo: sobre o `--bg`, 12,3 para 1 (Lc 76 no APCA), contra 16,6 (Lc 95). Títulos, negrito, links e código continuam em `--text`, e a citação, em `--text-muted`. As telas ainda mostram o tom antigo. Vale só no corpo do artigo.
+- **O texto:** 19px no computador e 18px no celular, com até 680px de largura, sem a grade de pontos atrás. Desde 25/12/2026, os parágrafos, as listas e as células de dados da tabela (`td`) ficam em `--text-reading` (`#CCCCD5`), um tom mais suave que o `--text`, porque o branco de antes cansava num texto longo: sobre o `--bg`, 12,3 para 1 (Lc 76 no APCA), contra 16,6 (Lc 95). Títulos, o `th` (o título da coluna), negrito, links e código continuam em `--text`. A citação e a nota "No Moodpost" continuam em `--text-muted`, com o negrito e o código dela também: o tom e o retorno ao `--text` valem só para o texto corrido (`.corpo > p`, as listas e o `td`). O token mora no bloco do fim do `src/styles/tokens.css`, só do site, que não vem do `marca/tokens.json`. As telas ainda mostram o tom antigo. Vale só no corpo do artigo.
 - **Continue lendo:** três artigos, primeiro os da mesma categoria, depois os mais novos, sem repetir o atual.
 
 ## A nota "No Moodpost"
 
 Um parágrafo que começa com "No Moodpost:" ou "No Moodpost," (em negrito ou não) vira a nota, ligada ao parágrafo de cima. É regra do site: o Moodpost envia um parágrafo comum. A vírgula entrou em 25/12/2026: é o jeito natural de escrever, e o primeiro artigo saiu sem a nota por causa dela.
 
-- O começo "No Moodpost:" ou "No Moodpost," sai do texto e vira o título da nota, sempre "No Moodpost". A primeira letra do que sobra fica maiúscula, mesmo dentro de negrito, itálico ou link: "No Moodpost, o planejamento de ideias" vira "O planejamento de ideias". Links, negrito e itálico de dentro continuam.
+- O começo "No Moodpost:" ou "No Moodpost," sai do texto e vira o título da nota, sempre "No Moodpost". A primeira letra do que sobra fica maiúscula, mesmo dentro de negrito, itálico ou link (só quando o texto começa por uma letra, e nunca dentro de código): "No Moodpost, o planejamento de ideias" vira "O planejamento de ideias". Links, negrito e itálico de dentro continuam.
 - "No Moodpost" sem dois pontos nem vírgula logo depois ("No Moodpost você...") é um parágrafo comum.
 - No HTML, a nota é um `aside` logo depois do parágrafo, na ordem de leitura. A margem é só posição.
 - Quando a margem não cabe, ela desce para baixo do parágrafo, como no celular.

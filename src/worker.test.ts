@@ -31,7 +31,7 @@ test('no workers.dev toda resposta leva noindex, e o status e o corpo passam', a
   assert.equal(r.headers.get('content-type'), 'text/html');
   assert.equal(await r.text(), '<html></html>');
   const redir = await pedir('https://moodpost-site.moodpost-site.workers.dev/privacidade', { redirect: 'manual' });
-  assert.equal(redir.status, 307);
+  assert.equal(redir.status, 301);
   assert.equal(redir.headers.get('location'), '/privacidade/');
   assert.equal(redir.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
@@ -101,4 +101,84 @@ test('só GET e HEAD redirecionam', async () => {
 test('o Worker de verdade, com o arquivo vazio, não redireciona nada', async () => {
   const r = await pedir('https://moodpost.com.br/blog/antigo/');
   assert.equal(r.status, 200);
+});
+
+// ---- o endereço sem barra final: o 307 dos arquivos estáticos vira 301 ----
+// O ASSETS de verdade (html_handling "auto-trailing-slash") responde 307 para o endereço com barra e tira o
+// `index.html` do fim. Aqui ele é imitado; `/sem-query/` perde a query de propósito, para o Worker repô-la.
+const PAGINAS = ['/', '/blog/', '/blog/organizar/', '/blog/categoria/formatos/', '/privacidade/'];
+const envEstatico = {
+  ASSETS: {
+    async fetch(r: Request) {
+      const u = new URL(r.url);
+      let p = u.pathname;
+      if (p.endsWith('/index.html')) return new Response(null, { status: 307, headers: { location: p.slice(0, -'index.html'.length) + u.search } });
+      if (PAGINAS.includes(`${p}/`)) return new Response(null, { status: 307, headers: { location: `${p}/${u.search}` } });
+      if (p === '/sem-query') return new Response(null, { status: 307, headers: { location: '/sem-query/' } });
+      if (p === '/fora') return new Response(null, { status: 307, headers: { location: 'https://outro.com.br/x/' } });
+      if (PAGINAS.includes(p)) return new Response('<html></html>', { headers: { 'content-type': 'text/html' } });
+      return new Response('não achou', { status: 404 });
+    },
+  },
+};
+const pedirEstatico = (url: string, init?: RequestInit) => criarWorker({ antigo: 'novo' }).fetch(new Request(url, { redirect: 'manual', ...init }), envEstatico);
+
+test('sem a barra final, a página responde 301 para o endereço com barra, mantendo a query', async () => {
+  for (const [de, para] of [
+    ['https://moodpost.com.br/blog', '/blog/'],
+    ['https://moodpost.com.br/blog/organizar', '/blog/organizar/'],
+    ['https://moodpost.com.br/blog/categoria/formatos', '/blog/categoria/formatos/'],
+    ['https://moodpost.com.br/privacidade', '/privacidade/'],
+    ['https://moodpost.com.br/privacidade?utm_source=x&a=1', '/privacidade/?utm_source=x&a=1'],
+    ['https://moodpost.com.br/blog/organizar?utm_source=x', '/blog/organizar/?utm_source=x'],
+    // o ASSETS que perde a query: o Worker a repõe
+    ['https://moodpost.com.br/sem-query?z=9', '/sem-query/?z=9'],
+  ]) {
+    const r = await pedirEstatico(de);
+    assert.equal(r.status, 301, de);
+    assert.equal(r.headers.get('location'), para, de);
+    assert.equal(r.headers.get('x-robots-tag'), null);
+    const head = await pedirEstatico(de, { method: 'HEAD' });
+    assert.equal(head.status, 301, `HEAD ${de}`);
+    assert.equal(head.headers.get('location'), para, `HEAD ${de}`);
+  }
+});
+
+test('o index.html no fim do endereço também responde 301, com a query', async () => {
+  const r = await pedirEstatico('https://moodpost.com.br/blog/index.html?a=1');
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), '/blog/?a=1');
+  assert.equal((await pedirEstatico('https://moodpost.com.br/blog/organizar/index.html')).headers.get('location'), '/blog/organizar/');
+});
+
+test('com a barra a página responde 200, e o endereço que não existe continua 404', async () => {
+  for (const url of ['https://moodpost.com.br/blog/', 'https://moodpost.com.br/blog/organizar/?a=1', 'https://moodpost.com.br/']) {
+    assert.equal((await pedirEstatico(url)).status, 200, url);
+  }
+  for (const url of ['https://moodpost.com.br/blog/nao-existe', 'https://moodpost.com.br/blog/nao-existe/', 'https://moodpost.com.br/nada']) {
+    assert.equal((await pedirEstatico(url)).status, 404, url);
+  }
+});
+
+test('o artigo tirado do ar vai direto ao novo com um 301 só, com ou sem barra', async () => {
+  for (const de of ['https://moodpost.com.br/blog/antigo', 'https://moodpost.com.br/blog/antigo/', 'https://moodpost.com.br/blog/antigo?a=1']) {
+    const r = await pedirEstatico(de);
+    assert.equal(r.status, 301, de);
+    assert.match(r.headers.get('location')!, /^\/blog\/novo\/(\?a=1)?$/, de);
+  }
+});
+
+test('só vira 301 o 307 para o próprio site, e só em GET e HEAD', async () => {
+  assert.equal((await pedirEstatico('https://moodpost.com.br/fora')).status, 307);
+  assert.equal((await pedirEstatico('https://moodpost.com.br/blog', { method: 'POST' })).status, 307);
+});
+
+test('no workers.dev o 301 do endereço sem barra também leva o noindex', async () => {
+  const r = await pedirEstatico('https://moodpost-site.moodpost-site.workers.dev/blog/organizar?a=1');
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), '/blog/organizar/?a=1');
+  assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const ok = await pedirEstatico('https://moodpost-site.moodpost-site.workers.dev/blog/organizar/');
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('x-robots-tag'), 'noindex, nofollow');
 });

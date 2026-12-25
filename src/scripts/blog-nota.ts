@@ -1,12 +1,12 @@
 // A nota "No Moodpost" (docs/blog-visual.md). O Moodpost envia um parágrafo comum, que começa com "No Moodpost:"
-// (em negrito ou não); aqui ele vira um `aside` ligado ao parágrafo de cima. Só vale parágrafo solto: dentro de
+// ou "No Moodpost," (em negrito ou não); aqui ele vira um `aside` ligado ao parágrafo de cima. Só vale parágrafo solto: dentro de
 // lista ou citação, fica como está.
 
 export const NOME_DA_NOTA = 'No Moodpost';
 /** o começo do parágrafo no texto já sem marcação */
-const COMECO = /^\s*No Moodpost\s*:\s*/;
+const COMECO = /^\s*No Moodpost\s*[:,]\s*/;
 /** o mesmo, no Markdown, com ou sem negrito e itálico em volta */
-const COMECO_NO_MARKDOWN = /^ {0,3}[*_]{0,3}No Moodpost\s*[*_]{0,3}\s*:/;
+const COMECO_NO_MARKDOWN = /^ {0,3}[*_]{0,3}No Moodpost\s*[*_]{0,3}\s*[:,]/;
 
 /** Os blocos do Markdown, fora dos blocos de código. Um título também encerra o bloco. */
 function blocos(markdown: string): string[] {
@@ -68,6 +68,32 @@ function semOComeco(nos: No[], n: number): No[] {
   return andar(nos);
 }
 
+/**
+ * A primeira letra do texto da nota em maiúscula ("é" vira "É"), mesmo dentro de negrito, itálico ou link. Só muda
+ * quando o texto começa por uma letra, e nunca dentro de código. Muda os nós que recebe (são cópias de `semOComeco`).
+ */
+export function maiusculaNoComeco(nos: No[]): No[] {
+  const achar = (lista: No[]): 'feito' | 'parar' | null => {
+    for (const no of lista) {
+      if (no.type === 'text') {
+        if (!no.value) continue;
+        const primeira = String.fromCodePoint(no.value.codePointAt(0)!);
+        if (/^\p{L}$/u.test(primeira)) no.value = primeira.toLocaleUpperCase('pt-BR') + no.value.slice(primeira.length);
+        return 'feito';
+      }
+      if (no.type !== 'element') continue;
+      if (no.tagName === 'code') return 'parar';
+      // um elemento sem filhos (uma imagem, uma quebra) já é o começo: o texto não começa por letra
+      if (!no.children?.length) return 'parar';
+      const r = achar(no.children);
+      if (r) return r;
+    }
+    return null;
+  };
+  achar(nos);
+  return nos;
+}
+
 function aside(conteudo: No[], ligada: boolean): No {
   return el('aside', { className: ligada ? ['nota'] : ['nota', 'solta'], ariaLabel: NOME_DA_NOTA }, [
     ...(ligada ? [desenho(FIO_DA_MARGEM), desenho(FIO_DE_BAIXO)] : []),
@@ -86,7 +112,7 @@ export const hastNota = {
     let anterior: No | null = null;
     for (const no of elementos) {
       const inicio = no.tagName === 'p' ? COMECO.exec(ctx.textContent(no)) : null;
-      const conteudo = inicio ? semOComeco([...(no.children ?? [])], inicio[0].length) : [];
+      const conteudo = inicio ? maiusculaNoComeco(semOComeco([...(no.children ?? [])], inicio[0].length)) : [];
       if (!inicio || conteudo.length === 0) {
         ancora = null;
         anterior = no;

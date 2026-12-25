@@ -6,6 +6,9 @@
 //   2. Os artigos do blog tirados do ar: o endereço antigo responde 301 para o de outro artigo, pelo arquivo de
 //      `moodpost.json` (`redirectsFile`). O `_redirects` da Cloudflare não vale para o que o código do Worker atende
 //      (diz a documentação), então o 301 é feito aqui, onde o teste vale em qualquer lugar.
+//   3. O endereço sem barra final (`/blog/artigo`): os arquivos estáticos da Cloudflare (`html_handling`) respondem
+//      307 para o endereço com barra, e para a busca tem de ser 301. Quando o ASSETS responde 307 para um endereço do
+//      próprio site, o Worker devolve 301 com o mesmo `location`, mantendo a query (em GET e HEAD, no site inteiro).
 // Nenhuma rota nem domínio é configurado aqui.
 import redirecionamentosDoBlog from './data/blog-redirects.json' with { type: 'json' };
 // O caminho acima tem de ser o `redirectsFile` de `moodpost.json` (um teste confere: ARQUIVO_DE_REDIRECIONAMENTOS).
@@ -24,6 +27,26 @@ export function ehEnderecoDeTeste(host: string): boolean {
   return host.toLowerCase().replace(/:\d+$/, '').endsWith('.workers.dev');
 }
 
+/**
+ * O 307 que os arquivos estáticos dão ao endereço sem barra (ou com `index.html` no fim) vira 301, com o mesmo
+ * destino e a query do pedido. Só vale para um destino do próprio site; qualquer outra resposta passa como está.
+ */
+export function permanente(resposta: Response, url: URL, metodo: string): Response {
+  if (resposta.status !== 307 || (metodo !== 'GET' && metodo !== 'HEAD')) return resposta;
+  const location = resposta.headers.get('location');
+  if (!location) return resposta;
+  let destino: URL;
+  try {
+    destino = new URL(location, url);
+  } catch {
+    return resposta;
+  }
+  if (destino.origin !== url.origin) return resposta;
+  const headers = new Headers(resposta.headers);
+  headers.set('location', `${destino.pathname}${destino.search || url.search}${destino.hash}`);
+  return new Response(null, { status: 301, headers });
+}
+
 export function criarWorker(redirecionamentos: Redirecionamentos) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
@@ -39,14 +62,14 @@ export function criarWorker(redirecionamentos: Redirecionamentos) {
         }
       }
 
-      if (!teste) return env.ASSETS.fetch(request);
+      if (!teste) return permanente(await env.ASSETS.fetch(request), url, request.method);
 
       if (url.pathname === '/robots.txt') {
         return new Response(request.method === 'HEAD' ? null : ROBOTS_DE_TESTE, {
           headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': NOINDEX },
         });
       }
-      const resposta = await env.ASSETS.fetch(request);
+      const resposta = permanente(await env.ASSETS.fetch(request), url, request.method);
       const copia = new Response(resposta.body, resposta);
       copia.headers.set('x-robots-tag', NOINDEX);
       return copia;

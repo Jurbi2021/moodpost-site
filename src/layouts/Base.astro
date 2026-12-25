@@ -6,6 +6,8 @@ import AvisoCookies from '../components/AvisoCookies.astro';
 
 interface Props {
   title: string;
+  /** o título do card das redes (`og:title` e `twitter:title`); sem ele, vale o `title`. Os artigos usam os dois. */
+  shareTitle?: string;
   description: string;
   /** só a 404: o `noindex` das outras páginas, no endereço de teste, vem do Worker (src/worker.ts) */
   noindex?: boolean;
@@ -14,7 +16,8 @@ interface Props {
   /** a imagem de compartilhamento da própria página (a capa do artigo); sem ela, vale o `og.png` do site */
   ogImage?: { url: string; alt: string; width: number; height: number };
 }
-const { title, description, noindex = false, ogType = 'website', ogImage } = Astro.props;
+const { title, shareTitle, description, noindex = false, ogType = 'website', ogImage } = Astro.props;
+const tituloDoCard = shareTitle ?? title;
 
 // O endereço de verdade da página (o canonical e o og:url apontam sempre para o domínio, mesmo vistos no
 // workers.dev). A 404 não tem canonical.
@@ -44,7 +47,7 @@ const temIconeApple = existsSync('public/apple-touch-icon.png');
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Moodpost" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={tituloDoCard} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={endereco} />}
     {imagemOg && <meta property="og:image" content={imagemOg} />}
@@ -52,7 +55,7 @@ const temIconeApple = existsSync('public/apple-touch-icon.png');
     {imagemOg && <meta property="og:image:height" content={alturaOg} />}
     {imagemOg && <meta property="og:image:alt" content={altOg} />}
     <meta name="twitter:card" content={imagemOg ? 'summary_large_image' : 'summary'} />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={tituloDoCard} />
     <meta name="twitter:description" content={description} />
     {imagemOg && <meta name="twitter:image" content={imagemOg} />}
     {imagemOg && <meta name="twitter:image:alt" content={altOg} />}

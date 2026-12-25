@@ -268,7 +268,7 @@ test('resumo longo: o build do site inteiro passa, o texto vai ao ar inteiro e a
   const r = montar('resumo-longo');
   assert.equal(r.ok, true, r.log);
   const h = ler(r.saida, 'blog/resumo-longo/index.html');
-  assert.match(h, /<title>(Um título bem longo ?)+ \| Moodpost<\/title>/);
+  assert.match(h, /<title>(Um título bem longo ?)+ \| Entre nós<\/title>/);
   const descricao = /<meta name="description" content="([^"]*)"/.exec(h)![1];
   assert.ok(descricao.length > 300, `a descrição de ${descricao.length} caracteres vai inteira`);
   assert.ok(/<h1>(Um título bem longo ?)+<\/h1>/.test(h));
@@ -357,6 +357,25 @@ test('coverAlt sem cover é erro (e derruba o build)', () => {
     assert.match(ler(r.saida, 'privacidade/index.html'), /<link rel="canonical" href="https:\/\/moodpost\.com\.br\/privacidade\/">/);
     assert.doesNotMatch(ler(r.saida, '404.html'), /rel="canonical"/);
     for (const f of ['index.html', 'privacidade/index.html']) assert.ok(ler(r.saida, f).includes(gaId), f);
+  });
+
+  test('blog vazio: a página inicial do site declara o WebSite e a Organization (JSON-LD), e só ela', () => {
+    const h = ler(r.saida, 'index.html');
+    const blocos = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(blocos.length, 1);
+    const j = JSON.parse(blocos[0][1]);
+    const [site, org] = j['@graph'];
+    assert.equal(site['@id'], 'https://moodpost.com.br/#website');
+    assert.equal(site.name, 'Moodpost');
+    assert.equal(org['@id'], 'https://moodpost.com.br/#organization');
+    assert.equal(org.logo.url, 'https://moodpost.com.br/apple-touch-icon.png');
+    assert.deepEqual(org.sameAs, [
+      'https://www.instagram.com/moodpost.oficial/',
+      'https://www.threads.com/@moodpost.oficial',
+      'https://www.linkedin.com/company/moodpost/',
+    ]);
+    assert.doesNotMatch(ler(r.saida, 'privacidade/index.html'), /application\/ld\+json/);
+    assert.doesNotMatch(h, /name="author"/);
   });
 }
 
@@ -518,7 +537,7 @@ test('vitrine: cada etiqueta tem o desenho dela e cada card, as duas portas', ()
 test('vitrine: cada categoria com artigo tem a sua página, só com os artigos dela', () => {
   const r = montar('vitrine');
   assert.equal(r.ok, true, r.log);
-  assert.match(ler(r.saida, 'blog/categoria/formatos/index.html'), /<title>Formatos \| Moodpost<\/title>/);
+  assert.match(ler(r.saida, 'blog/categoria/formatos/index.html'), /<title>Formatos \| Entre nós<\/title>/);
   const h = ler(r.saida, 'blog/categoria/formatos/index.html');
   assert.match(h, /<link rel="canonical" href="https:\/\/moodpost\.com\.br\/blog\/categoria\/formatos\/">/);
   assert.match(h, /<h1[^>]*>Formatos<\/h1>\s*<p[^>]*>Carrossel, vídeo, texto, imagem: qual usar e como montar\.<\/p>/);
@@ -561,3 +580,105 @@ test('vitrine: o mergulho é só das páginas do blog, e o artigo diz a cor de q
   assert.match(h, /<div class="progresso" aria-hidden="true"/);
   assert.doesNotMatch(h, /class="nota[^"]*espera/);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// títulos, seoTitle, autor, tom do texto e nota com vírgula (25/12/2026).
+// ---------------------------------------------------------------------------------------------------------------
+{
+  let r: ReturnType<typeof montar>;
+  before(() => {
+    r = montar('titulos');
+  });
+  const meta = (h: string, atributo: string, nome: string) => new RegExp(`<meta ${atributo}="${nome}" content="([^"]*)"`).exec(h)?.[1];
+  const ldDe = (h: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h)![1]);
+
+  test('títulos: o build passa, e a conferência só avisa das três notas (com vírgula e dois pontos), sem aviso de seoTitle', () => {
+    assert.equal(r.ok, true, r.log);
+    const c = conferirBlog(raiz, contrato, 'tests/blog/titulos');
+    assert.deepEqual(c.erros, []);
+    assert.equal(c.avisos.length, 1);
+    assert.match(c.avisos[0], /3 notas "No Moodpost"/);
+  });
+
+  test('títulos: com seoTitle, o <title> usa ele e o card das redes usa o título, os dois com "| Entre nós"', () => {
+    const h = ler(r.saida, 'blog/com-seo-title/index.html');
+    assert.match(h, /<title>Planilha de posts: como organizar o mês \| Entre nós<\/title>/);
+    const titulo = 'Por que a planilha trava quem cria sozinho e como organizar o mês | Entre nós';
+    assert.equal(meta(h, 'property', 'og:title'), titulo);
+    assert.equal(meta(h, 'name', 'twitter:title'), titulo);
+    // o h1, o JSON-LD, o RSS e a lista usam o título puro
+    assert.match(h, /<h1>Por que a planilha trava quem cria sozinho e como organizar o mês<\/h1>/);
+    const ld = ldDe(h);
+    assert.equal(ld.headline, 'Por que a planilha trava quem cria sozinho e como organizar o mês');
+    assert.equal(ld.publisher['@id'], 'https://moodpost.com.br/#organization');
+    assert.equal(ld.publisher.name, 'Moodpost');
+    assert.ok(ld.publisher.logo.url.endsWith('/apple-touch-icon.png'));
+    const rss = ler(r.saida, 'blog/rss.xml');
+    assert.match(rss, /<title>Por que a planilha trava quem cria sozinho e como organizar o mês<\/title>/);
+    assert.ok(!rss.includes('Planilha de posts:') && !rss.includes('| Entre nós'));
+    const lista = ler(r.saida, 'blog/index.html');
+    assert.ok(!lista.includes('Planilha de posts:'), 'a lista não usa o seoTitle');
+    assert.ok(!lista.includes('| Entre nós'), 'a lista usa o título puro');
+  });
+
+  test('títulos: sem seoTitle, o <title> e o card usam o título, com "| Entre nós"', () => {
+    const h = ler(r.saida, 'blog/sem-seo-title/index.html');
+    const titulo = 'Cinco formatos de post para testar em janeiro | Entre nós';
+    assert.ok(h.includes(`<title>${titulo}</title>`));
+    assert.equal(meta(h, 'property', 'og:title'), titulo);
+    assert.equal(meta(h, 'name', 'twitter:title'), titulo);
+  });
+
+  test('títulos: a categoria termina com "| Entre nós", e a página inicial do blog não muda', () => {
+    const cat = ler(r.saida, 'blog/categoria/formatos/index.html');
+    assert.match(cat, /<title>Formatos \| Entre nós<\/title>/);
+    assert.equal(meta(cat, 'property', 'og:title'), 'Formatos | Entre nós');
+    const inicio = ler(r.saida, 'blog/index.html');
+    assert.match(inicio, /<title>Blog Entre nós: conteúdo e planejamento \| Moodpost<\/title>/);
+    assert.equal(meta(inicio, 'property', 'og:title'), 'Blog Entre nós: conteúdo e planejamento | Moodpost');
+  });
+
+  test('autor: o <meta name="author"> só está nos artigos', () => {
+    for (const a of ['com-seo-title', 'sem-seo-title']) assert.match(ler(r.saida, `blog/${a}/index.html`), /<meta name="author" content="Jürgen">/);
+    for (const f of ['index.html', 'blog/index.html', 'blog/categoria/formatos/index.html', 'privacidade/index.html', 'blog/404.html']) {
+      assert.doesNotMatch(ler(r.saida, f), /name="author"/, f);
+    }
+  });
+
+  test('nota: a vírgula e os dois pontos viram nota, com a primeira letra maiúscula, e "No Moodpost você" fica comum', () => {
+    const c = corpo(ler(r.saida, 'blog/com-seo-title/index.html'));
+    const notas = [...c.matchAll(/<aside class="nota[^"]*" aria-label="No Moodpost">[\s\S]*?<p class="nota-texto">([\s\S]*?)<\/p><\/aside>/g)].map((m) => m[1]);
+    assert.equal(notas.length, 3);
+    assert.match(notas[0], /^É o planejamento de ideias que fica junto, com <strong>negrito<\/strong> dentro da nota e <code>código<\/code>\.$/);
+    assert.match(notas[1], /^O <a href="\/blog\/">mês<\/a> inteiro cabe num canvas\.$/);
+    assert.match(notas[2], /^Uma nota sem parágrafo antes fica sozinha\.$/);
+    assert.ok(!/No Moodpost[,:]/.test(c), 'o começo vira o título da nota');
+    assert.match(c, /<p>No Moodpost você agenda sem trocar de aba\.<\/p>/);
+    assert.match(c, /<div class="com-nota"><p>Um parágrafo comum[^<]*<strong>negrito<\/strong>[\s\S]*?<\/p><aside class="nota"/);
+    assert.match(c, /<aside class="nota solta"/);
+  });
+
+  test('tom do texto: o --text-reading vale no texto corrido, e não alcança a citação, a nota, o th nem o resto', () => {
+    const tokens = readFileSync(join(raiz, 'src/styles/tokens.css'), 'utf8');
+    assert.match(tokens.split('só do site, escrito à mão')[1] ?? '', /--text-reading: #CCCCD5;/, 'fica no bloco do fim, só do site');
+    assert.ok(!readFileSync(join(raiz, 'marca/tokens.json'), 'utf8').includes('text-reading'));
+    // o CSS que o build gerou
+    const pasta = join(r.saida, '_astro');
+    const css = readdirSync(pasta).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(pasta, f), 'utf8')).join('\n');
+    const seletoresCom = (cor: string) =>
+      [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => new RegExp(`(^|;)color:var\\(--${cor}\\)(;|$)`).test(m[2])).flatMap((m) => m[1].split(',').map((s) => s.trim()));
+    const comTom = seletoresCom('text-reading');
+    for (const dentro of ['.corpo>p', '.corpo>.com-nota>p', '.corpo>ul', '.corpo>ol', '.corpo td']) assert.ok(comTom.includes(dentro), dentro);
+    assert.equal(comTom.length, 5, comTom.join(' | '));
+    for (const s of seletoresCom('text')) {
+      // quem devolve o --text ao negrito e ao código é só o texto corrido: a citação e a nota ficam de fora
+      if (/strong|code/.test(s) && s.includes('.corpo')) assert.ok(comTom.some((t) => s.startsWith(t)), s);
+    }
+    assert.ok(seletoresCom('text-muted').includes('.corpo blockquote'), 'a citação continua em --text-muted');
+    assert.ok(seletoresCom('text-muted').includes('.nota .nota-texto'), 'a nota continua em --text-muted');
+    const c = corpo(ler(r.saida, 'blog/com-seo-title/index.html'));
+    assert.match(c, /<blockquote>\s*<p>Uma citação com <strong>negrito<\/strong> dentro e <code>código<\/code> também\.<\/p>\s*<\/blockquote>/);
+    assert.match(c, /<th>Coluna<\/th>/);
+    assert.match(c, /<td>célula com <strong>negrito<\/strong><\/td>/);
+  });
+}

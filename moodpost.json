@@ -11,5 +11,6 @@
     { "id": "gestao-de-perfis", "name": "Gestão de perfis" },
     { "id": "ferramentas", "name": "Ferramentas" },
     { "id": "novidades", "name": "Novidades" }
-  ]
+  ],
+  "optionalFields": ["seoTitle"]
 }

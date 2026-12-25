@@ -10,6 +10,8 @@ export interface Contrato {
   blogUrl: string;
   reserved: string[];
   categories: { id: string; name: string }[];
+  /** os campos opcionais do artigo que o site aceita além dos de sempre (25/12/2026); a chave é opcional */
+  optionalFields?: string[];
 }
 
 export const VERSAO_DO_CONTRATO = 1;
@@ -20,7 +22,7 @@ export const ENDERECO_MAX = 100;
  * Os tamanhos que o `conferir:blog` avisa quando passam. NÃO são erro do esquema: um resumo longo derrubaria o
  * build do site inteiro, e no Moodpost resumo longo é só aviso. O texto longo vai ao ar como está.
  */
-export const LIMITES_DE_TAMANHO = { title: 200, description: 300, coverAlt: 300 } as const;
+export const LIMITES_DE_TAMANHO = { title: 200, seoTitle: 50, description: 300, coverAlt: 300 } as const;
 
 /** Os campos de texto que passaram do tamanho recomendado, com o tamanho de cada um. */
 export function camposLongosDemais(dados: unknown): { campo: keyof typeof LIMITES_DE_TAMANHO; tamanho: number; limite: number }[] {
@@ -53,6 +55,9 @@ export function errosDoContrato(c: unknown): string[] {
   }
   if (!Array.isArray(o.reserved) || o.reserved.some((r) => typeof r !== 'string')) {
     erros.push('moodpost.json: "reserved" tem de ser uma lista de textos.');
+  }
+  if (o.optionalFields !== undefined && (!Array.isArray(o.optionalFields) || o.optionalFields.some((f) => typeof f !== 'string'))) {
+    erros.push('moodpost.json: "optionalFields" tem de ser uma lista de textos.');
   }
   if (!Array.isArray(o.categories) || o.categories.length === 0) {
     erros.push('moodpost.json: "categories" tem de ter ao menos uma categoria.');
@@ -124,6 +129,7 @@ export function criarEsquema(z: typeof import('astro/zod').z, contrato: Pick<Con
   return z
     .strictObject({
       title: z.string().trim().min(1, 'O título não pode ficar vazio.'),
+      seoTitle: z.string().trim().min(1, 'O título para a busca não pode ficar vazio.').optional(),
       description: z.string().trim().min(1).optional(),
       date: data,
       updated: data.optional(),

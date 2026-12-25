@@ -1,5 +1,6 @@
 // O SEO do blog: a descrição de reserva, o JSON-LD (BlogPosting) e o rss.xml. Sem biblioteca, como o sitemap.
 import { semNotas } from './blog-nota.ts';
+import { SITE } from './blog-marca.ts';
 
 const escaparXml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -47,15 +48,49 @@ export function montarBlogPosting(d: DadosDoJsonLd): string {
     mainEntityOfPage: { '@type': 'WebPage', '@id': d.endereco },
     inLanguage: 'pt-BR',
     author: { '@type': 'Person', name: d.autor.nome, url: d.autor.url },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Moodpost',
-      url: d.site,
-      logo: { '@type': 'ImageObject', url: new URL('/apple-touch-icon.png', d.site).href },
-    },
+    // o mesmo @id da Organization da página inicial, com o nome e o logo que os rich results pedem
+    publisher: organizacao(d.site),
   });
-  // Um título com `</script>` não pode fechar a tag: `<`, `>` e `&` viram escapes de JSON.
-  return json.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  return paraScript(json);
+}
+
+/** Um texto JSON dentro de `<script type="application/ld+json">`: `<`, `>` e `&` viram escapes de JSON, e um `</script>` não fecha a tag. */
+const paraScript = (json: string) =>
+  json.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
+/** A Organization do Moodpost. Sem `sameAs` no `publisher` do artigo, onde só o nome, o endereço e o logo importam. */
+function organizacao(site: string, perfis?: readonly string[]) {
+  return {
+    '@type': 'Organization',
+    '@id': new URL('/#organization', site).href,
+    name: SITE.nome,
+    url: new URL('/', site).href,
+    logo: { '@type': 'ImageObject', url: new URL(SITE.logo, site).href },
+    ...(perfis ? { sameAs: [...perfis] } : {}),
+  };
+}
+
+/**
+ * O JSON-LD da página inicial do site: o `WebSite` (o nome que o Google mostra) e a `Organization`, num grafo só.
+ * Os `@id` são os que o `publisher` dos artigos repete.
+ */
+export function montarJsonLdDoSite(site: string, perfis: readonly string[]): string {
+  return paraScript(
+    JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': new URL('/#website', site).href,
+          url: new URL('/', site).href,
+          name: SITE.nome,
+          inLanguage: 'pt-BR',
+          publisher: { '@id': new URL('/#organization', site).href },
+        },
+        organizacao(site, perfis),
+      ],
+    }),
+  );
 }
 
 export interface ItemDoRss {

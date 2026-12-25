@@ -1,4 +1,5 @@
-/* Gerado a partir de marca/tokens.json (só o tema escuro). A marca vem do app: não editar à mão. */
+/* O primeiro bloco é gerado a partir de marca/tokens.json (só o tema escuro). A marca vem do app: não editar à mão.
+   O bloco do fim é só do site, escrito à mão. */
 :root {
   color-scheme: dark;
   --bg: #0C0C0E;
@@ -83,3 +84,7 @@
   --space-10: 40px;
 }
 
+/* Só do site, e não vem de marca/tokens.json: o tom do texto corrido dos artigos do blog (docs/blog-visual.md, "O artigo"). */
+:root {
+  --text-reading: #CCCCD5;
+}

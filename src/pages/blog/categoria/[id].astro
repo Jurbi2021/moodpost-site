@@ -9,7 +9,7 @@ import Categorias from '../../../components/Categorias.astro';
 import ListaDeArtigos from '../../../components/ListaDeArtigos.astro';
 import '../../../styles/blog.css';
 import '../../../styles/blog-inicio.css';
-import { BLOG, aparenciaDaCategoria } from '../../../scripts/blog-marca.ts';
+import { BLOG, aparenciaDaCategoria, tituloNoBlog } from '../../../scripts/blog-marca.ts';
 import { listarArtigos, versoesDasCapas, categorias } from '../../../scripts/blog-colecao.ts';
 
 export async function getStaticPaths() {
@@ -25,7 +25,7 @@ const { frase } = aparenciaDaCategoria(id);
 const artigos = await listarArtigos();
 const daCategoria = artigos.filter((a) => a.data.category === id);
 ---
-<Base title={`${nome} | Moodpost`} description={frase ?? BLOG.descricao}>
+<Base title={tituloNoBlog(nome)} description={frase ?? BLOG.descricao}>
   <link slot="head" rel="alternate" type="application/rss+xml" title={BLOG.nomeDoRss} href="/blog/rss.xml" />
   <Mergulho slot="head" />
   <Cabecalho href="/" blog />

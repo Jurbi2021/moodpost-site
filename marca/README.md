@@ -9,6 +9,8 @@ Estes arquivos são cópias do repositório do app (`Jurbi2021/moodpost`, privad
 | `Moody.md` | `design/components/Moody.md` (o desenho do rosto, as expressões e a voz) | `95033ea` |
 | `design-system-do-app.md` | `design/README.md` | `95033ea` |
 
+**Só do site (25/12/2026):** o `--text-reading` (`#CCCCD5`, o tom do texto corrido dos artigos do blog) mora num bloco à parte, no fim de `src/styles/tokens.css`, escrito à mão. Ele não vem do `tokens.json` do app: ao regenerar o `tokens.css`, o bloco do fim tem de ser mantido.
+
 O que vale no site e o que não vale:
 
 - **Vale:** a marca (não recolorir, não girar, não pôr sobre fotos), as cores dos dois temas, a fonte Archivo, o desenho do Moody e a voz dele, e o tom de voz dos textos.

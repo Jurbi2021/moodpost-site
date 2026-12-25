@@ -102,3 +102,21 @@ test('aviso: mais de duas notas "No Moodpost" no mesmo artigo, sem erro', () => 
   assert.equal(r.avisos.length, 1);
   assert.match(r.avisos[0], /3 notas "No Moodpost"/);
 });
+
+test('seoTitle: até 50 caracteres passa, acima é só aviso, e vazio é erro', () => {
+  const com = (v: string) => rodar(montar({ a: artigo(`seoTitle: ${v}\n`) }));
+  assert.deepEqual(com('"Planejar posts"').avisos, []);
+  assert.deepEqual(com(`"${'x'.repeat(50)}"`).erros, []);
+  const longo = com(`"${'x'.repeat(51)}"`);
+  assert.deepEqual(longo.erros, []);
+  assert.equal(longo.avisos.length, 1);
+  assert.match(longo.avisos[0], /"seoTitle" tem 51 caracteres, e o recomendado é até 50/);
+  const vazio = com('""');
+  assert.equal(vazio.erros.length, 1);
+  assert.match(vazio.erros[0], /"seoTitle"/);
+});
+
+test('a nota com vírgula conta para o aviso de mais de duas', () => {
+  const nota = '\nNo Moodpost, uma nota.\n';
+  assert.equal(rodar(montar({ a: artigo() + nota + nota + nota })).avisos.length, 1);
+});

@@ -26,6 +26,16 @@ export const BLOG = {
   ],
 } as const;
 
+/** O fim do `<title>` dos artigos e das categorias: o nome do blog (desde 25/12/2026; antes, "| Moodpost"). */
+export const tituloNoBlog = (titulo: string) => `${titulo} | ${BLOG.nome}`;
+
+/** O Moodpost como organização, para o JSON-LD da página inicial do site e o `publisher` dos artigos. */
+export const SITE = {
+  endereco: 'https://moodpost.com.br/',
+  nome: 'Moodpost',
+  logo: '/apple-touch-icon.png',
+} as const;
+
 export interface AparenciaDaCategoria {
   /** o token da cor, sem o `--` */
   cor: string;

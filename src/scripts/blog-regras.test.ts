@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { z } from 'astro/zod';
 import { camposLongosDemais, formatarAtualizacao, criarEsquema, errosDoContrato, erroDeEndereco, formatarData, LIMITES_DE_TAMANHO, normalizarData, type Contrato } from './blog-regras.ts';
@@ -115,7 +116,7 @@ test('tamanho de título, descrição e coverAlt não é erro do esquema (resumo
 });
 
 test('os campos acima do recomendado viram aviso, com o tamanho de cada um', () => {
-  assert.deepEqual(LIMITES_DE_TAMANHO, { title: 200, description: 300, coverAlt: 300 });
+  assert.deepEqual(LIMITES_DE_TAMANHO, { title: 200, seoTitle: 50, description: 300, coverAlt: 300 });
   assert.deepEqual(camposLongosDemais({ title: 'a'.repeat(200), description: 'b'.repeat(300), coverAlt: 'c'.repeat(300) }), [], 'no limite não avisa');
   assert.deepEqual(camposLongosDemais({ title: 'a'.repeat(201), description: 'b'.repeat(320), coverAlt: 'c'.repeat(301) }), [
     { campo: 'title', tamanho: 201, limite: 200 },
@@ -132,4 +133,33 @@ test('o "Atualizado em" só leva o ano quando é outro ano, pelo calendário de 
   assert.equal(formatarAtualizacao(d('2027-01-02T12:00:00-03:00'), d('2026-12-30T12:00:00-03:00')), '2 de janeiro de 2027');
   // 31/12 às 23h em São Paulo já é 2027 em UTC
   assert.equal(formatarAtualizacao(d('2026-12-31T23:00:00-03:00'), d('2026-12-20T12:00:00-03:00')), '31 de dezembro');
+});
+
+test('o contrato: "optionalFields" é opcional, e só vale como lista de textos', () => {
+  const sem: Contrato = { ...contrato };
+  assert.deepEqual(errosDoContrato(sem), [], 'um contrato sem a chave continua válido');
+  assert.deepEqual(errosDoContrato({ ...sem, optionalFields: ['seoTitle'] }), []);
+  assert.deepEqual(errosDoContrato({ ...sem, optionalFields: [] }), []);
+  for (const ruim of ['seoTitle', { seoTitle: true }, [1], ['seoTitle', null], null]) {
+    assert.match(errosDoContrato({ ...sem, optionalFields: ruim }).join(), /optionalFields/, JSON.stringify(ruim));
+  }
+  // o contrato de verdade, do site
+  const real = JSON.parse(readFileSync(new URL('../../moodpost.json', import.meta.url), 'utf8'));
+  assert.equal(real.version, 1, 'a versão continua 1');
+  assert.deepEqual(real.optionalFields, ['seoTitle']);
+  assert.deepEqual(errosDoContrato(real), []);
+});
+
+test('o seoTitle é opcional, e vazio é erro como no title', () => {
+  assert.equal(esquema.safeParse(base).success, true);
+  assert.equal(esquema.safeParse({ ...base, seoTitle: 'Planejar posts' }).success, true);
+  assert.equal(esquema.safeParse({ ...base, seoTitle: '' }).success, false);
+  assert.equal(esquema.safeParse({ ...base, seoTitle: '   ' }).success, false);
+  assert.equal(esquema.safeParse({ ...base, seoTitle: 5 }).success, false);
+});
+
+test('o seoTitle acima de 50 caracteres só aparece como aviso do tamanho', () => {
+  assert.deepEqual(camposLongosDemais({ seoTitle: 'a'.repeat(50) }), []);
+  assert.deepEqual(camposLongosDemais({ seoTitle: 'a'.repeat(51) }), [{ campo: 'seoTitle', tamanho: 51, limite: 50 }]);
+  assert.equal(esquema.safeParse({ ...base, seoTitle: 'a'.repeat(120) }).success, true, 'não é erro do esquema');
 });

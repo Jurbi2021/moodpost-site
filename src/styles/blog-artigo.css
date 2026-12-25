@@ -238,6 +238,28 @@
 .corpo p {
   text-wrap: pretty;
 }
+/* O tom do texto corrido (--text-reading): os parágrafos soltos, as listas e as células de dados. Os seletores são
+   diretos de propósito: a citação (--text-muted) e a nota (que tem a cor dela) ficam de fora, e o negrito, o link e
+   o código voltam ao --text logo abaixo. O `th`, título da coluna, não entra. */
+.corpo > p,
+.corpo > .com-nota > p,
+.corpo > ul,
+.corpo > ol,
+.corpo td {
+  color: var(--text-reading);
+}
+.corpo > p strong,
+.corpo > .com-nota > p strong,
+.corpo > ul strong,
+.corpo > ol strong,
+.corpo td strong,
+.corpo > p code,
+.corpo > .com-nota > p code,
+.corpo > ul code,
+.corpo > ol code,
+.corpo td code {
+  color: var(--text);
+}
 .corpo h2,
 .corpo h3,
 .corpo h4 {

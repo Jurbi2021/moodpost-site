@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { descricaoDoTexto, montarBlogPosting, montarRss } from './blog-seo.ts';
+import { descricaoDoTexto, montarBlogPosting, montarJsonLdDoSite, montarRss } from './blog-seo.ts';
+import { BLOG, tituloNoBlog } from './blog-marca.ts';
 
 test('a descrição de reserva é o começo do texto, limpo da marcação', () => {
   const d = descricaoDoTexto('# Título\n\nO **Moodpost** é um [agendador](https://x.com) de posts. ![img](./a.png)\n\n- item\n\n```js\ncodigo()\n```\n');
@@ -28,6 +29,8 @@ test('o JSON-LD leva as duas datas e não deixa um título fechar o <script>', (
   assert.equal(j['@type'], 'BlogPosting');
   assert.deepEqual(j.author, { '@type': 'Person', name: 'Jürgen', url: 'https://www.linkedin.com/in/jurgen-bergallo/' });
   assert.equal(j.publisher.name, 'Moodpost');
+  assert.equal(j.publisher['@id'], 'https://moodpost.com.br/#organization');
+  assert.equal(j.publisher.logo.url, 'https://moodpost.com.br/apple-touch-icon.png');
   assert.equal(j.headline, 'Um </script><script>alert(1)</script> & "título"');
   assert.equal(j.datePublished, '2026-12-20T15:00:00.000Z');
   assert.equal(j.dateModified, '2026-12-21T15:00:00.000Z');
@@ -55,4 +58,36 @@ test('o RSS escapa o XML, ordena do mais novo e funciona sem artigos', () => {
   const vazio = montarRss(blog, []);
   assert.doesNotMatch(vazio, /<item>|lastBuildDate/);
   assert.match(vazio, /<\/channel>\s*<\/rss>/);
+});
+
+test('o fim do título dos artigos e das categorias é o nome do blog', () => {
+  assert.equal(tituloNoBlog('Cinco formatos de post'), 'Cinco formatos de post | Entre nós');
+  assert.ok(!tituloNoBlog('x').includes('Moodpost'));
+});
+
+test('o JSON-LD da página inicial tem o WebSite e a Organization, com os mesmos @id do publisher do artigo', () => {
+  const perfis = BLOG.redes.map((r) => r.url);
+  const texto = montarJsonLdDoSite('https://moodpost.com.br/', perfis);
+  assert.doesNotMatch(texto, /[<>&]/);
+  const j = JSON.parse(texto);
+  assert.equal(j['@context'], 'https://schema.org');
+  const [site, org] = j['@graph'];
+  assert.equal(site['@type'], 'WebSite');
+  assert.equal(site['@id'], 'https://moodpost.com.br/#website');
+  assert.equal(site.name, 'Moodpost');
+  assert.equal(site.url, 'https://moodpost.com.br/');
+  assert.deepEqual(site.publisher, { '@id': 'https://moodpost.com.br/#organization' });
+  assert.equal(org['@type'], 'Organization');
+  assert.equal(org['@id'], 'https://moodpost.com.br/#organization');
+  assert.equal(org.name, 'Moodpost');
+  assert.equal(org.url, 'https://moodpost.com.br/');
+  assert.equal(org.logo.url, 'https://moodpost.com.br/apple-touch-icon.png');
+  assert.deepEqual(org.sameAs, perfis);
+  assert.equal(perfis.length, 3);
+  const artigo = JSON.parse(
+    montarBlogPosting({ titulo: 't', descricao: 'd', endereco: 'https://moodpost.com.br/blog/a/', imagem: 'https://moodpost.com.br/i.png', publicado: new Date('2026-01-01T00:00:00Z'), site: 'https://moodpost.com.br/', autor: { nome: 'A', url: 'https://x.com/a' } }),
+  );
+  assert.equal(artigo.publisher['@id'], org['@id']);
+  assert.equal(artigo.publisher.name, org.name);
+  assert.deepEqual(artigo.publisher.logo, org.logo);
 });

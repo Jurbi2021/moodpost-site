@@ -12,6 +12,11 @@ import Publicado from '../components/cenas/Publicado.astro';
 import Numeros from '../components/cenas/Numeros.astro';
 import Fim from '../components/cenas/Fim.astro';
 import '../styles/cenas.css';
+import { BLOG } from '../scripts/blog-marca.ts';
+import { montarJsonLdDoSite } from '../scripts/blog-seo.ts';
+
+// O nome do site e a organização, para a busca (o WebSite e a Organization, com os perfis de blog-marca.ts).
+const jsonLd = montarJsonLdDoSite(String(Astro.site), BLOG.redes.map((r) => r.url));
 ---
 <Base
   title="Moodpost: planeje e agende seus posts num canvas"
@@ -20,6 +25,7 @@ import '../styles/cenas.css';
   <!-- A abertura toca uma vez ao carregar e a câmera usa a pista longa de cada seção. As classes
        nascem aqui, antes da primeira pintura, para a página não pular quando o script chegar; se o
        script não chegar, elas caem sozinhas (3 s a abertura, 5 s a câmera). -->
+  <script type="application/ld+json" slot="head" set:html={jsonLd}></script>
   <script is:inline slot="head">
     (function () {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

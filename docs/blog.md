@@ -147,6 +147,8 @@ Um endereço de `/blog/` que não existe responde **404 de verdade**, com a pág
 
 O `wrangler.jsonc` roda o Worker só nas páginas (é aí que ele faz os redirecionamentos), no `robots.txt`, no sitemap e no RSS (`run_worker_first` é uma lista, e a regra com `!` sempre ganha). O JS, o CSS, as imagens otimizadas em `/_astro/`, as fontes e as imagens da raiz são servidos direto, sem contar nos pedidos do Worker (o plano gratuito para em 100.000 por dia). O Worker só serve para pôr `noindex` no endereço de teste (`workers.dev`). Um teste (`src/wrangler.test.ts`) guarda essa lista.
 
+**O endereço sem barra final (25/12/2026).** Os arquivos estáticos da Cloudflare (`html_handling`) respondem 307 para o endereço com barra (`/blog/artigo` para `/blog/artigo/`) e tiram o `index.html` do fim. Para a busca, tem de ser 301. Quando o `ASSETS` responde 307 para um endereço do próprio site, o Worker devolve 301 com o mesmo `location`, mantendo a query (se o `ASSETS` a perder, o Worker a repõe). Vale para o site inteiro, em GET e HEAD; um 307 para fora do site e os outros métodos passam como estão, e o 404 continua 404. Um salto só: um endereço antigo sem barra, de artigo tirado do ar, já vai direto ao artigo novo com o 301 de "Artigos tirados do ar". No `workers.dev`, o `X-Robots-Tag` continua na resposta. Os links internos do site levam a barra final (a Política de privacidade, `/privacidade/`) para não passar pelo redirecionamento.
+
 ## Conferir um deploy
 
 O mesmo commit pode ter dois checks da Cloudflare, com o mesmo nome: o da prévia (do push na `desenvolvimento`) e o da `main`. Liste todos os checks do commit e olhe o da `main`, que é o que publica:

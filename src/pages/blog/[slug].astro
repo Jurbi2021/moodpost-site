@@ -14,7 +14,7 @@ import '../../styles/blog-artigo.css';
 import { listarArtigos, enderecoDoArtigo, descricaoDoArtigo, nomeDaCategoria, versoesDasCapas, type Artigo } from '../../scripts/blog-colecao.ts';
 import { formatarData, formatarAtualizacao, isoDaData } from '../../scripts/blog-regras.ts';
 import { tempoDeLeitura, continueLendo } from '../../scripts/blog-lista.ts';
-import { aparenciaDaCategoria, BLOG } from '../../scripts/blog-marca.ts';
+import { aparenciaDaCategoria, BLOG, tituloNoBlog } from '../../scripts/blog-marca.ts';
 import { montarBlogPosting } from '../../scripts/blog-seo.ts';
 import { nomeDaImagem, versaoDaImagem } from '../../scripts/blog-compartilhar.ts';
 
@@ -59,8 +59,9 @@ const jsonLd = montarBlogPosting({
   autor: BLOG.autor,
 });
 ---
-<Base title={`${data.title} | Moodpost`} description={descricao} ogType="article" ogImage={ogImage}>
+<Base title={tituloNoBlog(data.seoTitle ?? data.title)} shareTitle={tituloNoBlog(data.title)} description={descricao} ogType="article" ogImage={ogImage}>
   <Fragment slot="head">
+    <meta name="author" content={BLOG.autor.nome} />
     <meta property="article:published_time" content={isoDaData(data.date)} />
     {data.updated && <meta property="article:modified_time" content={isoDaData(data.updated)} />}
     <link rel="alternate" type="application/rss+xml" title={BLOG.nomeDoRss} href="/blog/rss.xml" />

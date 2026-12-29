@@ -12,7 +12,7 @@ import Publicado from '../components/cenas/Publicado.astro';
 import Numeros from '../components/cenas/Numeros.astro';
 import Fim from '../components/cenas/Fim.astro';
 import '../styles/cenas.css';
-import { BLOG } from '../scripts/blog-marca.ts';
+import { BLOG, SITE } from '../scripts/blog-marca.ts';
 import { montarJsonLdDoSite } from '../scripts/blog-seo.ts';
 
 // O nome do site e a organização, para a busca (o WebSite e a Organization, com os perfis de blog-marca.ts).
@@ -20,7 +20,7 @@ const jsonLd = montarJsonLdDoSite(String(Astro.site), BLOG.redes.map((r) => r.ur
 ---
 <Base
   title="Moodpost: planeje e agende seus posts num canvas"
-  description="Um canvas por mês para reunir mídias, textos e PDFs, receber artes do Figma e propostas da sua IA pelo MCP e agendar seus posts. Em breve."
+  description={SITE.descricao}
 >
   <!-- A abertura toca uma vez ao carregar e a câmera usa a pista longa de cada seção. As classes
        nascem aqui, antes da primeira pintura, para a página não pular quando o script chegar; se o

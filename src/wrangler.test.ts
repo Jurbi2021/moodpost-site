@@ -21,7 +21,7 @@ test('o run_worker_first é uma lista (e não "true")', () => {
 });
 
 test('o Worker roda nas páginas, no robots.txt, no sitemap e no RSS', () => {
-  for (const p of ['/', '/privacidade/', '/blog/', '/blog/um-artigo/', '/blog/rss.xml', '/robots.txt', '/sitemap.xml', '/404.html', '/nao-existe/']) {
+  for (const p of ['/', '/privacidade/', '/blog/', '/blog/um-artigo/', '/blog/rss.xml', '/blog/um-artigo/index.md', '/llms.txt', '/robots.txt', '/sitemap.xml', '/404.html', '/nao-existe/']) {
     assert.equal(rodaOWorker(p), true, p);
   }
 });

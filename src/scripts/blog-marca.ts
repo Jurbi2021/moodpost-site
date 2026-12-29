@@ -33,6 +33,8 @@ export const tituloNoBlog = (titulo: string) => `${titulo} | ${BLOG.nome}`;
 export const SITE = {
   endereco: 'https://moodpost.com.br/',
   nome: 'Moodpost',
+  /** a descrição da página inicial, também o resumo do `llms.txt` */
+  descricao: 'Um canvas por mês para reunir mídias, textos e PDFs, receber artes do Figma e propostas da sua IA pelo MCP e agendar seus posts. Em breve.',
   logo: '/apple-touch-icon.png',
 } as const;
 

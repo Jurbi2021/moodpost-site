@@ -182,3 +182,45 @@ test('no workers.dev o 301 do endereço sem barra também leva o noindex', async
   assert.equal(ok.status, 200);
   assert.equal(ok.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
+
+// ---- o artigo em Markdown ----
+const envMd = {
+  ASSETS: {
+    async fetch(r: Request) {
+      const p = new URL(r.url).pathname;
+      if (p === '/blog/um/index.md' || p === '/llms.txt') return new Response('# x', { headers: { 'content-type': 'application/octet-stream' } });
+      return new Response('não achou', { status: 404, headers: { 'content-type': 'text/html' } });
+    },
+  },
+};
+const pedirMd = (url: string, init?: RequestInit) => criarWorker({ antigo: 'um' }).fetch(new Request(url, { redirect: 'manual', ...init }), envMd);
+
+test('o .md que existe sai como text/markdown, com o canonical da página, em GET e HEAD', async () => {
+  for (const method of ['GET', 'HEAD']) {
+    const r = await pedirMd('https://moodpost.com.br/blog/um/index.md', { method });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('content-type'), 'text/markdown; charset=utf-8', method);
+    assert.equal(r.headers.get('link'), '<https://moodpost.com.br/blog/um/>; rel="canonical"', method);
+    assert.equal(r.headers.get('x-robots-tag'), null);
+  }
+});
+
+test('o .md que não existe (e o tirado do ar) continua 404 sem os cabeçalhos, e o 301 da página não muda', async () => {
+  for (const url of ['https://moodpost.com.br/blog/antigo/index.md', 'https://moodpost.com.br/blog/nada/index.md']) {
+    const r = await pedirMd(url);
+    assert.equal(r.status, 404, url);
+    assert.equal(r.headers.get('content-type'), 'text/html');
+    assert.equal(r.headers.get('link'), null);
+  }
+  const redir = await pedirMd('https://moodpost.com.br/blog/antigo/');
+  assert.equal(redir.status, 301);
+  assert.equal(redir.headers.get('location'), '/blog/um/');
+  assert.equal((await pedirMd('https://moodpost.com.br/blog/um/index.md', { method: 'POST' })).headers.get('link'), null);
+});
+
+test('no workers.dev o .md e o llms.txt saem com noindex, e o canonical aponta para o domínio', async () => {
+  const md = await pedirMd('https://x-moodpost-site.moodpost-site.workers.dev/blog/um/index.md');
+  assert.equal(md.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(md.headers.get('link'), '<https://moodpost.com.br/blog/um/>; rel="canonical"');
+  assert.equal((await pedirMd('https://x-moodpost-site.moodpost-site.workers.dev/llms.txt')).headers.get('x-robots-tag'), 'noindex, nofollow');
+});

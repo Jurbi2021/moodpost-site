@@ -24,6 +24,13 @@ export function descricaoDoTexto(markdown: string, max = 155): string {
   return `${(ultimoEspaco > max * 0.6 ? corte.slice(0, ultimoEspaco) : corte.slice(0, max)).replace(/[\s,.;:!?-]+$/, '')}…`;
 }
 
+/** O `llms.txt` (llmstxt.org): `# nome`, `> resumo` e uma seção com um link por artigo. */
+export function montarLlmsTxt(site: { nome: string; resumo: string; blog: string }, itens: { titulo: string; descricao: string; endereco: string }[]): string {
+  const emUmaLinha = (t: string) => t.replace(/\s+/g, ' ').trim().replace(/</g, '\\<');
+  const linhas = itens.map((i) => `- [${emUmaLinha(i.titulo).replace(/[[\]]/g, '\\$&')}](${i.endereco}): ${emUmaLinha(i.descricao)}`);
+  return `# ${site.nome}\n\n> ${site.resumo}\n${linhas.length ? `\n## Blog ${site.blog}\n\n${linhas.join('\n')}\n` : ''}`;
+}
+
 export interface DadosDoJsonLd {
   titulo: string;
   descricao: string;
@@ -100,12 +107,12 @@ export interface ItemDoRss {
   data: Date;
 }
 
-export function montarRss(blog: { titulo: string; descricao: string; endereco: string; feed: string }, itens: ItemDoRss[]): string {
+export function montarRss(blog: { titulo: string; descricao: string; endereco: string; feed: string; hub?: string }, itens: ItemDoRss[]): string {
   const ordenados = [...itens].sort((a, b) => b.data.getTime() - a.data.getTime());
   const ultimo = ordenados[0]?.data;
   const linhas = ordenados.map(
     (i) =>
       `    <item>\n      <title>${escaparXml(i.titulo)}</title>\n      <link>${escaparXml(i.endereco)}</link>\n      <guid isPermaLink="true">${escaparXml(i.endereco)}</guid>\n      <pubDate>${i.data.toUTCString()}</pubDate>\n      <description>${escaparXml(i.descricao)}</description>\n    </item>`,
   );
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${escaparXml(blog.titulo)}</title>\n    <link>${escaparXml(blog.endereco)}</link>\n    <description>${escaparXml(blog.descricao)}</description>\n    <language>pt-BR</language>\n${ultimo ? `    <lastBuildDate>${ultimo.toUTCString()}</lastBuildDate>\n` : ''}    <atom:link href="${escaparXml(blog.feed)}" rel="self" type="application/rss+xml" />\n${linhas.join('\n')}${linhas.length ? '\n' : ''}  </channel>\n</rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${escaparXml(blog.titulo)}</title>\n    <link>${escaparXml(blog.endereco)}</link>\n    <description>${escaparXml(blog.descricao)}</description>\n    <language>pt-BR</language>\n${ultimo ? `    <lastBuildDate>${ultimo.toUTCString()}</lastBuildDate>\n` : ''}    <atom:link href="${escaparXml(blog.feed)}" rel="self" type="application/rss+xml" />\n${blog.hub ? `    <atom:link rel="hub" href="${escaparXml(blog.hub)}" />\n` : ''}${linhas.join('\n')}${linhas.length ? '\n' : ''}  </channel>\n</rss>\n`;
 }

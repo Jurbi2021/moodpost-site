@@ -143,6 +143,18 @@ Um endereço de `/blog/` que não existe responde **404 de verdade**, com a pág
 - O feed é `/blog/rss.xml`.
 - Todos os endereços têm barra final (`trailingSlash: 'always'`).
 
+## Para agentes de IA e buscadores (29/12/2026)
+
+Tudo sai do build, e nada muda no visual, no contrato nem na pasta dos artigos.
+
+- **O artigo em Markdown**, em `/blog/<endereco>/index.md`: título, resumo, data de publicação e de atualização (no fuso de São Paulo), o endereço da página e o texto. O `moodpostId` não sai. O HTML do artigo aponta para ele com `<link rel="alternate" type="text/markdown">`.
+- **O que não sai na página não sai no `.md`.** A regra é a do `markdown-seguro.ts`, usada pelo `blog-md.ts` para anotar o que removeria; não há uma segunda lista. A definição de referência que não vira link também não sai.
+- **Endereços completos.** Os links que começam com `/` ganham o domínio. As imagens levam o arquivo que a página usa: o endpoint deixa uma marca, e a integração `markdownDoBlog` troca pelo nome do arquivo no fim do build. Se uma imagem não for achada, ou se duas com o mesmo nome (`a.png` e `a.jpg`) deixarem dúvida, **o build para** com a frase do que aconteceu. No `astro dev`, o caminho fica como foi escrito.
+- O Worker serve o `.md` que existe (200, GET e HEAD) como `text/markdown; charset=utf-8`, com `Link: <página>; rel="canonical"`, para não competir com a página na busca. Artigo tirado do ar não tem mais `.md` (404), e o 301 da página continua.
+- **`/llms.txt`** (llmstxt.org): o nome, a descrição da página inicial e a lista dos artigos com o link para o `.md`. Sem artigo, sem a seção.
+- O `robots.txt` declara `Content-Signal: search=yes, ai-input=yes, ai-train=yes` no grupo de todos. O RSS declara o hub `https://pubsubhubbub.appspot.com/`; o envio do aviso é outro passo, no app.
+- O `.md` e o `llms.txt` ficam fora do sitemap, e no `workers.dev` saem com `noindex`.
+
 ## O Worker e o endereço de teste
 
 O `wrangler.jsonc` roda o Worker só nas páginas (é aí que ele faz os redirecionamentos), no `robots.txt`, no sitemap e no RSS (`run_worker_first` é uma lista, e a regra com `!` sempre ganha). O JS, o CSS, as imagens otimizadas em `/_astro/`, as fontes e as imagens da raiz são servidos direto, sem contar nos pedidos do Worker (o plano gratuito para em 100.000 por dia). O Worker só serve para pôr `noindex` no endereço de teste (`workers.dev`). Um teste (`src/wrangler.test.ts`) guarda essa lista.

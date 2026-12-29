@@ -9,11 +9,15 @@
 //   3. O endereço sem barra final (`/blog/artigo`): os arquivos estáticos da Cloudflare (`html_handling`) respondem
 //      307 para o endereço com barra, e para a busca tem de ser 301. Quando o ASSETS responde 307 para um endereço do
 //      próprio site, o Worker devolve 301 com o mesmo `location`, mantendo a query (em GET e HEAD, no site inteiro).
+//   4. O artigo em Markdown (`/blog/<endereco>/index.md`): quando existe, sai como `text/markdown` em UTF-8, com o
+//      `Link: rel="canonical"` da página do artigo, para não competir com ela na busca.
 // Nenhuma rota nem domínio é configurado aqui.
 import redirecionamentosDoBlog from './data/blog-redirects.json' with { type: 'json' };
 // O caminho acima tem de ser o `redirectsFile` de `moodpost.json` (um teste confere: ARQUIVO_DE_REDIRECIONAMENTOS).
 // O Worker só pode exportar funções e o objeto padrão, por isso a constante mora em `scripts/blog-redirects.ts`.
 import { destinoDoRedirecionamento, type Redirecionamentos } from './scripts/blog-redirects.ts';
+
+import contrato from '../moodpost.json' with { type: 'json' };
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -47,6 +51,16 @@ export function permanente(resposta: Response, url: URL, metodo: string): Respon
   return new Response(null, { status: 301, headers });
 }
 
+/** Os cabeçalhos do `.md` que existe (200, em GET e HEAD). O 404 e o resto passam como estão. */
+export function cabecalhosDoMarkdown(resposta: Response, url: URL, metodo: string): Response {
+  const artigo = /^\/blog\/([a-z0-9-]+)\/index\.md$/.exec(url.pathname);
+  if (!artigo || resposta.status !== 200 || (metodo !== 'GET' && metodo !== 'HEAD')) return resposta;
+  const copia = new Response(resposta.body, resposta);
+  copia.headers.set('content-type', 'text/markdown; charset=utf-8');
+  copia.headers.set('link', `<${new URL(`${artigo[1]}/`, contrato.blogUrl).href}>; rel="canonical"`);
+  return copia;
+}
+
 export function criarWorker(redirecionamentos: Redirecionamentos) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
@@ -62,14 +76,14 @@ export function criarWorker(redirecionamentos: Redirecionamentos) {
         }
       }
 
-      if (!teste) return permanente(await env.ASSETS.fetch(request), url, request.method);
+      if (!teste) return cabecalhosDoMarkdown(permanente(await env.ASSETS.fetch(request), url, request.method), url, request.method);
 
       if (url.pathname === '/robots.txt') {
         return new Response(request.method === 'HEAD' ? null : ROBOTS_DE_TESTE, {
           headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': NOINDEX },
         });
       }
-      const resposta = permanente(await env.ASSETS.fetch(request), url, request.method);
+      const resposta = cabecalhosDoMarkdown(permanente(await env.ASSETS.fetch(request), url, request.method), url, request.method);
       const copia = new Response(resposta.body, resposta);
       copia.headers.set('x-robots-tag', NOINDEX);
       return copia;

@@ -682,3 +682,96 @@ test('vitrine: o mergulho é só das páginas do blog, e o artigo diz a cor de q
     assert.match(c, /<td>célula com <strong>negrito<\/strong><\/td>/);
   });
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// markdown: o artigo em .md para agentes, o llms.txt, o robots.txt e o hub do RSS (29/12/2026).
+// ---------------------------------------------------------------------------------------------------------------
+{
+  let r: ReturnType<typeof montar>;
+  before(() => {
+    r = montar('markdown');
+  });
+  const md = () => ler(r.saida, 'blog/com-tudo/index.md');
+  const pagina = () => ler(r.saida, 'blog/com-tudo/index.html');
+
+  test('markdown: cada artigo tem o index.md com título, resumo, datas e endereço, sem o moodpostId', () => {
+    assert.equal(r.ok, true, r.log);
+    assert.ok(existsSync(join(r.saida, 'blog/outro/index.md')));
+    const linhas = md().split('\n');
+    assert.equal(linhas[0], '# Um artigo \\</script> em Markdown');
+    assert.equal(linhas[2], '> Resumo com \\<b>html\\</b> no meio');
+    assert.ok(linhas.includes('- Publicado em: 2026-12-20T12:00:00-03:00'));
+    assert.ok(linhas.includes('- Atualizado em: 2026-12-22T09:00:00-03:00'));
+    assert.ok(linhas.includes('- Endereço: https://moodpost.com.br/blog/com-tudo/'));
+    assert.ok(!md().includes('segredo-123') && !md().includes('moodpostId'));
+    assert.ok(!ler(r.saida, 'blog/outro/index.md').includes('Atualizado em'));
+  });
+
+  test('markdown: o HTML aponta para o .md', () => {
+    assert.match(pagina(), /<link rel="alternate" type="text\/markdown" href="\/blog\/com-tudo\/index\.md">/);
+  });
+
+  test('markdown: o que a página remove o .md também remove, e o código fica como está', () => {
+    const fora = ['data-x', 'comentário', 'onclick', 'bloco cru', 'evil.example'];
+    const semCodigo = md().replace(/^```[\s\S]*?^```$/m, '');
+    const c = corpo(pagina());
+    for (const x of [...fora, 'javascript:']) {
+      assert.ok(!c.replace(/<pre[\s\S]*?<\/pre>/, '').includes(x), `página: ${x}`);
+      assert.ok(!semCodigo.includes(x), `.md: ${x}`);
+    }
+    // o texto de dentro do HTML em linha e do link recusado fica nos dois
+    for (const x of ['html cru', 'recusado']) {
+      assert.ok(c.includes(x), `página: ${x}`);
+      assert.ok(semCodigo.includes(x), `.md: ${x}`);
+    }
+    assert.ok(md().includes('<b>código</b> ![não é imagem](./nada.png) [x](javascript:alert(3))'));
+  });
+
+  test('markdown: os links do site vão com o endereço completo, e os de fora ficam iguais', () => {
+    assert.ok(md().includes('[**bom** link](https://moodpost.com.br/blog/outro/ "Outro")'));
+    assert.ok(md().includes('[fora](https://example.com/x)'));
+    assert.ok(md().includes('[ref]: https://moodpost.com.br/privacidade/'));
+    assert.ok(md().includes('Uma [referência][ref] do site'));
+  });
+
+  test('markdown: as imagens levam o arquivo que a página usa, achado pelo nome, mesmo repetida', () => {
+    const c = corpo(pagina());
+    const noHtml = (nome: string) => 'https://moodpost.com.br' + new RegExp(`src="(/_astro/${nome}\\.[^"]+)"`).exec(c)![1];
+    const usadas = [...md().replace(/^```[\s\S]*?^```$/m, '').matchAll(/!\[([^\]]*)\]\(([^)\s]+)/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(usadas, [
+      ['primeira vez', noHtml('foto')],
+      ['segunda vez', noHtml('foto')],
+      ['a capa', noHtml('capa')],
+    ]);
+    for (const [, url] of usadas) assert.ok(existsSync(join(r.saida, new URL(url).pathname)), url);
+    assert.ok(!md().includes('moodpost-img:'));
+  });
+
+  test('markdown: o llms.txt lista os artigos pelo .md, com o resumo que o site já diz', () => {
+    const t = ler(r.saida, 'llms.txt');
+    assert.match(t, /^# Moodpost\n\n> Um canvas por mês/);
+    assert.match(t, /\n## Blog Entre nós\n\n- \[Um artigo \\<\/script> em Markdown\]\(https:\/\/moodpost\.com\.br\/blog\/com-tudo\/index\.md\): Resumo/);
+    assert.ok(t.includes('(https://moodpost.com.br/blog/outro/index.md)'));
+    const descricao = /<meta name="description" content="([^"]*)"/.exec(ler(r.saida, 'index.html'))![1];
+    assert.ok(t.includes(`> ${descricao}\n`));
+  });
+
+  test('markdown: o robots.txt leva o Content-Signal no grupo de todos, e o RSS declara o hub', () => {
+    assert.match(ler(r.saida, 'robots.txt'), /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n/);
+    const rss = ler(r.saida, 'blog/rss.xml');
+    assert.match(rss, /<atom:link href="https:\/\/moodpost\.com\.br\/blog\/rss\.xml" rel="self" type="application\/rss\+xml" \/>\n    <atom:link rel="hub" href="https:\/\/pubsubhubbub\.appspot\.com\/" \/>/);
+  });
+
+  test('markdown: o sitemap não lista o .md nem o llms.txt', () => {
+    const s = ler(r.saida, 'sitemap.xml');
+    assert.ok(!s.includes('.md') && !s.includes('llms'));
+  });
+}
+
+test('markdown: sem artigo nenhum, o build passa, sem .md, e o llms.txt sai sem a seção do blog', () => {
+  const r = montar('vazio');
+  assert.equal(r.ok, true, r.log);
+  const t = ler(r.saida, 'llms.txt');
+  assert.match(t, /^# Moodpost\n\n> [^\n]+\n$/);
+  assert.ok(!readdirSync(join(r.saida, 'blog'), { recursive: true }).some((f) => String(f).endsWith('.md')));
+});

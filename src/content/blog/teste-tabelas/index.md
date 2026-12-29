@@ -18,7 +18,7 @@ Um parágrafo entre as tabelas, com **negrito** e um [link](/blog/).
 ## Três colunas
 
 | Formato | Para que serve | Esforço |
-| :--- | :---: | :--- |
+| :--- | :---: | ---: |
 | Carrossel | Explicar um assunto em partes, com uma imagem por passo | Médio |
 | **Vídeo curto** | Mostrar o [bastidor](/blog/) | Alto |
 | Texto | Opinião rápida | Baixo |

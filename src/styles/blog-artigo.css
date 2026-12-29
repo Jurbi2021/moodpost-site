@@ -348,8 +348,15 @@
   border-top: 1px solid var(--border);
 }
 /* A tabela enche a largura do texto, e a caixa em volta (blog-tabela.ts) desliza quando as colunas não cabem */
+/* A faixa na borda diz que há mais colunas daquele lado, sem JavaScript. A sombra fica presa à caixa (`scroll`), e a
+   capa na cor da página anda com o conteúdo (`local`): quando a rolagem chega à ponta, ela cobre a sombra. */
 .tabela {
   overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--bg), transparent) left / 48px 100% no-repeat local,
+    linear-gradient(to left, var(--bg), transparent) right / 48px 100% no-repeat local,
+    linear-gradient(to right, var(--surface-pressed), transparent) left / 24px 100% no-repeat scroll,
+    linear-gradient(to left, var(--surface-pressed), transparent) right / 24px 100% no-repeat scroll;
 }
 .corpo table {
   width: 100%;
@@ -364,6 +371,13 @@
   padding: 6px 10px;
   border-bottom: 1px solid var(--border);
   text-align: left;
+}
+/* a primeira coluna começa rente ao texto, e a última termina rente à borda */
+.corpo tr > :first-child {
+  padding-left: 0;
+}
+.corpo tr > :last-child {
+  padding-right: 0;
 }
 .corpo th {
   color: var(--text);

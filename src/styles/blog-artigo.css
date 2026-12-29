@@ -347,18 +347,30 @@
   border: 0;
   border-top: 1px solid var(--border);
 }
-.corpo table {
-  display: block;
-  max-width: 100%;
+/* A tabela enche a largura do texto, e a caixa em volta (blog-tabela.ts) desliza quando as colunas não cabem */
+.tabela {
   overflow-x: auto;
+}
+.corpo table {
+  width: 100%;
   border-collapse: collapse;
   font-size: 15px;
 }
+/* o alinhamento de cada coluna vem do Markdown, no `style` da célula, e vale mais que o daqui */
 .corpo th,
 .corpo td {
+  box-sizing: border-box;
+  min-width: 140px;
   padding: 6px 10px;
   border-bottom: 1px solid var(--border);
   text-align: left;
+}
+.corpo th {
+  color: var(--text);
+  font-weight: 500;
+}
+.corpo thead th {
+  border-bottom-color: var(--border-strong);
 }
 
 /* ---- A nota "No Moodpost" ----

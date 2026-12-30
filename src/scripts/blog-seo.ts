@@ -105,14 +105,17 @@ export interface ItemDoRss {
   descricao: string;
   endereco: string;
   data: Date;
+  atualizado?: Date;
 }
 
 export function montarRss(blog: { titulo: string; descricao: string; endereco: string; feed: string; hub?: string }, itens: ItemDoRss[]): string {
   const ordenados = [...itens].sort((a, b) => b.data.getTime() - a.data.getTime());
-  const ultimo = ordenados[0]?.data;
+  // a novidade mais recente, publicação ou atualização: é o que um leitor do feed (e o hub) olha para saber se mudou
+  const tempos = itens.map((i) => (i.atualizado ?? i.data).getTime()).concat(itens.map((i) => i.data.getTime()));
+  const ultimo = tempos.length ? new Date(Math.max(...tempos)) : undefined;
   const linhas = ordenados.map(
     (i) =>
-      `    <item>\n      <title>${escaparXml(i.titulo)}</title>\n      <link>${escaparXml(i.endereco)}</link>\n      <guid isPermaLink="true">${escaparXml(i.endereco)}</guid>\n      <pubDate>${i.data.toUTCString()}</pubDate>\n      <description>${escaparXml(i.descricao)}</description>\n    </item>`,
+      `    <item>\n      <title>${escaparXml(i.titulo)}</title>\n      <link>${escaparXml(i.endereco)}</link>\n      <guid isPermaLink="true">${escaparXml(i.endereco)}</guid>\n      <pubDate>${i.data.toUTCString()}</pubDate>\n${i.atualizado ? `      <atom:updated>${i.atualizado.toISOString()}</atom:updated>\n` : ''}      <description>${escaparXml(i.descricao)}</description>\n    </item>`,
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${escaparXml(blog.titulo)}</title>\n    <link>${escaparXml(blog.endereco)}</link>\n    <description>${escaparXml(blog.descricao)}</description>\n    <language>pt-BR</language>\n${ultimo ? `    <lastBuildDate>${ultimo.toUTCString()}</lastBuildDate>\n` : ''}    <atom:link href="${escaparXml(blog.feed)}" rel="self" type="application/rss+xml" />\n${blog.hub ? `    <atom:link rel="hub" href="${escaparXml(blog.hub)}" />\n` : ''}${linhas.join('\n')}${linhas.length ? '\n' : ''}  </channel>\n</rss>\n`;
 }

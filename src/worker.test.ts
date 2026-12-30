@@ -224,3 +224,14 @@ test('no workers.dev o .md e o llms.txt saem com noindex, e o canonical aponta p
   assert.equal(md.headers.get('link'), '<https://moodpost.com.br/blog/um/>; rel="canonical"');
   assert.equal((await pedirMd('https://x-moodpost-site.moodpost-site.workers.dev/llms.txt')).headers.get('x-robots-tag'), 'noindex, nofollow');
 });
+
+test('o llms.txt que existe ganha o charset, em GET e HEAD; o resto passa como está', async () => {
+  for (const method of ['GET', 'HEAD']) {
+    const r = await pedirMd('https://moodpost.com.br/llms.txt', { method });
+    assert.equal(r.headers.get('content-type'), 'text/plain; charset=utf-8', method);
+  }
+  assert.equal((await pedirMd('https://moodpost.com.br/llms.txt', { method: 'POST' })).headers.get('content-type'), 'application/octet-stream');
+  const env404 = { ASSETS: { fetch: async () => new Response('não', { status: 404, headers: { 'content-type': 'text/html' } }) } };
+  const r = await criarWorker({}).fetch(new Request('https://moodpost.com.br/llms.txt'), env404);
+  assert.equal(r.headers.get('content-type'), 'text/html');
+});

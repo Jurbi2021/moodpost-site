@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
       // só declarado: o aviso ao hub é enviado pelo app, noutro passo
       hub: HUB,
     },
-    artigos.map((a) => ({ titulo: a.data.title, descricao: descricaoDoArtigo(a), endereco: enderecoDoArtigo(a), data: a.data.date })),
+    artigos.map((a) => ({ titulo: a.data.title, descricao: descricaoDoArtigo(a), endereco: enderecoDoArtigo(a), data: a.data.date, atualizado: a.data.updated })),
   );
   return new Response(xml, { headers: { 'content-type': 'application/rss+xml; charset=utf-8' } });
 };

@@ -151,8 +151,8 @@ Tudo sai do build, e nada muda no visual, no contrato nem na pasta dos artigos.
 - **O que não sai na página não sai no `.md`.** A regra é a do `markdown-seguro.ts`, usada pelo `blog-md.ts` para anotar o que removeria; não há uma segunda lista. A definição de referência que não vira link também não sai.
 - **Endereços completos.** Os links que começam com `/` ganham o domínio. As imagens levam o arquivo que a página usa: o endpoint deixa uma marca, e a integração `markdownDoBlog` troca pelo nome do arquivo no fim do build. Se uma imagem não for achada, ou se duas com o mesmo nome (`a.png` e `a.jpg`) deixarem dúvida, **o build para** com a frase do que aconteceu. No `astro dev`, o caminho fica como foi escrito.
 - O Worker serve o `.md` que existe (200, GET e HEAD) como `text/markdown; charset=utf-8`, com `Link: <página>; rel="canonical"`, para não competir com a página na busca. Artigo tirado do ar não tem mais `.md` (404), e o 301 da página continua.
-- **`/llms.txt`** (llmstxt.org): o nome, a descrição da página inicial e a lista dos artigos com o link para o `.md`. Sem artigo, sem a seção.
-- O `robots.txt` declara `Content-Signal: search=yes, ai-input=yes, ai-train=yes` no grupo de todos. O RSS declara o hub `https://pubsubhubbub.appspot.com/`; o envio do aviso é outro passo, no app.
+- **`/llms.txt`** (llmstxt.org): o nome, a descrição da página inicial e a lista dos artigos com o link para o `.md`. Sem artigo, sem a seção. O Worker acrescenta o `charset=utf-8` (200, GET e HEAD).
+- O `robots.txt` declara `Content-Signal: search=yes, ai-input=yes, ai-train=yes` no grupo de todos. O RSS declara o hub `https://pubsubhubbub.appspot.com/`; o envio do aviso é outro passo, no app. Para um artigo atualizado aparecer no feed, o `<lastBuildDate>` é a data mais nova entre publicações e atualizações, e o item com `updated` leva `<atom:updated>`; o `pubDate`, o `guid` e a ordem não mudam.
 - O `.md` e o `llms.txt` ficam fora do sitemap, e no `workers.dev` saem com `noindex`.
 
 ## O Worker e o endereço de teste

@@ -61,6 +61,16 @@ export function cabecalhosDoMarkdown(resposta: Response, url: URL, metodo: strin
   return copia;
 }
 
+/** O `/llms.txt` que existe ganha o `charset`: sem ele, o navegador pode trocar os acentos. */
+export function cabecalhosDoLlms(resposta: Response, url: URL, metodo: string): Response {
+  if (url.pathname !== '/llms.txt' || resposta.status !== 200 || (metodo !== 'GET' && metodo !== 'HEAD')) return resposta;
+  const copia = new Response(resposta.body, resposta);
+  copia.headers.set('content-type', 'text/plain; charset=utf-8');
+  return copia;
+}
+
+const cabecalhosDeTexto = (resposta: Response, url: URL, metodo: string) => cabecalhosDoLlms(cabecalhosDoMarkdown(resposta, url, metodo), url, metodo);
+
 export function criarWorker(redirecionamentos: Redirecionamentos) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
@@ -76,14 +86,14 @@ export function criarWorker(redirecionamentos: Redirecionamentos) {
         }
       }
 
-      if (!teste) return cabecalhosDoMarkdown(permanente(await env.ASSETS.fetch(request), url, request.method), url, request.method);
+      if (!teste) return cabecalhosDeTexto(permanente(await env.ASSETS.fetch(request), url, request.method), url, request.method);
 
       if (url.pathname === '/robots.txt') {
         return new Response(request.method === 'HEAD' ? null : ROBOTS_DE_TESTE, {
           headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': NOINDEX },
         });
       }
-      const resposta = cabecalhosDoMarkdown(permanente(await env.ASSETS.fetch(request), url, request.method), url, request.method);
+      const resposta = cabecalhosDeTexto(permanente(await env.ASSETS.fetch(request), url, request.method), url, request.method);
       const copia = new Response(resposta.body, resposta);
       copia.headers.set('x-robots-tag', NOINDEX);
       return copia;

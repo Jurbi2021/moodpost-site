@@ -60,6 +60,23 @@ test('o RSS escapa o XML, ordena do mais novo e funciona sem artigos', () => {
   assert.match(vazio, /<\/channel>\s*<\/rss>/);
 });
 
+test('um artigo antigo atualizado muda o lastBuildDate e não muda de lugar; sem updated, o item sai como antes', () => {
+  const blog = { titulo: 't', descricao: 'd', endereco: 'https://x.com/blog/', feed: 'https://x.com/blog/rss.xml' };
+  const velho = { titulo: 'Velho', descricao: 'a', endereco: 'https://x.com/blog/velho/', data: new Date('2026-01-01T12:00:00Z') };
+  const novo = { titulo: 'Novo', descricao: 'b', endereco: 'https://x.com/blog/novo/', data: new Date('2026-02-01T12:00:00Z') };
+  const antes = montarRss(blog, [velho, novo]);
+  assert.match(antes, /<lastBuildDate>Sun, 01 Feb 2026 12:00:00 GMT<\/lastBuildDate>/);
+  assert.doesNotMatch(antes, /atom:updated/);
+
+  const depois = montarRss(blog, [{ ...velho, atualizado: new Date('2026-03-05T09:47:17-03:00') }, novo]);
+  assert.match(depois, /<lastBuildDate>Thu, 05 Mar 2026 12:47:17 GMT<\/lastBuildDate>/);
+  assert.match(depois, /<pubDate>Thu, 01 Jan 2026 12:00:00 GMT<\/pubDate>\n      <atom:updated>2026-03-05T12:47:17\.000Z<\/atom:updated>/);
+  assert.equal(depois.match(/atom:updated>/g)?.length, 2, 'só o item atualizado');
+  // a ordem, o guid e o pubDate não mudam: tirando a linha nova e o lastBuildDate, o feed é o mesmo
+  const semNovidade = (x: string) => x.replace(/ *<atom:updated>.*\n/, '').replace(/<lastBuildDate>.*<\/lastBuildDate>/, '');
+  assert.equal(semNovidade(depois), semNovidade(antes));
+});
+
 test('o fim do título dos artigos e das categorias é o nome do blog', () => {
   assert.equal(tituloNoBlog('Cinco formatos de post'), 'Cinco formatos de post | Entre nós');
   assert.ok(!tituloNoBlog('x').includes('Moodpost'));

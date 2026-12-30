@@ -1,10 +1,10 @@
 // Os testes do blog que montam o site de verdade: cada cenário de `tests/blog/<cenario>/` vira um build do Astro
 // (BLOG_PASTA troca a pasta dos artigos) e o HTML gerado é conferido. Os artigos de teste NUNCA ficam em
 // `src/content/blog/`. Rode com `npm run teste:blog`.
-import { test, before } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -765,6 +765,59 @@ test('vitrine: o mergulho é só das páginas do blog, e o artigo diz a cor de q
   test('markdown: o sitemap não lista o .md nem o llms.txt', () => {
     const s = ler(r.saida, 'sitemap.xml');
     assert.ok(!s.includes('.md') && !s.includes('llms'));
+  });
+}
+
+// As imagens que o Vite junta num arquivo só (mesmos bytes, nomes diferentes) e uma que não dá para achar.
+{
+  const pasta = 'tests/blog/.imagens-repetidas';
+  let r: ReturnType<typeof montar>;
+  before(async () => {
+    const escrever = async (artigo: string, imagens: Record<string, string>, capa: string | null, texto: string) => {
+      const dir = join(raiz, pasta, artigo);
+      mkdirSync(dir, { recursive: true });
+      for (const [nome, cor] of Object.entries(imagens)) {
+        const imagem = sharp({ create: { width: 40, height: 30, channels: 3, background: cor } });
+        await (nome.endsWith('.png') ? imagem.png() : imagem.jpeg()).toFile(join(dir, nome));
+      }
+      writeFileSync(join(dir, 'index.md'), `---\ntitle: "${artigo}"\ndate: 2026-12-20\ncategory: novidades\n${capa ? `cover: ./${capa}\ncoverAlt: c\n` : ''}---\n${texto}\n`);
+    };
+    rmSync(join(raiz, pasta), { recursive: true, force: true });
+    await escrever('capa-no-texto', { 'capa.jpg': '#112233', '2-aa.jpg': '#112233' }, 'capa.jpg', '![no texto](./2-aa.jpg)');
+    await escrever('duas-vezes', { '2-bb.jpg': '#223344', '3-cc.jpg': '#223344' }, null, '![um](./2-bb.jpg)\n\n![dois](./3-cc.jpg)');
+    await escrever('antigo', { 'velha.jpg': '#334455' }, null, '![do antigo](./velha.jpg)');
+    await escrever('novo', { 'nova.jpg': '#334455' }, 'nova.jpg', '![do novo](./nova.jpg)');
+    await escrever('impossivel', { 'a.png': '#445566', 'a.jpg': '#556677' }, null, 'Antes.\n\n![a do png](./a.png)\n\n![a do jpg](./a.jpg)');
+    r = montar('.imagens-repetidas');
+  });
+  after(() => rmSync(join(raiz, pasta), { recursive: true, force: true }));
+
+  const conferir = (artigo: string, descricoes: string[]) => {
+    const md = ler(r.saida, `blog/${artigo}/index.md`);
+    const usadas = [...md.matchAll(/!\[([^\]]*)\]\(([^)\s]+)/g)];
+    assert.deepEqual(usadas.map((m) => m[1]), descricoes, md);
+    const noHtml = corpo(ler(r.saida, `blog/${artigo}/index.html`));
+    for (const [, , url] of usadas) {
+      const caminho = new URL(url).pathname;
+      assert.ok(noHtml.includes(`src="${caminho}"`) && existsSync(join(r.saida, caminho)), url);
+    }
+    assert.ok(!md.includes('moodpost-img:'));
+  };
+
+  test('imagens repetidas: capa e texto, duas vezes no texto e em dois artigos saem com o arquivo certo', () => {
+    assert.equal(r.ok, true, r.log);
+    conferir('capa-no-texto', ['no texto']);
+    conferir('duas-vezes', ['um', 'dois']);
+    conferir('antigo', ['do antigo']);
+    conferir('novo', ['do novo']);
+  });
+
+  test('imagens repetidas: a que não dá para achar sai só com a descrição, o build passa e avisa', () => {
+    const md = ler(r.saida, 'blog/impossivel/index.md');
+    assert.match(md, /Antes\.\n\na do png\n\na do jpg\n$/);
+    assert.ok(!md.includes('moodpost-img:'));
+    assert.match(r.log, /AVISO \/blog\/impossivel\/index\.md saiu sem a imagem \.\/a\.png/);
+    for (const f of ['blog/impossivel/index.html', 'blog/antigo/index.html', 'blog/index.html', 'llms.txt', 'sitemap.xml']) assert.ok(existsSync(join(r.saida, f)), f);
   });
 }
 

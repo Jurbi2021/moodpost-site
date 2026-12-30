@@ -1,6 +1,7 @@
 // O artigo em Markdown, para agentes de IA (docs/blog.md, "O artigo em Markdown"). O texto é o que o dono escreveu,
 // menos o que a página também não mostra: a regra é a do `markdown-seguro.ts` (o mesmo plugin, aqui só anotando o que
 // sairia), e não há uma segunda lista. Os links do site ganham o endereço completo.
+import { posix } from 'node:path';
 import { markdownToMdast } from 'satteri';
 import { mdastSeguro } from './markdown-seguro.ts';
 
@@ -84,6 +85,16 @@ export function filtrarMarkdown(markdown: string, site: string, imagem: (url: st
   return escrever({ ...raiz, position: { start: { offset: 0 }, end: { offset: markdown.length } } }).trim();
 }
 
+/** Um erro ao montar o `.md` ou o `llms.txt` nunca para o build: avisa no log e sai o que der (`reserva`). */
+export function semParar<T>(onde: string, montar: () => T, reserva: () => T): T {
+  try {
+    return montar();
+  } catch (erro) {
+    console.log(`AVISO ${onde}: ${(erro as Error).message}`);
+    return reserva();
+  }
+}
+
 export interface DadosDoMarkdown {
   titulo: string;
   resumo: string;
@@ -115,27 +126,64 @@ export function montarMarkdownDoArtigo(d: DadosDoMarkdown): string {
   ].join('\n');
 }
 
+/** A imagem marcada inteira: `![alt](moodpost-img:<caminho> "título")`. */
+const IMAGEM_MARCADA = new RegExp(`!\\[((?:\\\\[\\s\\S]|[^\\]\\\\])*)\\]\\(${MARCA_DA_IMAGEM}([A-Za-z0-9_.!~*'()%-]+)(?: "(?:\\\\.|[^"\\\\])*")?\\)`, 'g');
+const nomeSemExtensao = (caminho: string) => caminho.split('/').pop()!.replace(/\.[^.]+$/, '');
+const semPonto = (caminho: string) => posix.normalize(caminho);
+
+export interface ImagensDoBlog {
+  /** a pasta do artigo, o endereço dele */
+  artigo: string;
+  /** cada arquivo das pastas dos artigos (`<artigo>/<arquivo>`) e o sha256 do conteúdo */
+  arquivos: Map<string, string>;
+}
+
+/** A imagem sem arquivo: fica só a descrição. */
+const soADescricao = (_tudo: string, alt: string) => alt;
+export const semImagensMarcadas = (markdown: string) => markdown.replace(IMAGEM_MARCADA, soADescricao);
+
 /**
- * Troca cada imagem marcada pelo arquivo que a página usa, achado pelo nome (`/_astro/<nome>.<hash>.<ext>`) nas
- * `<img>` do texto do artigo. Para com um erro claro se alguma ficar sem arquivo ou se o nome levar a dois.
+ * Troca cada imagem marcada pelo arquivo que a página usa, achado nas `<img>` do texto do artigo pelo nome
+ * (`/_astro/<nome>.<hash>.<ext>`). O Vite junta arquivos de conteúdo igual num só, com o nome de um deles, e por isso
+ * vale também o nome de qualquer arquivo dos artigos com os mesmos bytes. Se a imagem não for achada, ou houver
+ * dúvida entre duas, o `.md` sai só com a descrição dela e `avisar` diz qual foi: o build nunca para por isso.
  */
-export function trocarImagens(markdown: string, html: string, site: string, onde: string): string {
+export function trocarImagens(markdown: string, html: string, site: string, imagens: ImagensDoBlog, avisar: (frase: string) => void): string {
   const corpo = /<div class="corpo">([\s\S]*?)<\/div><\/article>/.exec(html)?.[1] ?? '';
   const enderecos = [...corpo.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
-  return markdown.replace(new RegExp(`${MARCA_DA_IMAGEM}([A-Za-z0-9_.!~*'()%-]+?)(?=\\)| ")`, 'g'), (_m, codigo: string) => {
-    const caminho = decodeURIComponent(codigo);
-    const nome = caminho.split('/').pop()!.replace(/\.[^.]+$/, '');
-    const achados = enderecos.filter((src) => {
+  const sha = (caminho: string) => imagens.arquivos.get(semPonto(`${imagens.artigo}/${caminho}`));
+  const usadas = [...markdown.matchAll(IMAGEM_MARCADA)].map((m) => decodeURIComponent(m[2]));
+
+  /** os arquivos gerados com um destes nomes, um por conteúdo */
+  const achar = (nomes: Set<string>) => {
+    const porConteudo = new Map<string, string>();
+    for (const src of enderecos) {
       const arquivo = decodeURIComponent(src.split('?')[0].split('/').pop()!);
-      return arquivo.startsWith(`${nome}.`) && /^[^.]+\.[a-z0-9]+$/i.test(arquivo.slice(nome.length + 1));
-    });
-    // o mesmo arquivo pode sair em mais de um tamanho: o que vale é o hash do conteúdo (antes do `_`)
-    const conteudos = new Set(achados.map((src) => src.split('/').pop()!.slice(nome.length).split(/[_.]/)[1]));
-    if (conteudos.size !== 1) {
-      throw new Error(
-        `${onde}: ${conteudos.size ? `há duas imagens chamadas "${nome}" (mude o nome de uma)` : `a imagem ${caminho} não apareceu na página`}, e o .md ficaria com um caminho errado.`,
-      );
+      for (const nome of nomes) {
+        const resto = arquivo.startsWith(`${nome}.`) ? arquivo.slice(nome.length + 1) : '';
+        // o mesmo arquivo pode sair em mais de um tamanho: o que vale é o hash do conteúdo (antes do `_`)
+        if (/^[^.]+\.[a-z0-9]+$/i.test(resto)) porConteudo.set(`${nome}.${resto.split(/[_.]/)[0]}`, porConteudo.get(`${nome}.${resto.split(/[_.]/)[0]}`) ?? src);
+      }
     }
-    return new URL(achados[0], site).href;
+    return [...porConteudo.values()];
+  };
+
+  return markdown.replace(IMAGEM_MARCADA, (tudo, alt: string, codigo: string) => {
+    const caminho = decodeURIComponent(codigo);
+    const meu = sha(caminho);
+    const nome = nomeSemExtensao(caminho);
+    // os nomes de outra imagem deste texto, com outro conteúdo: achar por um deles seria um chute
+    const deOutra = new Set(usadas.filter((c) => c !== caminho && sha(c) !== meu).map(nomeSemExtensao));
+    let achados = deOutra.has(nome) ? [] : achar(new Set([nome]));
+    if (!achados.length && meu) {
+      const iguais = [...imagens.arquivos].filter(([, s]) => s === meu).map(([arquivo]) => nomeSemExtensao(arquivo));
+      achados = achar(new Set(iguais.filter((n) => !deOutra.has(n))));
+    }
+    if (achados.length !== 1) {
+      const motivo = achados.length || deOutra.has(nome) ? 'há dúvida entre duas imagens' : 'ela não foi achada na página';
+      avisar(`/blog/${imagens.artigo}/index.md saiu sem a imagem ${caminho}: ${motivo}.`);
+      return soADescricao(tudo, alt);
+    }
+    return tudo.replace(`${MARCA_DA_IMAGEM}${codigo}`, () => new URL(achados[0], site).href);
   });
 }
